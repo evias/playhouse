@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LEGO Jedi Battle</title>
+<meta name="description" content="LEGO Jedi Battle — a fast-paced browser mini-game. Deflect the blaster bolts, young Padawan!" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          // dHealth Insights theme, blue merged with pink
+          primary: {
+            50:  '#fdf2f8',
+            100: '#fce7f3',
+            200: '#fbcfe8',
+            300: '#f9a8d4',
+            400: '#e879b9',
+            500: '#d65fa8',
+            600: '#c2418f',
+            700: '#a13273',
+            800: '#83285e',
+            900: '#6b234d',
+          },
+          secondary: {
+            50:  '#eff6ff',
+            100: '#dbeafe',
+            200: '#bfdbfe',
+            300: '#93c5fd',
+            400: '#60a5fa',
+            500: '#3b82f6',
+            600: '#2563eb',
+            700: '#1d4ed8',
+          },
+          accent: {
+            400: '#fbbf24',
+            500: '#f59e0b',
+            600: '#d97706',
+          },
+          space: {
+            800: '#141a2e',
+            900: '#0b1020',
+            950: '#070a16',
+          }
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          display: ['"Trebuchet MS"', 'Inter', 'sans-serif'],
+        },
+        boxShadow: {
+          'glow-pink': '0 0 24px rgba(214, 95, 168, 0.45)',
+          'card': '0 10px 30px -10px rgba(11, 16, 32, 0.6)',
+        },
+        animation: {
+          'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          'float': 'float 4s ease-in-out infinite',
+          'pop': 'pop 0.35s ease-out',
+          'flash': 'flash 0.5s ease-out',
+        },
+        keyframes: {
+          float: {
+            '0%, 100%': { transform: 'translateY(0px)' },
+            '50%': { transform: 'translateY(-8px)' },
+          },
+          pop: {
+            '0%': { transform: 'scale(0.6)', opacity: '0.4' },
+            '100%': { transform: 'scale(1)', opacity: '1' },
+          },
+          flash: {
+            '0%': { boxShadow: '0 0 0 0 rgba(214, 95, 168, 0.8)' },
+            '100%': { boxShadow: '0 0 0 14px rgba(214, 95, 168, 0)' },
+          },
+        }
+      }
+    }
+  }
+</script>
+<style>
+  /* subtle starfield background */
+  .starfield {
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.7) 0, transparent 100%),
+      radial-gradient(1px 1px at 70% 10%, rgba(255,255,255,0.5) 0, transparent 100%),
+      radial-gradient(2px 2px at 40% 70%, rgba(249,168,212,0.5) 0, transparent 100%),
+      radial-gradient(1px 1px at 90% 50%, rgba(255,255,255,0.4) 0, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(147,197,253,0.5) 0, transparent 100%),
+      radial-gradient(1.5px 1.5px at 55% 45%, rgba(255,255,255,0.6) 0, transparent 100%),
+      radial-gradient(1px 1px at 35% 15%, rgba(255,255,255,0.4) 0, transparent 100%);
+  }
+  [x-cloak] { display: none !important; }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="min-h-screen bg-space-950 font-sans text-slate-200 antialiased starfield">
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="sticky top-0 z-40 border-b border-primary-500/20 bg-space-900/80 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-secondary-500 text-lg shadow-glow-pink">⚔️</div>
+      <div>
+        <h1 class="font-display text-lg font-bold tracking-tight text-white">LEGO Jedi Battle</h1>
+        <p class="text-xs text-primary-300">Deflect the bolts, young Padawan</p>
+      </div>
+    </div>
+    <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+      <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+      <span class="font-mono text-xs text-primary-200" x-text="'ID: ' + game.playerId"></span>
+    </div>
+  </div>
+</header>
+
+<main x-data="jediGame" x-init="init()" x-cloak class="mx-auto max-w-6xl px-4 py-8">
+
+  <!-- ══════════════════ INTRO / START SCREEN ══════════════════ -->
+  <section x-show="!game.running" class="rounded-2xl border border-primary-500/20 bg-space-900/70 p-8 shadow-card">
+    <div class="mx-auto max-w-2xl text-center">
+      <div class="mb-6 flex justify-center gap-4 text-4xl">
+        <span class="animate-float" style="animation-delay:0s">🤖</span>
+        <span class="animate-float" style="animation-delay:0.5s">🛠️</span>
+        <span class="animate-float" style="animation-delay:1s">✨</span>
+        <span class="animate-float" style="animation-delay:1.5s">⚔️</span>
+      </div>
+      <h2 class="font-display text-3xl font-extrabold text-white sm:text-4xl">
+        Welcome, <span class="bg-gradient-to-r from-primary-300 to-secondary-400 bg-clip-text text-transparent" x-text="'Jedi-' + game.playerId"></span>
+      </h2>
+      <p class="mt-4 text-slate-400">
+        Blaster bolts rain down on the battle grid. Click every <span class="font-bold text-primary-300">highlighted bolt</span> before it fades away.
+        Each bolt you deflect earns points — chain them for a combo multiplier. You have <span class="font-bold text-accent-400">60 seconds</span>. May the bricks be with you!
+      </p>
+
+      <div class="mt-6 grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
+          <p class="text-2xl">🎯</p>
+          <p class="mt-1 font-bold text-white">Deflect bolts</p>
+          <p class="text-xs text-slate-400">Click highlighted cells before the bolt fades. +10 points each.</p>
+        </div>
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
+          <p class="text-2xl">🔥</p>
+          <p class="mt-1 font-bold text-white">Build combos</p>
+          <p class="text-xs text-slate-400">Consecutive hits grow your combo. Misses reset it.</p>
+        </div>
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
+          <p class="text-2xl">⏱️</p>
+          <p class="mt-1 font-bold text-white">60 seconds</p>
+          <p class="text-xs text-slate-400">Bolts spawn constantly — you'll never sit idle waiting.</p>
+        </div>
+      </div>
+
+      <button @click="startGame()"
+        class="mt-8 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 px-10 py-4 font-display text-lg font-bold text-white shadow-glow-pink transition hover:scale-105 hover:from-primary-400 hover:to-primary-500 active:scale-95">
+        ⚔️ Start Battle
+      </button>
+      <p class="mt-3 text-xs text-slate-500" x-text="'Playing as ' + game.playerId + ' — your scores are saved on this device.'"></p>
+    </div>
+  </section>
+
+  <!-- ══════════════════ GAME CONTAINER ══════════════════ -->
+  <section x-show="game.running" x-transition class="rounded-2xl border border-primary-500/20 bg-space-900/70 p-4 shadow-card sm:p-6">
+
+    <!-- HUD -->
+    <div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl border border-primary-500/20 bg-space-800/80 px-4 py-3">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Score</p>
+        <p class="font-display text-2xl font-extrabold text-primary-300" x-text="game.score"></p>
+      </div>
+      <div class="rounded-xl border border-primary-500/20 bg-space-800/80 px-4 py-3">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Combo</p>
+        <p class="font-display text-2xl font-extrabold text-accent-400" x-text="'x' + game.combo"></p>
+      </div>
+      <div class="rounded-xl border border-primary-500/20 bg-space-800/80 px-4 py-3">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Deflected</p>
+        <p class="font-display text-2xl font-extrabold text-secondary-400" x-text="game.hits"></p>
+      </div>
+      <div class="rounded-xl border border-primary-500/20 bg-space-800/80 px-4 py-3">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Time</p>
+        <p class="font-display text-2xl font-extrabold text-white" x-text="game.timeLeft + 's'"></p>
+        <div class="mt-1 h-1 w-full overflow-hidden rounded-full bg-space-950">
+          <div class="h-full rounded-full bg-gradient-to-r from-primary-400 to-secondary-400 transition-all duration-1000"
+               :style="'width:' + (game.timeLeft / 60 * 100) + '%'"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Battle grid -->
+    <div class="relative mx-auto max-w-2xl overflow-hidden rounded-xl border-2 border-primary-500/30 bg-space-950 p-3 starfield" :class="{ 'animate-flash': game.flash }">
+      <div class="grid grid-cols-5 gap-2 sm:gap-3">
+        <template x-for="cell in game.grid" :key="cell.id">
+          <button @click="hit(cell)"
+            class="group relative aspect-square rounded-lg border transition-all duration-200 select-none"
+            :class="cell.state === 'active'
+              ? 'border-primary-300 bg-primary-500/30 shadow-glow-pink scale-105 cursor-pointer'
+              : cell.state === 'hit'
+                ? 'border-emerald-400 bg-emerald-500/30 scale-95'
+                : cell.state === 'miss'
+                  ? 'border-red-500/60 bg-red-500/20'
+                  : 'border-slate-700/50 bg-space-800/50 hover:border-slate-600'"
+            :disabled="cell.state !== 'active'">
+            <span class="flex h-full w-full items-center justify-center text-2xl sm:text-3xl"
+              x-show="cell.state === 'active'">⚡</span>
+            <span class="flex h-full w-full items-center justify-center text-2xl sm:text-3xl"
+              x-show="cell.state === 'hit'">🛡️</span>
+            <span class="flex h-full w-full items-center justify-center text-2xl sm:text-3xl opacity-60"
+              x-show="cell.state === 'miss'">💥</span>
+          </button>
+        </template>
+      </div>
+
+      <!-- floating +points popup -->
+      <div x-show="game.popup" x-transition
+        class="pointer-events-none absolute right-6 top-6 rounded-lg bg-primary-500 px-3 py-1.5 font-display font-bold text-white shadow-glow-pink"
+        x-text="game.popup"></div>
+    </div>
+
+    <p class="mt-4 text-center text-xs text-slate-500">
+      Tip: bolts appear faster as the round progresses — stay sharp!
+    </p>
+  </section>
+
+  <!-- ══════════════════ RESULTS ══════════════════ -->
+  <section x-show="game.finished" x-transition class="mt-6 rounded-2xl border border-accent-500/40 bg-space-900/70 p-8 text-center shadow-card">
+    <p class="text-5xl">🏆</p>
+    <h2 class="mt-2 font-display text-2xl font-extrabold text-white">Round complete, <span x-text="'Jedi-' + game.playerId"></span>!</h2>
+    <div class="mx-auto mt-6 grid max-w-md grid-cols-3 gap-3">
+      <div class="rounded-xl border border-primary-500/20 bg-space-800/80 p-4">
+        <p class="text-xs uppercase text-slate-400">Score</p>
+        <p class="font-display text-2xl font-extrabold text-primary-300" x-text="game.score"></p>
+      </div>
+      <div class="rounded-xl border border-primary-500/20 bg-space-800/80 p-4">
+        <p class="text-xs uppercase text-slate-400">Bolts deflected</p>
+        <p class="font-display text-2xl font-extrabold text-secondary-400" x-text="game.hits"></p>
+      </div>
+      <div class="rounded-xl border border-primary-500/20 bg-space-800/80 p-4">
+        <p class="text-xs uppercase text-slate-400">Best combo</p>
+        <p class="font-display text-2xl font-extrabold text-accent-400" x-text="'x' + game.bestCombo"></p>
+      </div>
+    </div>
+    <p class="mt-4 text-sm text-slate-400" x-text="rankMessage(game.score)"></p>
+    <div class="mt-6 flex justify-center gap-3">
+      <button @click="startGame()"
+        class="rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 px-8 py-3 font-display font-bold text-white shadow-glow-pink transition hover:scale-105 active:scale-95">
+        ⚔️ Battle Again
+      </button>
+      <button @click="game.finished = false"
+        class="rounded-xl border border-slate-600 px-8 py-3 font-display font-bold text-slate-300 transition hover:bg-space-800">
+        View Leaderboard
+      </button>
+    </div>
+  </section>
+
+  <!-- ══════════════════ LEADERBOARD (local, localStorage) ══════════════════ -->
+  <section class="mt-6 rounded-2xl border border-primary-500/20 bg-space-900/70 p-6 shadow-card">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="font-display text-xl font-bold text-white">🏅 Local Leaderboard</h2>
+      <button @click="clearLeaderboard()"
+        class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-400 transition hover:border-red-500/50 hover:text-red-400">
+        Clear
+      </button>
+    </div>
+    <template x-if="game.leaderboard.length === 0">
+      <p class="py-6 text-center text-sm text-slate-500">No battles fought yet on this device. Play a round to enter the leaderboard!</p>
+    </template>
+    <ol class="space-y-2" x-show="game.leaderboard.length > 0">
+      <template x-for="(entry, i) in game.leaderboard" :key="entry.ts">
+        <li class="flex items-center gap-3 rounded-xl border px-4 py-3"
+            :class="i === 0 ? 'border-accent-500/50 bg-accent-500/10' : 'border-primary-500/20 bg-space-800/60'">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full font-display font-bold"
+                :class="i === 0 ? 'bg-accent-500 text-space-900' : i === 1 ? 'bg-slate-400 text-space-900' : i === 2 ? 'bg-amber-700 text-white' : 'bg-space-950 text-slate-400 border border-slate-700'"
+                x-text="i + 1"></span>
+          <div class="flex-1">
+            <p class="font-mono text-sm font-bold text-white" x-text="'Jedi-' + entry.id"></p>
+            <p class="text-xs text-slate-400" x-text="new Date(entry.ts).toLocaleString()"></p>
+          </div>
+          <div class="text-right">
+            <p class="font-display font-extrabold text-primary-300" x-text="entry.score + ' pts'"></p>
+            <p class="text-xs text-slate-400" x-text="entry.hits + ' deflections'"></p>
+          </div>
+        </li>
+      </template>
+    </ol>
+  </section>
+
+  <footer class="mt-10 pb-6 text-center text-xs text-slate-600">
+    <p>LEGO Jedi Battle — a fan-made mini game. Not affiliated with LEGO® or Lucasfilm.</p>
+  </footer>
+</main>
+
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('jediGame', () => ({
+    // ── state ─────────────────────────────────────────────
+    game: {
+      playerId: '',
+      running: false,
+      finished: false,
+      score: 0,
+      combo: 1,
+      bestCombo: 1,
+      hits: 0,
+      timeLeft: 60,
+      grid: [],
+      popup: '',
+      flash: false,
+      leaderboard: [],
+    },
+    _tick: null,
+    _spawner: null,
+    _fade: null,
+
+    // ── init ──────────────────────────────────────────────
+    init() {
+      // 1. random 8-char hex user id via crypto.getRandomValues
+      const bytes = new Uint8Array(4); // 4 bytes → 8 hex chars
+      crypto.getRandomValues(bytes);
+      this.game.playerId = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+      // 4. load local leaderboard
+      try {
+        this.game.leaderboard = JSON.parse(localStorage.getItem('lego_jedi_battle_lb') || '[]');
+      } catch (e) { this.game.leaderboard = []; }
+
+      this._buildGrid();
+    },
+
+    _buildGrid() {
+      // 5x5 grid of 25 cells
+      this.game.grid = Array.from({ length: 25 }, (_, i) => ({
+        id: i, state: 'idle', _timer: null
+      }));
+    },
+
+    // ── game loop ─────────────────────────────────────────
+    startGame() {
+      clearInterval(this._tick); clearInterval(this._spawner);
+      this.game.grid.forEach(c => clearTimeout(c._timer));
+      this._buildGrid();
+      Object.assign(this.game, {
+        running: true, finished: false, score: 0, combo: 1,
+        bestCombo: 1, hits: 0, timeLeft: 60, popup: ''
+      });
+
+      // exact 60-second round
+      this._tick = setInterval(() => {
+        this.game.timeLeft--;
+        if (this.game.timeLeft <= 0) this._endGame();
+      }, 1000);
+
+      // spawner: bolts appear continuously (never idle), faster over time
+      this._spawn();
+      this._spawner = setInterval(() => this._spawn(), 700);
+    },
+
+    _spawn() {
+      if (!this.game.running) return;
+      const idle = this.game.grid.filter(c => c.state === 'idle');
+      if (!idle.length) return;
+      const cell = idle[Math.floor(Math.random() * idle.length)];
+      cell.state = 'active';
+      // bolt fades after a window (shrinks as time passes → more urgency)
+      const lifetime = Math.max(900, 2200 - (60 - this.game.timeLeft) * 20);
+      cell._timer = setTimeout(() => {
+        if (cell.state === 'active') {
+          cell.state = 'miss';
+          this.game.combo = 1; // missed bolt resets combo
+          setTimeout(() => { if (cell.state === 'miss') cell.state = 'idle'; }, 600);
+        }
+      }, lifetime);
+    },
+
+    hit(cell) {
+      if (cell.state !== 'active') return;
+      clearTimeout(cell._timer);
+      cell.state = 'hit';
+      this.game.combo++;
+      this.game.bestCombo = Math.max(this.game.bestCombo, this.game.combo);
+      const points = 10 * this.game.combo;
+      this.game.score += points;
+      this.game.hits++;
+      this._showPopup('+' + points + (this.game.combo > 1 ? '  x' + this.game.combo : ''));
+      setTimeout(() => { if (cell.state === 'hit') cell.state = 'idle'; }, 500);
+    },
+
+    _showPopup(text) {
+      this.game.popup = text;
+      clearTimeout(this._popupTimer);
+      this._popupTimer = setTimeout(() => this.game.popup = '', 800);
+    },
+
+    _endGame() {
+      clearInterval(this._tick); clearInterval(this._spawner);
+      this.game.grid.forEach(c => clearTimeout(c._timer));
+      this.game.running = false;
+      this.game.finished = true;
+      this.game.flash = true;
+      setTimeout(() => this.game.flash = false, 600);
+      this._saveScore();
+    },
+
+    // ── leaderboard (localStorage) ────────────────────────
+    _saveScore() {
+      const entry = {
+        id: this.game.playerId,
+        score: this.game.score,
+        hits: this.game.hits,
+        ts: Date.now()
+      };
+      this.game.leaderboard.push(entry);
+      this.game.leaderboard.sort((a, b) => b.score - a.score);
+      this.game.leaderboard = this.game.leaderboard.slice(0, 10); // top 10
+      try { localStorage.setItem('lego_jedi_battle_lb', JSON.stringify(this.game.leaderboard)); } catch (e) {}
+    },
+
+    clearLeaderboard() {
+      this.game.leaderboard = [];
+      localStorage.removeItem('lego_jedi_battle_lb');
+    },
+
+    rankMessage(score) {
+      if (score >= 1500) return '🌟 Incredible! You are a true Jedi Master of the bricks!';
+      if (score >= 800)  return '⚔️ Excellent reflexes, Jedi Knight!';
+      if (score >= 300)  return '✨ Good work, Padawan — keep training!';
+      return '🧱 Every Master was once a Padawan. Try again!';
+    },
+  }));
+});
+</script>
+</body>
+</html>

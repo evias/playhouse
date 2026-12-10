@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bart's Skateboard Street Sprint</title>
+<meta name="description" content="A 60-second Simpsons-themed click game. Help Bart dodge obstacles and grab donuts on his skateboard!">
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          // dHealth Insights dark theme, blue swapped for a pink/blue blend
+          base:   '#0b1020',
+          panel:  '#121a33',
+          panel2: '#1a2447',
+          line:   '#2b3768',
+          muted:  '#8f9bc7',
+          brand:  '#e85fb0',   // pinkish
+          brand2: '#5f8ce8',   // original blue, kept as accent
+          mix:    '#a46fd4',   // pink-blue merge
+          yellow: '#ffd90f',   // Simpsons yellow
+          skin:   '#ffd90f',
+          donut:  '#ff8fb3',
+        },
+        fontFamily: {
+          sans: ['ui-sans-serif','system-ui','Segoe UI','Roboto','Helvetica','Arial','sans-serif'],
+        },
+        boxShadow: {
+          glow: '0 0 24px rgba(232,95,176,.35)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  [x-cloak]{display:none!important}
+  @keyframes pop { 0%{transform:scale(.4);opacity:0} 60%{transform:scale(1.08)} 100%{transform:scale(1);opacity:1} }
+  .pop { animation: pop .18s ease-out; }
+  @keyframes hit { to { transform:scale(1.6); opacity:0 } }
+  .hit { animation: hit .25s ease-in forwards; }
+  @keyframes roll { from{background-position:0 0} to{background-position:-1200px 0} }
+  .street { background-image: repeating-linear-gradient(90deg,#2b3768 0 60px,transparent 60px 120px); animation: roll 6s linear infinite; }
+</style>
+</head>
+<body class="bg-base text-slate-100 font-sans min-h-screen antialiased selection:bg-brand selection:text-white">
+
+<div x-data="bsss()" x-init="init()" x-cloak class="max-w-4xl mx-auto px-4 py-10">
+
+  <!-- Header -->
+  <header class="flex flex-wrap items-center justify-between gap-4 mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-full bg-yellow flex items-center justify-center text-2xl shadow-glow" aria-hidden="true">
+        🛹
+      </div>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          Bart's <span class="text-brand">Skateboard</span> Street Sprint
+        </h1>
+        <p class="text-sm text-muted">Eat my shorts — grab donuts, dodge the hazards. 60 seconds. Go go go!</p>
+      </div>
+    </div>
+    <div class="text-right text-xs text-muted">
+      <p>Guest ID</p>
+      <p class="font-mono text-brand2 text-sm" x-text="userId"></p>
+    </div>
+  </header>
+
+  <!-- HUD -->
+  <div class="grid grid-cols-3 gap-3 mb-4">
+    <div class="rounded-xl bg-panel border border-line px-4 py-3">
+      <p class="text-xs uppercase tracking-wider text-muted">Score</p>
+      <p class="text-2xl font-bold text-yellow" x-text="score"></p>
+    </div>
+    <div class="rounded-xl bg-panel border border-line px-4 py-3">
+      <p class="text-xs uppercase tracking-wider text-muted">Time left</p>
+      <p class="text-2xl font-bold" :class="timeLeft <= 10 ? 'text-brand' : 'text-brand2'" x-text="timeLeft + 's'"></p>
+    </div>
+    <div class="rounded-xl bg-panel border border-line px-4 py-3">
+      <p class="text-xs uppercase tracking-wider text-muted">Combo</p>
+      <p class="text-2xl font-bold text-mix" x-text="combo + 'x'"></p>
+    </div>
+  </div>
+  <div class="h-1.5 rounded-full bg-panel2 overflow-hidden mb-6" role="progressbar" :aria-valuenow="timeLeft" aria-valuemin="0" aria-valuemax="60">
+    <div class="h-full bg-gradient-to-r from-brand2 to-brand transition-all duration-500 ease-linear" :style="`width:${timeLeft/60*100}%`"></div>
+  </div>
+
+  <!-- Game container -->
+  <section aria-label="Game area" class="relative rounded-2xl border border-line bg-panel overflow-hidden" style="min-height:26rem">
+
+    <!-- street backdrop -->
+    <div class="absolute inset-0 street opacity-40" aria-hidden="true"></div>
+    <div class="absolute bottom-0 inset-x-0 h-16 bg-panel2/80 border-t border-line" aria-hidden="true"></div>
+
+    <!-- Start / result overlay -->
+    <div x-show="!running" class="absolute inset-0 z-20 flex items-center justify-center bg-base/80 backdrop-blur-sm p-6">
+      <div class="text-center max-w-md">
+        <template x-if="!finished">
+          <div>
+            <p class="text-5xl mb-3" aria-hidden="true">🍩🛹</p>
+            <h2 class="text-xl font-bold mb-2">Ready to sprint, dude?</h2>
+            <p class="text-sm text-muted mb-6">Click every <span class="text-donut font-semibold">donut</span> 🍩 for points and avoid the <span class="text-red-400 font-semibold">hazards</span> 💀 — Chief Wiggum's donuts are worth double! You get a fresh wave of targets every few seconds, so keep clicking for the whole minute.</p>
+          </div>
+        </template>
+        <template x-if="finished">
+          <div>
+            <p class="text-5xl mb-3" aria-hidden="true">🏁</p>
+            <h2 class="text-xl font-bold mb-1">Time's up!</h2>
+            <p class="text-sm text-muted mb-2">You scored <span class="text-yellow font-bold" x-text="score"></span> points with a best combo of <span class="text-mix font-bold" x-text="bestCombo+'x'"></span>.</p>
+            <p class="text-xs text-muted mb-6" x-show="isPersonalBest()">🎉 New personal best!</p>
+          </div>
+        </template>
+        <button @click="startGame()"
+          class="px-8 py-3 rounded-xl font-bold bg-gradient-to-r from-brand to-brand2 text-white shadow-glow hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow active:scale-95 transition">
+          <span x-text="finished ? 'Play again' : 'Start 60s round'"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Targets -->
+    <div class="relative z-10" style="min-height:26rem">
+      <template x-for="t in targets" :key="t.id">
+        <button
+          @click="hit(t)"
+          class="absolute pop rounded-full flex items-center justify-center text-3xl sm:text-4xl focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow transition-transform hover:scale-110 active:scale-95"
+          :class="t.kind==='donut' ? 'bg-donut/20 border-2 border-donut shadow-glow' : 'bg-red-500/20 border-2 border-red-400'"
+          :style="`left:${t.x}%;top:${t.y}%;width:${t.size}px;height:${t.size}px`"
+          :aria-label="t.kind==='donut' ? 'Donut — click for points' : 'Hazard — do not click'"
+          x-text="t.kind==='donut' ? '🍩' : (t.kind==='chief' ? '👮' : '💀')">
+        </button>
+      </template>
+    </div>
+  </section>
+
+  <!-- Leaderboard -->
+  <section class="mt-8" aria-label="Local leaderboard">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-lg font-bold">🏆 Local Leaderboard <span class="text-xs font-normal text-muted">(stored on this device)</span></h2>
+      <button @click="clearBoard()" class="text-xs text-muted hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded px-2 py-1">Reset</button>
+    </div>
+    <div class="rounded-xl bg-panel border border-line overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-panel2 text-muted uppercase text-xs tracking-wider">
+          <tr><th class="text-left px-4 py-2">#</th><th class="text-left px-4 py-2">Player</th><th class="text-right px-4 py-2">Score</th><th class="text-right px-4 py-2">Best combo</th><th class="text-right px-4 py-2">When</th></tr>
+        </thead>
+        <tbody>
+          <template x-if="leaderboard.length === 0">
+            <tr><td colspan="5" class="px-4 py-6 text-center text-muted">No runs yet — be the first on the board!</td></tr>
+          </template>
+          <template x-for="(row, i) in leaderboard" :key="row.id + row.at">
+            <tr class="border-t border-line" :class="row.id === userId ? 'bg-brand/10' : ''">
+              <td class="px-4 py-2 font-bold" :class="i===0?'text-yellow':i===1?'text-slate-300':i===2?'text-orange-400':'text-muted'" x-text="i+1"></td>
+              <td class="px-4 py-2 font-mono text-brand2">
+                <span x-text="row.id"></span>
+                <span x-show="row.id === userId" class="ml-1 text-[10px] uppercase bg-brand text-white rounded px-1.5 py-0.5">you</span>
+              </td>
+              <td class="px-4 py-2 text-right font-bold text-yellow" x-text="row.score"></td>
+              <td class="px-4 py-2 text-right text-mix" x-text="row.combo + 'x'"></td>
+              <td class="px-4 py-2 text-right text-muted text-xs" x-text="new Date(row.at).toLocaleTimeString()"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="mt-10 text-center text-xs text-muted">
+    <p>Bart's Skateboard Street Sprint — a fan-made mini game. The Simpsons © 20th Television; this is a non-commercial tribute.</p>
+  </footer>
+</div>
+
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('bsss', () => ({
+    userId: '',
+    running: false,
+    finished: false,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    timeLeft: 60,
+    targets: [],
+    _tick: null,
+    _spawn: null,
+    _seq: 0,
+    leaderboard: [],
+
+    init() {
+      // 1. random 8-char hex guest id
+      const buf = new Uint8Array(4);
+      crypto.getRandomValues(buf);
+      this.userId = Array.from(buf).map(b => b.toString(16).padStart(2, '0')).join('');
+      this.loadBoard();
+    },
+
+    startGame() {
+      this.running = true;
+      this.finished = false;
+      this.score = 0; this.combo = 0; this.bestCombo = 0;
+      this.timeLeft = 60;
+      this.targets = [];
+      this.spawnWave();
+      this._spawn = setInterval(() => this.spawnWave(), 2500);
+      this._tick = setInterval(() => {
+        this.timeLeft--;
+        if (this.timeLeft <= 0) this.endGame();
+      }, 1000);
+    },
+
+    spawnWave() {
+      if (!this.running) return;
+      // fresh wave: donuts + a chief (double) + hazards
+      const wave = [];
+      const nDonuts = 4 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < nDonuts; i++) wave.push('donut');
+      wave.push(Math.random() < 0.5 ? 'chief' : 'donut');
+      const nHaz = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < nHaz; i++) wave.push('hazard');
+      wave.forEach(kind => this.targets.push(this.makeTarget(kind)));
+      // expire old targets so the screen stays fresh
+      const cutoff = Date.now() - 4000;
+      this.targets = this.targets.filter(t => t.born > cutoff);
+    },
+
+    makeTarget(kind) {
+      const size = kind === 'chief' ? 76 : 64;
+      return {
+        id: ++this._seq,
+        kind,
+        size,
+        born: Date.now(),
+        x: 5 + Math.random() * 85,
+        y: 8 + Math.random() * 70,
+      };
+    },
+
+    hit(t) {
+      if (!this.running) return;
+      if (t.kind === 'hazard') {
+        this.combo = 0;
+        this.score = Math.max(0, this.score - 5);
+      } else {
+        this.combo++;
+        this.bestCombo = Math.max(this.bestCombo, this.combo);
+        const base = t.kind === 'chief' ? 20 : 10;
+        this.score += base + Math.min(this.combo, 10) * 2;
+      }
+      this.targets = this.targets.filter(x => x.id !== t.id);
+    },
+
+    endGame() {
+      this.running = false;
+      this.finished = true;
+      clearInterval(this._tick);
+      clearInterval(this._spawn);
+      this.targets = [];
+      this.saveScore();
+    },
+
+    loadBoard() {
+      try { this.leaderboard = JSON.parse(localStorage.getItem('bsss_leaderboard') || '[]'); }
+      catch { this.leaderboard = []; }
+    },
+
+    saveScore() {
+      this.leaderboard.push({ id: this.userId, score: this.score, combo: this.bestCombo, at: Date.now() });
+      this.leaderboard.sort((a, b) => b.score - a.score);
+      this.leaderboard = this.leaderboard.slice(0, 10);
+      localStorage.setItem('bsss_leaderboard', JSON.stringify(this.leaderboard));
+    },
+
+    isPersonalBest() {
+      const mine = this.leaderboard.filter(r => r.id === this.userId);
+      return mine.length > 0 && mine[0].score === this.score && this.score > 0;
+    },
+
+    clearBoard() {
+      localStorage.removeItem('bsss_leaderboard');
+      this.leaderboard = [];
+    },
+  }));
+});
+</script>
+</body>
+</html>
