@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reactive — Reactions Test</title>
+  <meta name="description" content="Reactive — test your reaction speed. One minute, multiple rounds, local leaderboard." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            // pink'ish blue — "volt" accent
+            volt: {
+              50: '#fdf2f9', 100: '#fce7f5', 200: '#fbd0ec', 300: '#f8a8dd',
+              400: '#f472b6', 500: '#ec4899', 600: '#db2777', 700: '#b52d6e',
+              800: '#7b2b56', 900: '#5b2746',
+            },
+            surface: {
+              800: '#111827', 900: '#0b1120', 950: '#070b14',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    body { background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(236, 72, 153, 0.15), transparent); }
+    .glow { box-shadow: 0 0 40px -8px rgba(236, 72, 153, 0.5); }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 font-sans text-slate-200 antialiased"
+      x-data="reactive()" x-init="init()">
+
+  <!-- ======================= HEADER ======================= -->
+  <header class="border-b border-white/5 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-volt-400 to-blue-500 glow">
+          <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-white">Reactive</h1>
+          <p class="text-[11px] text-slate-400 leading-none mt-1">dHealth Mini Games</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-mono text-xs text-slate-300" x-text="'ID: ' + userId"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-6 py-10">
+
+    <!-- ======================= GAME CONTAINER ======================= -->
+    <section class="overflow-hidden rounded-2xl border border-white/10 bg-surface-900 shadow-2xl">
+
+      <!-- --- state: idle --- -->
+      <template x-if="phase === 'idle'">
+        <div class="flex flex-col items-center gap-6 px-6 py-16 text-center">
+          <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-volt-500/20 to-blue-500/20 ring-1 ring-volt-500/30">
+            <svg class="h-8 w-8 text-volt-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold text-white">60-second reactions test</h2>
+            <p class="mt-2 max-w-md text-sm text-slate-400">
+              Wait for the target to turn <span class="font-semibold text-volt-400">pink</span>, then click as fast as you can.
+              You'll get as many rounds as fit in one minute. Fastest and average reaction are scored.
+            </p>
+          </div>
+          <button @click="startGame()"
+                  class="rounded-xl bg-gradient-to-r from-volt-500 to-blue-500 px-8 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-95 glow">
+            Start Test
+          </button>
+        </div>
+      </template>
+
+      <!-- --- state: countdown 3..2..1 --- -->
+      <template x-if="phase === 'countdown'">
+        <div class="flex flex-col items-center justify-center gap-4 px-6 py-20">
+          <p class="text-xs uppercase tracking-widest text-slate-500">get ready…</p>
+          <div class="flex h-28 w-28 items-center justify-center rounded-full border-4 border-volt-500/30 bg-volt-500/10"
+               x-text="countdown" :class="countdown === 1 ? 'text-volt-400' : 'text-white'"
+               style="font-size: 3.5rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;">
+          </div>
+          <p class="text-sm text-slate-400">Wait for pink…</p>
+        </div>
+      </template>
+
+      <!-- --- state: waiting (red / too soon) --- -->
+      <template x-if="phase === 'waiting'">
+        <button @click="clickTooSoon()"
+                class="flex w-full flex-col items-center justify-center gap-3 bg-red-500/10 px-6 py-24 text-center transition">
+          <p class="text-3xl font-extrabold text-red-400">Wait…</p>
+          <p class="text-sm text-slate-400">Clicking now = penalty. Wait for pink.</p>
+        </button>
+      </template>
+
+      <!-- --- state: live (click now!) --- -->
+      <template x-if="phase === 'live'">
+        <button @click="clickHit()"
+                class="flex w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-volt-500 to-blue-500 px-6 py-24 text-center transition">
+          <p class="text-4xl font-extrabold text-white">CLICK!</p>
+          <p class="font-mono text-lg text-white/90" x-text="liveSeconds.toFixed(1) + 's'"></p>
+        </button>
+      </template>
+
+      <!-- --- state: result of one round --- -->
+      <template x-if="phase === 'round-result'">
+        <div class="flex flex-col items-center justify-center gap-3 px-6 py-20 text-center">
+          <p class="text-xs uppercase tracking-widest text-slate-500" x-text="'round ' + roundNumber + ' done'"></p>
+          <p class="font-mono text-6xl font-extrabold text-volt-400" x-text="lastResultMs.toFixed(0) + ' ms'"></p>
+          <p class="text-sm text-slate-400" x-text="'time left: ' + timeLeft.toFixed(1) + 's'"></p>
+          <p class="mt-2 text-xs text-slate-500">next round starting…</p>
+        </div>
+      </template>
+
+      <!-- --- state: game over / results --- -->
+      <template x-if="phase === 'over'">
+        <div class="flex flex-col items-center gap-8 px-6 py-14 text-center">
+          <h2 class="text-2xl font-bold text-white">Time's up! <span class="text-volt-400" x-text="reactions.length + ' rounds'"></span></h2>
+          <div class="grid w-full max-w-md grid-cols-2 gap-4">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-5">
+              <p class="text-[10px] uppercase tracking-widest text-slate-500">fastest</p>
+              <p class="mt-1 font-mono text-3xl font-bold text-emerald-400" x-text="fastest !== null ? (fastest/1000).toFixed(3) + ' s' : '—'"></p>
+            </div>
+            <div class="rounded-xl border border-white/10 bg-white/5 p-5">
+              <p class="text-[10px] uppercase tracking-widest text-slate-500">average</p>
+              <p class="mt-1 font-mono text-3xl font-bold text-volt-400" x-text="average !== null ? (average/1000).toFixed(3) + ' s' : '—'"></p>
+            </div>
+          </div>
+          <button @click="startGame()"
+                  class="rounded-xl bg-gradient-to-r from-volt-500 to-blue-500 px-8 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-95 glow">
+            ↻ Replay
+          </button>
+        </div>
+      </template>
+
+    </section>
+
+    <!-- ======================= LEADERBOARD WIDGET ======================= -->
+    <section class="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-surface-900 shadow-xl">
+      <div class="flex items-center justify-between border-b border-white/5 px-6 py-4">
+        <div class="flex items-center gap-2">
+          <svg class="h-4 w-4 text-volt-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l6 3 6-3 6 3v12l-6-3-6 3-6-3V6z" />
+          </svg>
+          <h3 class="text-sm font-bold uppercase tracking-widest text-slate-300">Leaderboard <span class="text-slate-600">· local</span></h3>
+        </div>
+        <button x-show="scores.length" @click="clearScores()"
+                class="text-xs text-slate-500 transition hover:text-red-400">clear</button>
+      </div>
+
+      <template x-if="scores.length === 0">
+        <p class="px-6 py-8 text-center text-sm text-slate-500">No scores yet — play a round to appear here.</p>
+      </template>
+
+      <template x-if="scores.length > 0">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-[10px] uppercase tracking-widest text-slate-500">
+              <th class="px-6 py-2 font-semibold">#</th>
+              <th class="px-2 py-2 font-semibold">player</th>
+              <th class="px-2 py-2 text-right font-semibold">best</th>
+              <th class="px-2 py-2 text-right font-semibold">avg</th>
+              <th class="px-6 py-2 text-right font-semibold">rounds</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(s, i) in scores" :key="s.id + s.at">
+              <tr class="border-t border-white/5 transition hover:bg-white/5"
+                  :class="s.id === userId && 'bg-volt-500/10'">
+                <td class="px-6 py-3 font-mono" x-text="medal(i)"></td>
+                <td class="px-2 py-3 font-mono text-xs text-slate-400" x-text="s.id"></td>
+                <td class="px-2 py-3 text-right font-mono font-bold text-emerald-400" x-text="(s.best/1000).toFixed(3) + ' s'"></td>
+                <td class="px-2 py-3 text-right font-mono text-volt-400" x-text="(s.avg/1000).toFixed(3) + ' s'"></td>
+                <td class="px-6 py-3 text-right font-mono text-slate-400" x-text="s.rounds"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </template>
+    </section>
+
+    <footer class="mt-10 text-center text-xs text-slate-600">
+      Reactive · scores stored locally in your browser · no server, no tracking
+    </footer>
+  </main>
+
+  <!-- ======================= ALPINE LOGIC ======================= -->
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('reactive', () => ({
+        // --- identity ---
+        userId: '',
+
+        // --- game state ---
+        phase: 'idle',        // idle | countdown | waiting | live | round-result | over
+        countdown: 3,
+        liveSeconds: 0.0,
+        lastResultMs: 0,
+        roundNumber: 0,
+        timeLeft: 60,
+
+        reactions: [],        // ms per round
+        fastest: null,
+        average: null,
+
+        // --- internals ---
+        _gameEndAt: 0,
+        _liveStartAt: 0,
+        _liveTimer: null,
+        _countdownTimer: null,
+        _resultTimer: null,
+
+        scores: [],
+
+        init() {
+          // 1. random 6-char hex user id
+          const bytes = new Uint8Array(3);
+          crypto.getRandomValues(bytes);
+          this.userId = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+
+          // 7. local leaderboard
+          try { this.scores = JSON.parse(localStorage.getItem('reactive_scores') || '[]'); } catch (e) { this.scores = []; }
+        },
+
+        persist() {
+          localStorage.setItem('reactive_scores', JSON.stringify(this.scores));
+        },
+
+        startGame() {
+          this.reactions = [];
+          this.fastest = null;
+          this.average = null;
+          this.roundNumber = 0;
+          this.timeLeft = 60;
+          this._gameEndAt = Date.now() + 60_000;
+          this.nextRound();
+        },
+
+        nextRound() {
+          this.timeLeft = Math.max(0, (this._gameEndAt - Date.now()) / 1000);
+          if (this.timeLeft <= 0) { this.endGame(); return; }
+
+          this.phase = 'countdown';
+          this.countdown = 3;
+          clearInterval(this._countdownTimer);
+          this._countdownTimer = setInterval(() => {
+            this.countdown--;
+            if (this.countdown <= 0) {
+              clearInterval(this._countdownTimer);
+              this.armTarget();
+            }
+          }, 1000);
+        },
+
+        armTarget() {
+          this.phase = 'waiting';
+          // small random delay so the user can't anticipate
+          const delay = 600 + Math.floor(Math.random() * 2200);
+          this._armTimeout = setTimeout(() => {
+            if (this.phase !== 'waiting') return; // user clicked too soon
+            this.phase = 'live';
+            this._liveStartAt = performance.now();
+            this._liveTimer = setInterval(() => {
+              this.liveSeconds = (performance.now() - this._liveStartAt) / 1000;
+            }, 50);
+          }, delay);
+        },
+
+        clickTooSoon() {
+          clearTimeout(this._armTimeout);
+          this.phase = 'round-result';
+          this.lastResultMs = 0; // penalty round
+          this.reactions.push(null);
+          this.roundNumber++;
+          this.scheduleNext();
+        },
+
+        clickHit() {
+          clearInterval(this._liveTimer);
+          const ms = performance.now() - this._liveStartAt;
+          this.lastResultMs = ms;
+          this.reactions.push(ms);
+          this.roundNumber++;
+          this.phase = 'round-result';
+          this.scheduleNext();
+        },
+
+        scheduleNext() {
+          clearTimeout(this._resultTimer);
+          this._resultTimer = setTimeout(() => {
+            this.timeLeft = (this._gameEndAt - Date.now()) / 1000;
+            if (this.timeLeft <= 0) this.endGame();
+            else this.nextRound();
+          }, 1400);
+        },
+
+        endGame() {
+          clearTimeout(this._resultTimer);
+          clearInterval(this._countdownTimer);
+          clearInterval(this._liveTimer);
+          clearTimeout(this._armTimeout);
+
+          const valid = this.reactions.filter(r => r !== null);
+          if (valid.length) {
+            this.fastest = Math.min(...valid);
+            this.average = valid.reduce((a, b) => a + b, 0) / valid.length;
+
+            // leaderboard entry
+            this.scores.push({
+              id: this.userId,
+              best: this.fastest,
+              avg: this.average,
+              rounds: valid.length,
+              at: Date.now(),
+            });
+            this.scores.sort((a, b) => a.best - b.best);
+            this.scores = this.scores.slice(0, 10);
+            this.persist();
+          }
+          this.phase = 'over';
+        },
+
+        clearScores() {
+          this.scores = [];
+          localStorage.removeItem('reactive_scores');
+        },
+
+        medal(i) {
+          return ['🥇', '🥈', '🥉'][i] ?? (i + 1);
+        },
+      }));
+    });
+  </script>
+</body>
+</html>
