@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShippingBox</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: { colors: {
+    ember: {50:'#fdf6ef',100:'#f9e8d8',200:'#f2cfb0',300:'#e9b184',400:'#e08d55',500:'#d9702f',600:'#c55a22',700:'#a2441d',800:'#83381e',900:'#6b301c'},
+    sand: {100:'#f5efe6',200:'#e8dcc8',300:'#d9c7a8',400:'#c8a882',500:'#b3906a',600:'#96744f'},
+    ink: {800:'#241d17',900:'#191410',950:'#120e0b'}
+  }, fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','sans-serif'] } } }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<style>
+  [x-cloak]{display:none!important}
+  canvas{touch-action:none}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#c8a88255;border-radius:4px}
+</style>
+</head>
+<body class="bg-ink-950 text-sand-100 font-sans antialiased" x-data="shippingBox()">
+
+<div class="flex flex-col h-screen">
+  <header class="flex items-center justify-between px-6 py-3 bg-ink-900 border-b border-sand-400/10">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-ember-500 to-sand-400 flex items-center justify-center text-ink-900 font-extrabold">S</div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Shipping<span class="text-ember-400">Box</span></h1>
+        <p class="text-[11px] text-sand-400/60 -mt-0.5">1 m³ cargo packer</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-sand-400/70">Visitor ID:</span>
+      <code class="text-xs font-mono bg-ink-800 px-2 py-1 rounded border border-sand-400/15 text-ember-300" x-text="uid"></code>
+      <button @click="resetAll()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15 text-sand-300 transition">Reset</button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-0">
+    <main class="relative flex-1 min-w-0">
+      <div id="viewport" class="absolute inset-0"></div>
+      <div class="absolute top-4 left-4 flex flex-col gap-2">
+        <button @click="zoom(1)" class="w-9 h-9 rounded-lg bg-ink-900/90 border border-sand-400/20 hover:border-ember-400 text-sand-200 font-bold transition">+</button>
+        <button @click="zoom(-1)" class="w-9 h-9 rounded-lg bg-ink-900/90 border border-sand-400/20 hover:border-ember-400 text-sand-200 font-bold transition">−</button>
+        <button @click="toggleGrab()" :class="grabMode ? 'bg-ember-500 border-ember-400 text-ink-900' : 'bg-ink-900/90 border-sand-400/20 text-sand-200'"
+                class="w-9 h-9 rounded-lg border hover:border-ember-400 transition" title="Grab & rotate">
+          <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 13V5.5a1.5 1.5 0 013 0V12m0-6.5v-1a1.5 1.5 0 013 0V12m0-5.5a1.5 1.5 0 013 0V13m-9-3.5a1.5 1.5 0 00-3 .5V14a7 7 0 007 7h1a7 7 0 007-7v-3"/></svg>
+        </button>
+        <button @click="resetView()" class="w-9 h-9 rounded-lg bg-ink-900/90 border border-sand-400/20 hover:border-ember-400 text-sand-200 transition" title="Reset view">
+          <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0114-3M20 15a8 8 0 01-14 3"/></svg>
+        </button>
+      </div>
+      <div class="absolute bottom-4 left-4 text-[11px] text-sand-400/50 bg-ink-900/70 px-3 py-1.5 rounded-md border border-sand-400/10">
+        <span x-show="grabMode" class="text-ember-300">Grab mode ON — drag to rotate</span>
+        <span x-show="!grabMode">Scroll = zoom · Enable grab to rotate · Click an item for details</span>
+      </div>
+      <div class="absolute top-4 right-4 text-xs bg-ink-900/85 border border-sand-400/15 rounded-lg px-3 py-2">
+        <span class="text-sand-400/70">Items:</span> <span class="font-bold text-ember-300" x-text="totalUnits"></span>
+        <span class="text-sand-400/30 mx-1">·</span>
+        <span class="text-sand-400/70">Fill:</span> <span class="font-bold text-sand-300" x-text="fillPct()+'%'"></span>
+      </div>
+    </main>
+
+    <aside class="w-[380px] shrink-0 bg-ink-900 border-l border-sand-400/10 flex flex-col overflow-y-auto">
+      <div x-show="selected" x-transition class="p-4 border-b border-sand-400/10 bg-ember-900/10">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-ember-300 uppercase tracking-wide">Item details</h2>
+          <button @click="selected=null" class="text-sand-400 hover:text-sand-200 text-lg leading-none">×</button>
+        </div>
+        <template x-if="selected">
+          <div class="space-y-2 text-sm">
+            <div class="flex gap-2 items-center">
+              <span class="w-4 h-4 rounded border border-black/30" :style="'background:'+selected.color"></span>
+              <span class="font-semibold text-sand-100 truncate" x-text="selected.name"></span>
+            </div>
+            <p class="text-sand-300"><span class="text-sand-400/60">Unit size:</span> <span x-text="selected.w+' × '+selected.h+' × '+selected.d+' cm'"></span></p>
+            <p class="text-sand-300"><span class="text-sand-400/60">Quantity:</span> <span x-text="selected.qty"></span></p>
+            <p class="text-sand-300"><span class="text-sand-400/60">Dimensions from:</span> <span x-text="selected.source"></span></p>
+            <p class="text-sand-300"><span class="text-sand-400/60">Source:</span> <a :href="selected.url" target="_blank" class="text-ember-300 hover:underline truncate block" x-text="selected.url"></a></p>
+          </div>
+        </template>
+      </div>
+
+      <div class="p-4 border-b border-sand-400/10">
+        <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3">Add shipping item</h2>
+        <form @submit.prevent="submitItem()" class="space-y-3">
+          <div>
+            <label class="text-xs text-sand-400/70">Product URL (Amazon / Alibaba)</label>
+            <input x-model.trim="form.url" type="url" required placeholder="https://www.amazon.com/dp/..."
+                   class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-ember-400 placeholder:text-sand-400/30">
+          </div>
+          <div>
+            <label class="text-xs text-sand-400/70">Quantity</label>
+            <input x-model.number="form.qty" type="number" min="1" max="999" required
+                   class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-ember-400">
+          </div>
+          <button type="submit" :disabled="fetching"
+                  class="w-full py-2 rounded-md bg-gradient-to-r from-ember-500 to-ember-600 hover:from-ember-400 hover:to-ember-500 text-ink-900 font-bold text-sm disabled:opacity-50 transition">
+            <span x-show="!fetching">Add item</span>
+            <span x-show="fetching">Fetching dimensions…</span>
+          </button>
+        </form>
+
+        <div x-show="manualNeeded" x-transition class="mt-4 p-3 rounded-lg bg-ink-800 border border-ember-500/40">
+          <p class="text-xs text-ember-300 mb-2">Dimensions could not be determined from the page. Please enter them:</p>
+          <div class="flex items-center gap-1.5">
+            <select x-model="manual.unit" class="bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+              <option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option>
+            </select>
+            <input x-model.number="manual.w" type="number" step="any" min="0" placeholder="W" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+            <span class="text-sand-400/50">×</span>
+            <input x-model.number="manual.h" type="number" step="any" min="0" placeholder="L" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+            <span class="text-sand-400/50">×</span>
+            <input x-model.number="manual.d" type="number" step="any" min="0" placeholder="H" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+          </div>
+          <button @click="confirmManual()" class="mt-2 w-full py-1.5 rounded-md bg-ember-500 hover:bg-ember-400 text-ink-900 font-bold text-sm transition">Confirm dimensions</button>
+        </div>
+
+        <p x-show="message" x-text="message" class="mt-3 text-xs rounded-md px-3 py-2"
+           :class="messageType==='error' ? 'bg-red-900/30 text-red-300' : 'bg-ember-900/30 text-ember-300'"></p>
+      </div>
+
+      <div class="p-4 flex-1">
+        <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3">Packed items</h2>
+        <p x-show="items.length===0" class="text-xs text-sand-400/50">No items yet. Paste a product URL above to get started.</p>
+        <div class="space-y-2">
+          <template x-for="(it,idx) in items" :key="idx">
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-ink-800 border border-sand-400/10 hover:border-ember-400/50 transition cursor-pointer" @click="selectByIndex(idx)">
+              <span class="w-3.5 h-3.5 rounded shrink-0 border border-black/30" :style="'background:'+it.color"></span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-semibold truncate" x-text="it.name"></p>
+                <p class="text-[10px] text-sand-400/60" x-text="it.qty+' × '+it.w+'×'+it.h+'×'+it.d+' cm'"></p>
+              </div>
+              <button @click.stop="removeItem(idx)" class="text-sand-400/50 hover:text-red-400 text-sm px-1">×</button>
+            </div>
+          </template>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+function shippingBox(){
+  const T = {
+    renderer:null, scene:null, camera:null, cubeGroup:null, raycaster:null, mouse:null, meshes:[],
+  };
+  return {
+    uid:'', items:[], selected:null, fetching:false, message:'', messageType:'ok',
+    manualNeeded:false, manual:{unit:'cm',w:'',h:'',d:''}, pendingItem:null,
+    grabMode:false, form:{url:'',qty:1},
+    rotX:0.5, rotY:0.7, dist:2.6, dragging:false, lastX:0, lastY:0,
+
+    init(){
+      const app = this.loadApp();
+      this.uid = app.uid;
+      this.items = app.items || [];
+      this.initThree();
+      this.rebuildScene();
+      window.addEventListener('resize', ()=>this.onResize());
+    },
+
+    loadApp(){
+      let app = {};
+      try{ app = JSON.parse(localStorage.getItem('shippingbox')||'{}'); }catch(e){}
+      if(!app.uid){
+        const b = new Uint8Array(4); crypto.getRandomValues(b);
+        app.uid = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+        app.items = [];
+        localStorage.setItem('shippingbox', JSON.stringify(app));
+      }
+      return app;
+    },
+    saveApp(){ localStorage.setItem('shippingbox', JSON.stringify({uid:this.uid, items:this.items})); },
+    resetAll(){ this.items=[]; this.selected=null; this.saveApp(); this.rebuildScene(); this.notify('App state cleared.','ok'); },
+    notify(msg,type){ this.message=msg; this.messageType=type||'ok'; setTimeout(()=>this.message='',6000); },
+
+    async submitItem(){
+      if(!this.form.url || !this.form.qty) return;
+      this.fetching=true; this.manualNeeded=false; this.message='';
+      const url=this.form.url; let dims=null;
+      try{
+        const res = await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
+        if(res.ok) dims = this.extractDims(await res.text());
+      }catch(e){ /* CORS or network failure -> manual fallback */ }
+      this.fetching=false;
+      if(dims){ this.addItem(url, dims, 'auto-detected'); }
+      else{
+        this.pendingItem=url; this.manualNeeded=true;
+        this.notify('Could not determine dimensions from the URL. Enter them manually below.','error');
+      }
+    },
+    extractDims(html){
+      const re = /(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(mm|mil[ií]metros?|millimeters?|cm|cent[ií]metros?|centimeters?|in|inch(?:es)?|")/i;
+      const m = html.replace(/<[^>]+>/g,' ').match(re);
+      if(!m) return null;
+      const u = m[4].toLowerCase();
+      const unit = u.startsWith('c') ? 'cm' : (u.startsWith('m') ? 'mm' : 'in');
+      const n = s=>parseFloat(s.replace(',','.'));
+      return this.toCm(n(m[1]), n(m[2]), n(m[3]), unit);
+    },
+    toCm(w,h,d,unit){
+      const f = unit==='mm'?0.1 : unit==='in'?2.54 : 1;
+      return {w:+(w*f).toFixed(2), h:+(h*f).toFixed(2), d:+(d*f).toFixed(2)};
+    },
+    confirmManual(){
+      const {w,h,d,unit}=this.manual;
+      if(!(w>0&&h>0&&d>0)){ this.notify('Please fill all three dimensions.','error'); return; }
+      this.addItem(this.pendingItem, this.toCm(w,h,d,unit), 'manual ('+unit+')');
+      this.manualNeeded=false; this.pendingItem=null; this.manual={unit:'cm',w:'',h:'',d:''};
+    },
+    addItem(url, dims, source){
+      let name='Item';
+      try{ const u=new URL(url); name=u.hostname.replace('www.','')+' — '+((u.pathname.split('/').filter(Boolean).pop()||'product').slice(0,24)); }catch(e){}
+      const item = Object.assign({name,url,qty:Math.max(1,this.form.qty|0),source,color:this.palette(this.items.length)}, dims);
+      this.items.push(item); this.form.url=''; this.form.qty=1;
+      this.saveApp(); this.rebuildScene();
+      this.notify(item.qty+' × '+item.name+' packed ('+source+').','ok');
+    },
+    removeItem(i){ this.items.splice(i,1); this.selected=null; this.saveApp(); this.rebuildScene(); },
+    palette(i){
+      const hues=[24,35,15,45,5,55,30,10];
+      return 'hsl('+hues[i%8]+','+(60+(i*13)%25)+'%,'+(48+(i*7)%18)+'%)';
+    },
+
+    packAll(){
+      const CUBE=100, placed=[], out=[];
+      const fits=(x,y,z,w,h,d)=>{
+        if(x+w>CUBE||y+h>CUBE||z+d>CUBE) return false;
+        for(const p of placed)
+          if(x<p.x+p.w && x+w>p.x && y<p.y+p.h && y+h>p.y && z<p.z+p.d && z+d>p.z) return false;
+        return true;
+      };
+      for(const item of this.items){
+        const d0=[item.w,item.h,item.d];
+        const rots=[[d0[0],d0[1],d0[2]],[d0[0],d0[2],d0[1]],[d0[1],d0[0],d0[2]],[d0[1],d0[2],d0[0]],[d0[2],d0[0],d0[1]],[d0[2],d0[1],d0[0]]];
+        for(let q=0;q<item.qty;q++){
+          let best=null;
+          for(const [w,h,d] of rots){
+            for(let y=0;y<=CUBE-h;y++){
+              for(let z=0;z<=CUBE-d;z++){
+                for(let x=0;x<=CUBE-w;x++){
+                  if(fits(x,y,z,w,h,d)){
+                    if(!best||y<best.y||(y===best.y&&z<best.z)||(y===best.y&&z===best.z&&x<best.x)) best={x,y,z,w,h,d};
+                    break;
+                  }
+                }
+                if(best&&best.y===y&&best.z===z) break;
+              }
+              if(best&&best.y===y) break;
+            }
+          }
+          if(!best) break;
+          placed.push(best); out.push(Object.assign({},best,{item}));
+        }
+      }
+      return out;
+    },
+    get totalUnits(){ return this.items.reduce((a,i)=>a+i.qty,0); },
+    fillPct(){
+      const v=this.items.reduce((a,i)=>a+i.qty*i.w*i.h*i.d,0);
+      return Math.min(100,Math.round(v/1000000*100));
+    },
+
+    initThree(){
+      const el=document.getElementById('viewport');
+      T.renderer=new THREE.WebGLRenderer({antialias:true});
+      T.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+      el.appendChild(T.renderer.domElement);
+      T.scene=new THREE.Scene(); T.scene.background=new THREE.Color(0x120e0b);
+      T.camera=new THREE.PerspectiveCamera(50,1,0.01,100);
+      T.cubeGroup=new THREE.Group(); T.scene.add(T.cubeGroup);
+      T.scene.add(new THREE.AmbientLight(0xffffff,.55));
+      const key=new THREE.DirectionalLight(0xffffff,.8); key.position.set(3,5,4); T.scene.add(key);
+      const fill=new THREE.DirectionalLight(0xe9b184,.35); fill.position.set(-4,2,-3); T.scene.add(fill);
+      // 1m cube wireframe
+      const box=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)), new THREE.LineBasicMaterial({color:0xc8a882}));
+      box.position.set(.5,.5,.5); T.cubeGroup.add(box);
+      // 10cm grids on all faces (10x10 = 100 cells per face)
+      const gm=new THREE.LineBasicMaterial({color:0x6b5a44,transparent:true,opacity:.45});
+      const mk=pts=>T.cubeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),gm));
+      for(let i=1;i<10;i++){
+        const p=i/10;
+        mk([new THREE.Vector3(p,0,0),new THREE.Vector3(p,0,1)]);
+        mk([new THREE.Vector3(0,0,p),new THREE.Vector3(1,0,p)]);
+        mk([new THREE.Vector3(p,1,0),new THREE.Vector3(p,1,1)]);
+        mk([new THREE.Vector3(0,1,p),new THREE.Vector3(1,1,p)]);
+        mk([new THREE.Vector3(p,0,0),new THREE.Vector3(p,1,0)]);
+        mk([new THREE.Vector3(0,p,0),new THREE.Vector3(1,p,0)]);
+        mk([new THREE.Vector3(p,0,1),new THREE.Vector3(p,1,1)]);
+        mk([new THREE.Vector3(0,p,1),new THREE.Vector3(1,p,1)]);
+        mk([new THREE.Vector3(0,0,p),new THREE.Vector3(0,1,p)]);
+        mk([new THREE.Vector3(1,0,p),new THREE.Vector3(1,1,p)]);
+      }
+      T.raycaster=new THREE.Raycaster(); T.mouse=new THREE.Vector2();
+      const dom=T.renderer.domElement;
+      dom.addEventListener('wheel',e=>{e.preventDefault();this.zoom(e.deltaY>0?-1:1);},{passive:false});
+      dom.addEventListener('mousedown',e=>{ if(this.grabMode){this.dragging=true;this.lastX=e.clientX;this.lastY=e.clientY;} });
+      window.addEventListener('mousemove',e=>{
+        if(this.dragging){
+          this.rotY+=(e.clientX-this.lastX)*0.008;
+          this.rotX=Math.max(-1.4,Math.min(1.4,this.rotX+(e.clientY-this.lastY)*0.008));
+          this.lastX=e.clientX; this.lastY=e.clientY;
+        }
+      });
+      window.addEventListener('mouseup',()=>this.dragging=false);
+      dom.addEventListener('click',e=>this.onClick(e));
+      this.onResize();
+      const loop=()=>{requestAnimationFrame(loop);this.render();}; loop();
+	    console.log("loop started");
+    },
+    onResize(){
+      const el=document.getElementById('viewport'); if(!el||!T.renderer) return;
+      T.renderer.setSize(el.clientWidth,el.clientHeight);
+      T.camera.aspect=el.clientWidth/el.clientHeight; T.camera.updateProjectionMatrix();
+    },
+    zoom(dir){ this.dist=Math.max(1.2,Math.min(6,this.dist+dir*0.3)); },
+    toggleGrab(){ this.grabMode=!this.grabMode; },
+    resetView(){ this.rotX=0.5; this.rotY=0.7; this.dist=2.6; },
+    render(){
+      T.cubeGroup.rotation.set(this.rotX,this.rotY,0);
+      T.camera.position.set(
+        0.5+this.dist*Math.sin(this.rotY)*Math.cos(this.rotX),
+        0.5+this.dist*Math.sin(this.rotX),
+        0.5+this.dist*Math.cos(this.rotY)*Math.cos(this.rotX));
+      T.camera.lookAt(0.5,0.5,0.5);
+      T.renderer.render(T.scene,T.camera);
+    },
+    rebuildScene(){
+      if(!T.cubeGroup) return;
+      for(const m of T.meshes) T.cubeGroup.remove(m);
+      T.meshes=[];
+      const cache={};
+      for(const p of this.packAll()){
+        const k=p.w+'_'+p.h+'_'+p.d;
+        if(!cache[k]) cache[k]=new THREE.BoxGeometry(p.w/100,p.h/100,p.d/100);
+        const mesh=new THREE.Mesh(cache[k], new THREE.MeshLambertMaterial({color:new THREE.Color(p.item.color),transparent:true,opacity:.92}));
+        mesh.position.set(p.x/100+p.w/200, p.y/100+p.h/200, p.z/100+p.d/200);
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(cache[k]), new THREE.LineBasicMaterial({color:0x120e0b})));
+        mesh.userData=p;
+        T.cubeGroup.add(mesh); T.meshes.push(mesh);
+      }
+    },
+    onClick(e){
+      const r=T.renderer.domElement.getBoundingClientRect();
+      T.mouse.x=((e.clientX-r.left)/r.width)*2-1;
+      T.mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+      T.raycaster.setFromCamera(T.mouse,T.camera);
+      const hits=T.raycaster.intersectObjects(T.meshes);
+      if(hits.length){
+        const p=hits[0].object.userData;
+        this.selected={name:p.item.name,url:p.item.url,qty:p.item.qty,w:p.item.w,h:p.item.h,d:p.item.d,color:p.item.color,source:p.item.source};
+      } else this.selected=null;
+    },
+    selectByIndex(i){
+      const it=this.items[i];
+      this.selected={name:it.name,url:it.url,qty:it.qty,w:it.w,h:it.h,d:it.d,color:it.color,source:it.source};
+    }
+  };
+}
+</script>
+</body>
+</html>
