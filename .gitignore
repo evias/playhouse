@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+.env
+
+application.log
+application.log.*
+
+# built assets
+public/assets/main.min.css
