@@ -25,7 +25,6 @@
 
   <script defer src="/assets/alpinejs.min.js"></script>
   <script src="/assets/logger.js"></script>
-  <script src="/assets/tailwindcss.min.js"></script>
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="eVias' Playhouse - Web Games & Apps Library">
@@ -62,109 +61,146 @@
     [x-cloak] { display: none !important; }
   </style>
 </head>
-<body class="min-h-screen bg-space-950 font-sans text-slate-200 antialiased starfield" x-data="eviasPlay" x-cloak>
-
-<!-- ══════════════════ HEADER ══════════════════ -->
-<header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-    <div class="flex items-center gap-3">
-      <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-secondary-500 text-lg shadow-glow-pink">⚔️</div>
-      <div>
-        <h1 class="font-display text-lg font-bold tracking-tight text-white">eVias' Playhouse</h1>
-        <p class="text-xs text-primary-300">Deflect the bolts, young Padawan</p>
+<body
+  x-data="eviasPlay"
+  x-cloak
+  class="min-h-screen bg-space-950 font-sans text-slate-200 antialiased starfield"
+>
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-secondary-500 text-lg shadow-glow-pink">⚔️</div>
+        <div>
+          <h1 class="font-display text-lg font-bold tracking-tight text-white">eVias' Playhouse</h1>
+          <p class="text-xs text-primary-300">Deflect the bolts, young Padawan</p>
+        </div>
+      </div>
+      <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+        <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + app.userId"></span>
+        <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
       </div>
     </div>
-    <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
-      <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
-      <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + game.playerId"></span>
-    </div>
-  </div>
-</header>
+  </header>
 
-<main class="mx-auto max-w-6xl px-4 py-8">
+  <main class="mx-auto max-w-6xl px-4 py-8">
+    <!-- ══════════════════ INTRO / START SCREEN ══════════════════ -->
+    <section class="rounded-2xl border border-primary-500/20! bg-space-900/70 p-8 shadow-card">
+      <div class="mx-auto max-w-2xl text-center">
+        <div class="mb-6 flex justify-center gap-4 text-4xl">
+          <span class="animate-float" style="animation-delay:0s">🤖</span>
+          <span class="animate-float" style="animation-delay:0.5s">🛠️</span>
+          <span class="animate-float" style="animation-delay:1s">✨</span>
+          <span class="animate-float" style="animation-delay:1.5s">⚔️</span>
+        </div>
+        <h2 class="font-display text-3xl font-extrabold text-white sm:text-4xl">
+          Welcome, <span class="block bg-gradient-to-r! from-primary-300! to-secondary-400! bg-clip-text text-transparent" x-text="'Jedi-' + app.userId"></span>
+        </h2>
+        <p class="mt-4 text-slate-400">
+          Choose one of the <span class="font-bold text-primary-300">many apps</span> below to start your journey!
+          May the bricks be with you!
+        </p>
 
-  <!-- ══════════════════ INTRO / START SCREEN ══════════════════ -->
-  <section class="rounded-2xl border border-primary-500/20! bg-space-900/70 p-8 shadow-card">
-    <div class="mx-auto max-w-2xl text-center">
-      <div class="mb-6 flex justify-center gap-4 text-4xl">
-        <span class="animate-float" style="animation-delay:0s">🤖</span>
-        <span class="animate-float" style="animation-delay:0.5s">🛠️</span>
-        <span class="animate-float" style="animation-delay:1s">✨</span>
-        <span class="animate-float" style="animation-delay:1.5s">⚔️</span>
+        <div class="mt-6 grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
+          <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+            <div class="flex flex-row gap-2">
+              <span class="text-2xl">🎯</span>
+              <div class="mt-1 font-bold text-white"><a href="/game/controls">Controls</a></div>
+            </div>
+            <p class="text-xs text-slate-400">Pick the color the word is written in, not the color it names.</p>
+          </div>
+          <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+            <div class="flex flex-row gap-2">
+              <span class="text-2xl">🔥</span>
+              <div class="mt-1 font-bold text-white"><a href="/game/reactive">Reactive</a></div>
+            </div>
+            <p class="text-xs text-slate-400">Test your reaction speed. One minute, multiple rounds.</p>
+          </div>
+          <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+            <div class="flex flex-row gap-2">
+              <span class="text-2xl">📦</span>
+              <div class="mt-1 font-bold text-white"><a href="/app/shippingbox">ShippingBox</a></div>
+            </div>
+            <p class="text-xs text-slate-400">Cargo packer - manage your shipping items in cubes.</p>
+          </div>
+          <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+            <div class="flex flex-row gap-2">
+              <span class="text-2xl">🍩</span>
+              <div class="mt-1 font-bold text-white"><a href="/game/barts_bsss">Bart's Donuts'</a></div>
+            </div>
+            <p class="text-xs text-slate-400">Grab donuts, dodge the hazards. 60 seconds. Go go go!</p>
+          </div>
+          <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+            <div class="flex flex-row gap-2">
+              <span class="text-2xl">⚔️</span>
+              <div class="mt-1 font-bold text-white"><a href="/game/lego_jedi_battle">Jedi Battle</a></div>
+            </div>
+            <p class="text-xs text-slate-400">Each bolt you deflect earns points — chain them for a combo.</p>
+          </div>
+        </div>
+
+        <p class="mt-3 text-xs text-slate-500" x-text="'Playing as ' + app.userId + ' — your scores are saved on this device.'"></p>
       </div>
-      <h2 class="font-display text-3xl font-extrabold text-white sm:text-4xl">
-        Welcome, <span class="block bg-gradient-to-r! from-primary-300! to-secondary-400! bg-clip-text text-transparent" x-text="'Jedi-' + game.playerId"></span>
-      </h2>
-      <p class="mt-4 text-slate-400">
-        Choose one of the <span class="font-bold text-primary-300">many apps</span> below to start your journey!
-        May the bricks be with you!
+    </section>
+
+    <footer class="mt-10 pb-6 text-center text-xs text-slate-600">
+      <p>
+        Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
       </p>
+      <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+    </footer>
+  </main>
 
-      <div class="mt-6 grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
-          <div class="flex flex-row gap-2">
-            <span class="text-2xl">🎯</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/controls">Controls</a></div>
-          </div>
-          <p class="text-xs text-slate-400">Pick the color the word is written in, not the color it names.</p>
-        </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
-          <div class="flex flex-row gap-2">
-            <span class="text-2xl">🔥</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/reactive">Reactive</a></div>
-          </div>
-          <p class="text-xs text-slate-400">Test your reaction speed. One minute, multiple rounds.</p>
-        </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
-          <div class="flex flex-row gap-2">
-            <span class="text-2xl">📦</span>
-            <div class="mt-1 font-bold text-white"><a href="/app/shippingbox">ShippingBox</a></div>
-          </div>
-          <p class="text-xs text-slate-400">Cargo packer - manage your shipping items in cubes.</p>
-        </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
-          <div class="flex flex-row gap-2">
-            <span class="text-2xl">🍩</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/barts_bsss">Bart's Donuts'</a></div>
-          </div>
-          <p class="text-xs text-slate-400">Grab donuts, dodge the hazards. 60 seconds. Go go go!</p>
-        </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
-          <div class="flex flex-row gap-2">
-            <span class="text-2xl">⚔️</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/lego_jedi_battle">Jedi Battle</a></div>
-          </div>
-          <p class="text-xs text-slate-400">Each bolt you deflect earns points — chain them for a combo.</p>
-        </div>
-      </div>
+  <script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('eviasPlay', () => ({
+      // ── config ─────────────────────────────────────────────
+      STORAGE_KEY: 'evias/playhouse/v1',
 
-      <p class="mt-3 text-xs text-slate-500" x-text="'Playing as ' + game.playerId + ' — your scores are saved on this device.'"></p>
-    </div>
-  </section>
+      // ── state ─────────────────────────────────────────────
+      app: {
+        userId: '',
+        recent: [],
+      },
 
-  <footer class="mt-10 pb-6 text-center text-xs text-slate-600">
-    <p>Made at home and with ♥︎ by Grégory Saive.</p>
-    <p>No cookies stored. We prefer to <a href="https://buymeacoffee.com/evias" target="_blank">eat some</a>.</p>
-  </footer>
-</main>
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+      },
 
-<script>
-document.addEventListener('alpine:init', () => {
-  Alpine.data('eviasPlay', () => ({
-    // ── state ─────────────────────────────────────────────
-    game: {
-      playerId: '',
-    },
+      loadApp() {
+        let app = {};
+        try {
+          app = JSON.parse(localStorage.getItem(this.STORAGE_KEY) || '{}');
+        } catch(e) {}
 
-    // ── init ──────────────────────────────────────────────
-    init() {
-      // 1. random 8-char hex user id via crypto.getRandomValues
-      const bytes = new Uint8Array(4); // 4 bytes → 8 hex chars
-      crypto.getRandomValues(bytes);
-      this.game.playerId = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    },
-  }));
-});
-</script>
+        if (!app.userId) {
+          // 1. random 8-char hex user id via crypto.getRandomValues
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          app.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+          app.recent = [];
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        this.app = {
+          userId: '',
+          recent: [],
+        };
+
+        this.saveApp();
+        this.app = this.loadApp();
+      }
+    }));
+  });
+  </script>
 </body>
 </html>
