@@ -12,7 +12,7 @@ let logFilePath = config.logging.logFile;
 
 // If it's a relative path, resolve it relative to project root
 if (!path.isAbsolute(logFilePath)) {
-  logFilePath = path.join(__dirname, '..', logFilePath);
+  logFilePath = path.join(__dirname, '..', '..', logFilePath);
 }
 
 // Extract directory from log file path

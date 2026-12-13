@@ -1,2 +1,3 @@
 /* evias' Playhouse - Tailwind Styles */
 @import "tailwindcss";
+@config "../tailwind.config.js";

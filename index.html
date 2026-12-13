@@ -58,77 +58,6 @@
   }
   </script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            // dHealth Insights theme, blue merged with pink
-            primary: {
-              50:  '#fdf2f8',
-              100: '#fce7f3',
-              200: '#fbcfe8',
-              300: '#f9a8d4',
-              400: '#e879b9',
-              500: '#d65fa8',
-              600: '#c2418f',
-              700: '#a13273',
-              800: '#83285e',
-              900: '#6b234d',
-            },
-            secondary: {
-              50:  '#eff6ff',
-              100: '#dbeafe',
-              200: '#bfdbfe',
-              300: '#93c5fd',
-              400: '#60a5fa',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-            },
-            accent: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            },
-            space: {
-              800: '#141a2e',
-              900: '#0b1020',
-              950: '#070a16',
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            display: ['"Trebuchet MS"', 'Inter', 'sans-serif'],
-          },
-          boxShadow: {
-            'glow-pink': '0 0 24px rgba(214, 95, 168, 0.45)',
-            'card': '0 10px 30px -10px rgba(11, 16, 32, 0.6)',
-          },
-          animation: {
-            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-            'float': 'float 4s ease-in-out infinite',
-            'pop': 'pop 0.35s ease-out',
-            'flash': 'flash 0.5s ease-out',
-          },
-          keyframes: {
-            float: {
-              '0%, 100%': { transform: 'translateY(0px)' },
-              '50%': { transform: 'translateY(-8px)' },
-            },
-            pop: {
-              '0%': { transform: 'scale(0.6)', opacity: '0.4' },
-              '100%': { transform: 'scale(1)', opacity: '1' },
-            },
-            flash: {
-              '0%': { boxShadow: '0 0 0 0 rgba(214, 95, 168, 0.8)' },
-              '100%': { boxShadow: '0 0 0 14px rgba(214, 95, 168, 0)' },
-            },
-          }
-        }
-      }
-    }
-  </script>
   <style>
     [x-cloak] { display: none !important; }
   </style>
@@ -136,7 +65,7 @@
 <body class="min-h-screen bg-space-950 font-sans text-slate-200 antialiased starfield" x-data="eviasPlay" x-cloak>
 
 <!-- ══════════════════ HEADER ══════════════════ -->
-<header class="sticky top-0 z-40 border-b border-primary-500/20 bg-space-900/80 backdrop-blur">
+<header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
     <div class="flex items-center gap-3">
       <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-secondary-500 text-lg shadow-glow-pink">⚔️</div>
@@ -147,7 +76,7 @@
     </div>
     <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
       <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
-      <span class="font-mono text-xs text-primary-200" x-text="'ID: ' + game.playerId"></span>
+      <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + game.playerId"></span>
     </div>
   </div>
 </header>
@@ -155,7 +84,7 @@
 <main class="mx-auto max-w-6xl px-4 py-8">
 
   <!-- ══════════════════ INTRO / START SCREEN ══════════════════ -->
-  <section class="rounded-2xl border border-primary-500/20 bg-space-900/70 p-8 shadow-card">
+  <section class="rounded-2xl border border-primary-500/20! bg-space-900/70 p-8 shadow-card">
     <div class="mx-auto max-w-2xl text-center">
       <div class="mb-6 flex justify-center gap-4 text-4xl">
         <span class="animate-float" style="animation-delay:0s">🤖</span>
@@ -164,7 +93,7 @@
         <span class="animate-float" style="animation-delay:1.5s">⚔️</span>
       </div>
       <h2 class="font-display text-3xl font-extrabold text-white sm:text-4xl">
-        Welcome, <span class="bg-gradient-to-r from-primary-300 to-secondary-400 bg-clip-text text-transparent" x-text="'Jedi-' + game.playerId"></span>
+        Welcome, <span class="block bg-gradient-to-r! from-primary-300! to-secondary-400! bg-clip-text text-transparent" x-text="'Jedi-' + game.playerId"></span>
       </h2>
       <p class="mt-4 text-slate-400">
         Choose one of the <span class="font-bold text-primary-300">many apps</span> below to start your journey!
@@ -172,29 +101,39 @@
       </p>
 
       <div class="mt-6 grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
-          <p class="text-2xl">🎯</p>
-          <p class="mt-1 font-bold text-white"><a href="/game/controls">Controls</a></p>
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">🎯</span>
+            <div class="mt-1 font-bold text-white"><a href="/game/controls">Controls</a></div>
+          </div>
           <p class="text-xs text-slate-400">Pick the color the word is written in, not the color it names.</p>
         </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
-          <p class="text-2xl">🔥</p>
-          <p class="mt-1 font-bold text-white"><a href="/game/reactive">Reactive</a></p>
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">🔥</span>
+            <div class="mt-1 font-bold text-white"><a href="/game/reactive">Reactive</a></div>
+          </div>
           <p class="text-xs text-slate-400">Test your reaction speed. One minute, multiple rounds.</p>
         </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
-          <p class="text-2xl">📦</p>
-          <p class="mt-1 font-bold text-white"><a href="/app/shippingbox">ShippingBox</a></p>
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">📦</span>
+            <div class="mt-1 font-bold text-white"><a href="/app/shippingbox">ShippingBox</a></div>
+          </div>
           <p class="text-xs text-slate-400">Cargo packer - manage your shipping items in cubes.</p>
         </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
-          <p class="text-2xl">🍩</p>
-          <p class="mt-1 font-bold text-white"><a href="/game/barts_bsss">Bart's Donuts'</a></p>
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">🍩</span>
+            <div class="mt-1 font-bold text-white"><a href="/game/barts_bsss">Bart's Donuts'</a></div>
+          </div>
           <p class="text-xs text-slate-400">Grab donuts, dodge the hazards. 60 seconds. Go go go!</p>
         </div>
-        <div class="rounded-xl border border-primary-500/20 bg-space-800/60 p-4">
-          <p class="text-2xl">⚔️</p>
-          <p class="mt-1 font-bold text-white"><a href="/game/lego_jedi_battle">Jedi Battle</a></p>
+        <div class="rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90">
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">⚔️</span>
+            <div class="mt-1 font-bold text-white"><a href="/game/lego_jedi_battle">Jedi Battle</a></div>
+          </div>
           <p class="text-xs text-slate-400">Each bolt you deflect earns points — chain them for a combo.</p>
         </div>
       </div>

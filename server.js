@@ -10,6 +10,7 @@ const fs = require("fs");
 
 const config = require('./src/api/config');
 const { createLogger } = require('./src/api/logger');
+const { getVersion } = require('./src/api/system');
 
 const app = express();
 const bindHost = config.server.bindHost;
@@ -76,6 +77,17 @@ const systemApi = require('./src/api/routes/system');
 app.use('/api/v1/system', systemApi);
 
 app.listen(bindPort, bindHost, async () => {
+  log.info(`
+       __     ___           _   ____  _             _   _
+     __\\ \\   / (_) __ _ ___( ) |  _ \\| | __ _ _   _| | | | ___  _   _ ___  ___
+    / _ \\ \\ / /| |/ _\` / __|/  | |_) | |/ _\` | | | | |_| |/ _ \\| | | / __|/ _ \\
+   |  __/\\ V / | | (_| \\__ \\   |  __/| | (_| | |_| |  _  | (_) | |_| \\__ \\  __/
+    \\___| \\_/  |_|\\__,_|___/   |_|   |_|\\__,_|\\__, |_| |_|\\___/ \\__,_|___/\\___|
+                                              |___/
+
+     - eVias' PlayHouse ${getVersion(buildType)}
+
+  `);
   log.info(`Server started in ${buildType} mode`);
   log.info(`Server listening at http://${bindHost}:${bindPort}`);
 });
