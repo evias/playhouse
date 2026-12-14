@@ -201,17 +201,15 @@
   </script>
 
   <script>
+  /**
+   * Alpine.js Library Component for eVias Playhouse
+   *
+   * - TODO: $store("library"), search term, recents, etc.
+   * - x-data="library"
+   **/
+  const LIBRARY_KEY = 'evias/playhouse/v1';
   document.addEventListener('alpine:init', () => {
-    /**
-     * Alpine.js Library Component for eVias Playhouse
-     *
-     * - TODO: $store("library"), search term, recents, etc.
-     * - x-data="library"
-     **/
     Alpine.data('library', () => ({
-      // ── config ─────────────────────────────────────────────
-      STORAGE_KEY: 'evias/playhouse/v1',
-
       // ── state ─────────────────────────────────────────────
       EMPTY: {
         recent: [],
@@ -235,9 +233,9 @@
         this.$store.guest.loadUser();
 
         // custom app state
-        let app = {};
+        let app = this.EMPTY;
         try {
-          app = JSON.parse(localStorage.getItem(this.STORAGE_KEY) || '{}');
+          app = JSON.parse(localStorage.getItem(LIBRARY_KEY) || '{}');
         } catch(e) {}
 
         if (!app.lastAt) {
@@ -250,7 +248,7 @@
       },
 
       saveApp(app) {
-        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(app || this.app));
+        localStorage.setItem(LIBRARY_KEY, JSON.stringify(app || this.app));
       },
 
       resetApp() {

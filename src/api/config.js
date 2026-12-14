@@ -25,5 +25,14 @@ module.exports = {
 
   logging: {
     logFile: process.env.APP_LOGS_FILE || 'application.log',
+  },
+
+  crawler: {
+    userAgent: 'ShippingBox/1.0 (+https://play.evi.as/app/shippingbox)',
+    authorizedDomains: [
+      /^(www\.)?(amazon\.(com|es))/,
+      /^(www\.)?(ebay\.(com|es))/,
+      /^(www\.)?(alibaba\.com)/,
+    ]
   }
 };

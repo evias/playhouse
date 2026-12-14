@@ -14,7 +14,8 @@ module.exports = {
         // ShippingBox colors
         ember: {50:'#fdf6ef',100:'#f9e8d8',200:'#f2cfb0',300:'#e9b184',400:'#e08d55',500:'#d9702f',600:'#c55a22',700:'#a2441d',800:'#83381e',900:'#6b301c'},
         sand: {100:'#f5efe6',200:'#e8dcc8',300:'#d9c7a8',400:'#c8a882',500:'#b3906a',600:'#96744f'},
-        ink: {800:'#241d17',900:'#191410',950:'#120e0b'}
+        ink: {800:'#241d17',900:'#191410',950:'#120e0b'},
+        dusty: {500: '#6b5a44'},
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

@@ -76,6 +76,10 @@ app.use('/api/v1/logs', logsApi);
 const systemApi = require('./src/api/routes/system');
 app.use('/api/v1/system', systemApi);
 
+// Cralwer API routes
+const crawlerApi = require('./src/api/routes/crawler');
+app.use('/api/v1/crawler', crawlerApi);
+
 app.listen(bindPort, bindHost, async () => {
   log.info(`
        __     ___           _   ____  _             _   _

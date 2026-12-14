@@ -6,7 +6,7 @@ const express = require('express');
 const router = express.Router();
 const { createLogger } = require('../logger');
 
-const log = createLogger('http/logs');
+const log = createLogger('api/logs');
 
 /**
  * @swagger

@@ -63,346 +63,714 @@
   ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#c8a88255;border-radius:4px}
   </style>
 </head>
-<body class="bg-ink-950 text-sand-100 font-sans antialiased" x-data="shippingBox()">
-
-<div class="flex flex-col h-screen">
-  <header class="flex items-center justify-between px-6 py-3 bg-ink-900 border-b border-sand-400/10!">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-gradient-to-br! from-ember-500! to-sand-400! flex items-center justify-center text-ink-900 font-extrabold">S</div>
-      <div>
-        <h1 class="text-lg font-bold tracking-tight">Shipping<span class="text-ember-400">Box</span></h1>
-        <p class="text-[11px] text-sand-400/60 -mt-0.5">1 m³ cargo packer</p>
-      </div>
-    </div>
-    <div class="flex items-center gap-3">
-      <span class="text-xs text-sand-400/70">Visitor ID:</span>
-      <code class="text-xs font-mono bg-ink-800 px-2 py-1 rounded border border-sand-400/15! text-ember-300" x-text="uid"></code>
-      <button @click="resetAll()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
-    </div>
-  </header>
-
-  <div class="flex flex-1 min-h-0">
-    <main class="relative flex-1 min-w-0">
-      <div id="viewport" class="absolute inset-0"></div>
-      <div class="absolute top-4 left-4 flex flex-col gap-2">
-        <button @click="zoom(1)" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-ember-400 text-sand-200 font-bold transition">+</button>
-        <button @click="zoom(-1)" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-ember-400 text-sand-200 font-bold transition">−</button>
-        <button @click="toggleGrab()" :class="grabMode ? 'bg-ember-500! border-ember-400! text-ink-900!' : 'bg-ink-900/90! border-sand-400/20! text-sand-200!'"
-                class="w-9 h-9 rounded-lg border hover:border-ember-400 transition" title="Grab & rotate">
-          <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 13V5.5a1.5 1.5 0 013 0V12m0-6.5v-1a1.5 1.5 0 013 0V12m0-5.5a1.5 1.5 0 013 0V13m-9-3.5a1.5 1.5 0 00-3 .5V14a7 7 0 007 7h1a7 7 0 007-7v-3"/></svg>
-        </button>
-        <button @click="resetView()" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-ember-400 text-sand-200 transition" title="Reset view">
-          <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0114-3M20 15a8 8 0 01-14 3"/></svg>
-        </button>
-      </div>
-      <div class="absolute bottom-4 left-4 text-[11px] text-sand-400/50 bg-ink-900/70 px-3 py-1.5 rounded-md border border-sand-400/10">
-        <span x-show="grabMode" class="text-ember-300">Grab mode ON — drag to rotate</span>
-        <span x-show="!grabMode">Scroll = zoom · Enable grab to rotate · Click an item for details</span>
-      </div>
-      <div class="absolute top-4 right-4 text-xs bg-ink-900/85 border border-sand-400/15 rounded-lg px-3 py-2">
-        <span class="text-sand-400/70">Items:</span> <span class="font-bold text-ember-300" x-text="totalUnits"></span>
-        <span class="text-sand-400/30 mx-1">·</span>
-        <span class="text-sand-400/70">Fill:</span> <span class="font-bold text-sand-300" x-text="fillPct()+'%'"></span>
-      </div>
-    </main>
-
-    <aside class="w-[380px] shrink-0 bg-ink-900 border-l border-sand-400/10 flex flex-col overflow-y-auto">
-      <div x-show="selected" x-transition class="p-4 border-b border-sand-400/10 bg-ember-900/10">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-bold text-ember-300 uppercase tracking-wide">Item details</h2>
-          <button @click="selected=null" class="text-sand-400 hover:text-sand-200 text-lg leading-none">×</button>
+<body
+  x-data="shippingBox()"
+  class="bg-ink-950 text-sand-100 font-sans antialiased"
+>
+  <div class="flex flex-col h-screen">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="flex items-center justify-between px-6 py-3 bg-ink-900 border-b border-sand-400/10!">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br! from-ember-500! to-sand-400! text-lg">📦</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Shipping<span class="text-ember-400">Box</span></h1>
+          <p class="text-[11px] text-sand-400/60 -mt-0.5">1 m³ cargo packer</p>
         </div>
-        <template x-if="selected">
-          <div class="space-y-2 text-sm">
-            <div class="flex gap-2 items-center">
-              <span class="w-4 h-4 rounded border border-black/30" :style="'background:'+selected.color"></span>
-              <span class="font-semibold text-sand-100 truncate" x-text="selected.name"></span>
-            </div>
-            <p class="text-sand-300"><span class="text-sand-400/60">Unit size:</span> <span x-text="selected.w+' × '+selected.h+' × '+selected.d+' cm'"></span></p>
-            <p class="text-sand-300"><span class="text-sand-400/60">Quantity:</span> <span x-text="selected.qty"></span></p>
-            <p class="text-sand-300"><span class="text-sand-400/60">Dimensions from:</span> <span x-text="selected.source"></span></p>
-            <p class="text-sand-300"><span class="text-sand-400/60">Source:</span> <a :href="selected.url" target="_blank" class="text-ember-300 hover:underline truncate block" x-text="selected.url"></a></p>
-          </div>
-        </template>
       </div>
+      <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+        <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+        <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+      </div>
+    </header>
 
-      <div class="p-4 border-b border-sand-400/10">
-        <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3">Add shipping item</h2>
-        <form @submit.prevent="submitItem()" class="space-y-3">
-          <div>
-            <label class="text-xs text-sand-400/70">Product URL (Amazon / Alibaba)</label>
-            <input x-model.trim="form.url" type="url" required placeholder="https://www.amazon.com/dp/..."
-                   class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-ember-400 placeholder:text-sand-400/30">
-          </div>
-          <div>
-            <label class="text-xs text-sand-400/70">Quantity</label>
-            <input x-model.number="form.qty" type="number" min="1" max="999" required
-                   class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-ember-400">
-          </div>
-          <button type="submit" :disabled="fetching"
-                  class="w-full py-2 rounded-md bg-gradient-to-r from-ember-500 to-ember-600 hover:from-ember-400 hover:to-ember-500 text-ink-900 font-bold text-sm disabled:opacity-50 transition">
-            <span x-show="!fetching">Add item</span>
-            <span x-show="fetching">Fetching dimensions…</span>
+    <div class="flex flex-1 min-h-0">
+      <main class="relative flex-1 min-w-0">
+        <div id="viewport" class="absolute inset-0"></div>
+        <div class="absolute top-4 left-4 flex flex-col gap-2">
+          <button @click="zoom(1)" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-ember-400 text-sand-200 font-bold transition">+</button>
+          <button @click="zoom(-1)" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-ember-400 text-sand-200 font-bold transition">-</button>
+          <button @click="toggleGrab()" :class="grabMode ? 'bg-ember-500! border-ember-400! text-ink-900!' : 'bg-ink-900/90! border-sand-400/20! text-sand-200!'"
+                  class="w-9 h-9 rounded-lg border hover:border-ember-400 transition" title="Grab & rotate">
+            <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 13V5.5a1.5 1.5 0 013 0V12m0-6.5v-1a1.5 1.5 0 013 0V12m0-5.5a1.5 1.5 0 013 0V13m-9-3.5a1.5 1.5 0 00-3 .5V14a7 7 0 007 7h1a7 7 0 007-7v-3"/></svg>
           </button>
-        </form>
-
-        <div x-show="manualNeeded" x-transition class="mt-4 p-3 rounded-lg bg-ink-800 border border-ember-500/40">
-          <p class="text-xs text-ember-300 mb-2">Dimensions could not be determined from the page. Please enter them:</p>
-          <div class="flex items-center gap-1.5">
-            <select x-model="manual.unit" class="bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
-              <option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option>
-            </select>
-            <input x-model.number="manual.w" type="number" step="any" min="0" placeholder="W" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
-            <span class="text-sand-400/50">×</span>
-            <input x-model.number="manual.h" type="number" step="any" min="0" placeholder="L" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
-            <span class="text-sand-400/50">×</span>
-            <input x-model.number="manual.d" type="number" step="any" min="0" placeholder="H" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
-          </div>
-          <button @click="confirmManual()" class="mt-2 w-full py-1.5 rounded-md bg-ember-500 hover:bg-ember-400 text-ink-900 font-bold text-sm transition">Confirm dimensions</button>
+          <button @click="resetView()" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-ember-400 text-sand-200 transition" title="Reset view">
+            <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0114-3M20 15a8 8 0 01-14 3"/></svg>
+          </button>
         </div>
+        <div class="absolute bottom-4 left-4 text-[11px] text-sand-400/50 bg-ink-900/70 px-3 py-1.5 rounded-md border border-sand-400/10">
+          <span x-show="grabMode" class="text-ember-300">Grab mode ON — drag to rotate</span>
+          <span x-show="!grabMode">Scroll = zoom · Enable grab to rotate · Click an item for details</span>
+        </div>
+        <div class="absolute top-4 right-4 text-xs bg-ink-900/85 border border-sand-400/15 rounded-lg px-3 py-2">
+          <span class="text-sand-400/70">Items:</span> <span class="font-bold text-ember-300" x-text="totalUnits"></span>
+          <span class="text-sand-400/30 mx-1">·</span>
+          <span class="text-sand-400/70">Fill:</span> <span class="font-bold text-sand-300" x-text="getFillPercentage()+'%'"></span>
+        </div>
+      </main>
 
-        <p x-show="message" x-text="message" class="mt-3 text-xs rounded-md px-3 py-2"
-           :class="messageType==='error' ? 'bg-red-900/30 text-red-300' : 'bg-ember-900/30 text-ember-300'"></p>
-      </div>
-
-      <div class="p-4 flex-1">
-        <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3">Packed items</h2>
-        <p x-show="items.length===0" class="text-xs text-sand-400/50">No items yet. Paste a product URL above to get started.</p>
-        <div class="space-y-2">
-          <template x-for="(it,idx) in items" :key="idx">
-            <div class="flex items-center gap-2 p-2 rounded-lg bg-ink-800 border border-sand-400/10 hover:border-ember-400/50 transition cursor-pointer" @click="selectByIndex(idx)">
-              <span class="w-3.5 h-3.5 rounded shrink-0 border border-black/30" :style="'background:'+it.color"></span>
-              <div class="min-w-0 flex-1">
-                <p class="text-xs font-semibold truncate" x-text="it.name"></p>
-                <p class="text-[10px] text-sand-400/60" x-text="it.qty+' × '+it.w+'×'+it.h+'×'+it.d+' cm'"></p>
+      <aside class="w-[380px] shrink-0 bg-ink-900 border-l border-sand-400/10 flex flex-col overflow-y-auto">
+        <div x-show="selected" x-transition class="p-4 border-b border-sand-400/10 bg-ember-900/10">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-ember-300 uppercase tracking-wide">Item details</h2>
+            <button @click="app.selected=null" class="text-sand-400 hover:text-sand-200 text-lg leading-none">×</button>
+          </div>
+          <template x-if="selected">
+            <div class="space-y-2 text-sm">
+              <div class="flex gap-2 items-center">
+                <span class="w-4 h-4 rounded border border-black/30" :style="'background:'+selected.color"></span>
+                <span class="font-semibold text-sand-100 truncate" x-text="selected.name"></span>
               </div>
-              <button @click.stop="removeItem(idx)" class="text-sand-400/50 hover:text-red-400 text-sm px-1">×</button>
+              <p class="text-sand-300"><span class="text-sand-400/60">Unit size:</span> <span x-text="selected.w+' × '+selected.h+' × '+selected.d+' cm'"></span></p>
+              <p class="text-sand-300"><span class="text-sand-400/60">Quantity:</span> <span x-text="selected.qty"></span></p>
+              <p class="text-sand-300"><span class="text-sand-400/60">Dimensions from:</span> <span x-text="selected.source"></span></p>
+              <p class="text-sand-300"><span class="text-sand-400/60">Source:</span> <a :href="selected.url" target="_blank" class="text-ember-300 hover:underline truncate block" x-text="selected.url"></a></p>
             </div>
           </template>
         </div>
-      </div>
-    </aside>
+
+        <div class="p-4 border-b border-sand-400/10">
+          <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3">Add shipping item</h2>
+          <form @submit.prevent="submitItem()" class="space-y-3">
+            <div>
+              <label class="text-xs text-sand-400/70">Product URL (Amazon / Alibaba)</label>
+              <input x-model.trim="app.form.url" type="url" required placeholder="https://www.amazon.com/dp/..."
+                    class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-ember-400 placeholder:text-sand-400/30">
+            </div>
+            <div>
+              <label class="text-xs text-sand-400/70">Quantity</label>
+              <input x-model.number="app.form.qty" type="number" min="1" max="999" required
+                    class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-ember-400">
+            </div>
+            <button type="submit" :disabled="fetching"
+                    class="w-full py-2 rounded-md bg-gradient-to-r from-ember-500 to-ember-600 hover:from-ember-400 hover:to-ember-500 text-ink-900 font-bold text-sm disabled:opacity-50 transition">
+              <span x-show="!fetching">Add item</span>
+              <span x-show="fetching">Fetching dimensions…</span>
+            </button>
+          </form>
+
+          <div x-show="manualNeeded" x-transition class="mt-4 p-3 rounded-lg bg-ink-800 border border-ember-500/40">
+            <p class="text-xs text-ember-300 mb-2">Dimensions could not be determined from the page. Please enter them:</p>
+            <div class="flex items-center gap-1.5">
+              <select x-model="app.manual.unit" class="bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+                <option value="mm">mm</option><option value="cm">cm</option><option value="in">in</option>
+              </select>
+              <input x-model.number="app.manual.w" type="number" step="any" min="0" placeholder="W" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+              <span class="text-sand-400/50">×</span>
+              <input x-model.number="app.manual.h" type="number" step="any" min="0" placeholder="L" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+              <span class="text-sand-400/50">×</span>
+              <input x-model.number="app.manual.d" type="number" step="any" min="0" placeholder="H" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-ember-400">
+            </div>
+            <button @click="confirmManual()" class="mt-2 w-full py-1.5 rounded-md bg-ember-500 hover:bg-ember-400 text-ink-900 font-bold text-sm transition">Confirm dimensions</button>
+          </div>
+
+          <p x-show="message" x-text="message" class="mt-3 text-xs rounded-md px-3 py-2"
+            :class="app.messageType==='error' ? 'bg-red-900/30 text-red-300' : 'bg-ember-900/30 text-ember-300'"></p>
+        </div>
+
+        <div class="p-4 flex-1">
+          <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3">Packed items</h2>
+          <p x-show="app.items.length === 0" class="text-xs text-sand-400/50">No items yet. Paste a product URL above to get started.</p>
+          <div class="space-y-2">
+            <template x-for="(it, idx) in items" :key="idx">
+              <div class="flex items-center gap-2 p-2 rounded-lg bg-ink-800 border border-sand-400/10 hover:border-ember-400/50 transition cursor-pointer" @click="selectByIndex(idx)">
+                <span
+                  class="w-3.5 h-3.5 rounded shrink-0 border border-black/30"
+                  :style="'background:' + it.color"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-semibold truncate" x-text="it.name"></p>
+                  <p class="text-[10px] text-sand-400/60" x-text="it.qty+' x '+it.w+'×'+it.h+'×'+it.d+' cm'"></p>
+                </div>
+                <button @click.stop="removeItem(idx)" class="text-sand-400/50 hover:text-red-400 text-sm px-1">×</button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
-</div>
 
-<script>
-function shippingBox(){
-  const T = {
-    renderer:null, scene:null, camera:null, cubeGroup:null, raycaster:null, mouse:null, meshes:[],
-  };
-  return {
-    uid:'', items:[], selected:null, fetching:false, message:'', messageType:'ok',
-    manualNeeded:false, manual:{unit:'cm',w:'',h:'',d:''}, pendingItem:null,
-    grabMode:false, form:{url:'',qty:1},
-    rotX:0.5, rotY:0.7, dist:2.6, dragging:false, lastX:0, lastY:0,
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
 
-    init(){
-      const app = this.loadApp();
-      this.uid = app.uid;
-      this.items = app.items || [];
-      this.initThree();
-      this.rebuildScene();
-      window.addEventListener('resize', ()=>this.onResize());
-    },
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
 
-    loadApp(){
-      let app = {};
-      try{ app = JSON.parse(localStorage.getItem('shippingbox')||'{}'); }catch(e){}
-      if(!app.uid){
-        const b = new Uint8Array(4); crypto.getRandomValues(b);
-        app.uid = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
-        app.items = [];
-        localStorage.setItem('shippingbox', JSON.stringify(app));
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
       }
-      return app;
-    },
-    saveApp(){ localStorage.setItem('shippingbox', JSON.stringify({uid:this.uid, items:this.items})); },
-    resetAll(){ this.items=[]; this.selected=null; this.saveApp(); this.rebuildScene(); this.notify('App state cleared.','ok'); },
-    notify(msg,type){ this.message=msg; this.messageType=type||'ok'; setTimeout(()=>this.message='',6000); },
+    });
+  });
+  </script>
 
-    async submitItem(){
-      if(!this.form.url || !this.form.qty) return;
-      this.fetching=true; this.manualNeeded=false; this.message='';
-      const url=this.form.url; let dims=null;
-      try{
-        const res = await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(url));
-        if(res.ok) dims = this.extractDims(await res.text());
-      }catch(e){ /* CORS or network failure -> manual fallback */ }
-      this.fetching=false;
-      if(dims){ this.addItem(url, dims, 'auto-detected'); }
-      else{
-        this.pendingItem=url; this.manualNeeded=true;
-        this.notify('Could not determine dimensions from the URL. Enter them manually below.','error');
-      }
-    },
-    extractDims(html){
-      const re = /(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(mm|mil[ií]metros?|millimeters?|cm|cent[ií]metros?|centimeters?|in|inch(?:es)?|")/i;
-      const m = html.replace(/<[^>]+>/g,' ').match(re);
-      if(!m) return null;
-      const u = m[4].toLowerCase();
-      const unit = u.startsWith('c') ? 'cm' : (u.startsWith('m') ? 'mm' : 'in');
-      const n = s=>parseFloat(s.replace(',','.'));
-      return this.toCm(n(m[1]), n(m[2]), n(m[3]), unit);
-    },
-    toCm(w,h,d,unit){
-      const f = unit==='mm'?0.1 : unit==='in'?2.54 : 1;
-      return {w:+(w*f).toFixed(2), h:+(h*f).toFixed(2), d:+(d*f).toFixed(2)};
-    },
-    confirmManual(){
-      const {w,h,d,unit}=this.manual;
-      if(!(w>0&&h>0&&d>0)){ this.notify('Please fill all three dimensions.','error'); return; }
-      this.addItem(this.pendingItem, this.toCm(w,h,d,unit), 'manual ('+unit+')');
-      this.manualNeeded=false; this.pendingItem=null; this.manual={unit:'cm',w:'',h:'',d:''};
-    },
-    addItem(url, dims, source){
-      let name='Item';
-      try{ const u=new URL(url); name=u.hostname.replace('www.','')+' — '+((u.pathname.split('/').filter(Boolean).pop()||'product').slice(0,24)); }catch(e){}
-      const item = Object.assign({name,url,qty:Math.max(1,this.form.qty|0),source,color:this.palette(this.items.length)}, dims);
-      this.items.push(item); this.form.url=''; this.form.qty=1;
-      this.saveApp(); this.rebuildScene();
-      this.notify(item.qty+' × '+item.name+' packed ('+source+').','ok');
-    },
-    removeItem(i){ this.items.splice(i,1); this.selected=null; this.saveApp(); this.rebuildScene(); },
-    palette(i){
-      const hues=[24,35,15,45,5,55,30,10];
-      return 'hsl('+hues[i%8]+','+(60+(i*13)%25)+'%,'+(48+(i*7)%18)+'%)';
-    },
+  <script>
+  /**
+   * Alpine.js ShippingBox Component for eVias Playhouse
+   *
+   * - x-data="shippingBox"
+   **/
+  const SHIPPINGBOX_KEY = 'evias/playhouse/shippingbox/v1';
+  document.addEventListener('alpine:init', () => {
 
-    packAll(){
-      const CUBE=100, placed=[], out=[];
-      const fits=(x,y,z,w,h,d)=>{
-        if(x+w>CUBE||y+h>CUBE||z+d>CUBE) return false;
-        for(const p of placed)
-          if(x<p.x+p.w && x+w>p.x && y<p.y+p.h && y+h>p.y && z<p.z+p.d && z+d>p.z) return false;
-        return true;
-      };
-      for(const item of this.items){
-        const d0=[item.w,item.h,item.d];
-        const rots=[[d0[0],d0[1],d0[2]],[d0[0],d0[2],d0[1]],[d0[1],d0[0],d0[2]],[d0[1],d0[2],d0[0]],[d0[2],d0[0],d0[1]],[d0[2],d0[1],d0[0]]];
-        for(let q=0;q<item.qty;q++){
-          let best=null;
-          for(const [w,h,d] of rots){
-            for(let y=0;y<=CUBE-h;y++){
-              for(let z=0;z<=CUBE-d;z++){
-                for(let x=0;x<=CUBE-w;x++){
-                  if(fits(x,y,z,w,h,d)){
-                    if(!best||y<best.y||(y===best.y&&z<best.z)||(y===best.y&&z===best.z&&x<best.x)) best={x,y,z,w,h,d};
-                    break;
-                  }
-                }
-                if(best&&best.y===y&&best.z===z) break;
-              }
-              if(best&&best.y===y) break;
-            }
+    // NOTE: This structure is intentionally external to the x-data component,
+    // because it permits to reduce incompatibilities between 3js and alpine.
+    const T = {
+      renderer:null, scene:null, camera:null, cubeGroup:null, raycaster:null, mouse:null, meshes:[],
+    };
+
+    const DIMENSIONS_FORM_EMPTY = { unit: 'cm', w: '', h: '', d: '' };
+    const ITEM_URL_FORM_EMPTY = { url: '', qty: 1 };
+
+    Alpine.data('shippingBox', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        items: [],
+        selected: null,
+        fetching: false,
+        message: '',
+        messageType: 'ok',
+        manualNeeded: false,
+        manual: Object.assign({}, DIMENSIONS_FORM_EMPTY),
+        pendingItem: null,
+        pendingItemTitle: null,
+        pendingItemId: null,
+        grabMode: false,
+        form: Object.assign({}, ITEM_URL_FORM_EMPTY),
+        rotX:0.5,
+        rotY:0.7,
+        dist:2.6,
+        dragging: false,
+        lastX:0,
+        lastY:0,
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+
+      // ── getters ───────────────────────────────────────────
+      get totalUnits() { return this.app.items.reduce((a, i) => a + i.qty, 0); },
+      get fetching() { return this.app.fetching; },
+      get grabMode() { return this.app.grabMode; },
+      get selected() { return this.app.selected; },
+      get manualNeeded() { return this.app.manualNeeded; },
+      get manual() { return this.app.manual; },
+      get message() { return this.app.message; },
+      get items() { return this.app.items; },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+
+        this.initCube3D();
+        this.rebuildScene();
+        window.addEventListener('resize', ()=>this.onResize());
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        // custom app state
+        let app = Object.assign({}, this.EMPTY);
+        console.log("app assigned empty: ", app);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(SHIPPINGBOX_KEY) || '{}'));
+          console.log("app from db: ", app);
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.items = [];
+          app.selected = null;
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(SHIPPINGBOX_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.rebuildScene();
+        this.notify('App state cleared.', 'ok');
+      },
+
+      notify(msg, type, delay) {
+        this.app.message = msg;
+        this.app.messageType = type || 'ok';
+        setTimeout(() => this.app.message='', delay || 6000);
+      },
+
+      async submitItem() {
+        if (!this.app.form.url || !this.app.form.qty) {
+          this.notify('Error: Missing URL or quantity', 'error');
+          return ;
+        }
+
+        this.app.fetching = true;
+        this.app.manualNeeded = false;
+        this.app.message = '';
+        const url = this.app.form.url;
+
+        let remoteProductTitle = null,
+            remoteProductId = null,
+            remoteProductDimensions = null;
+        try {
+          const params = [`url=${encodeURIComponent(url)}`];
+          const res = await fetch(`/api/v1/crawler/get?${params.join('&')}`);
+          if (res.ok) {
+            const data = await res.json();
+            const {
+              hasTitle, title,
+              hasProductId, productId,
+              hasDimensions, dimensions,
+            } = data;
+
+            if (hasTitle) remoteProductTitle = title;
+            if (hasProductId) remoteProductId = productId;
+            if (hasDimensions) remoteProductDimensions = dimensions;
           }
-          if(!best) break;
-          placed.push(best); out.push(Object.assign({},best,{item}));
         }
-      }
-      return out;
-    },
-    get totalUnits(){ return this.items.reduce((a,i)=>a+i.qty,0); },
-    fillPct(){
-      const v=this.items.reduce((a,i)=>a+i.qty*i.w*i.h*i.d,0);
-      return Math.min(100,Math.round(v/1000000*100));
-    },
+        catch(e){ /* CORS or network failure -> manual fallback */ }
+        finally { this.app.fetching = false; }
 
-    initThree(){
-      const el=document.getElementById('viewport');
-      T.renderer=new THREE.WebGLRenderer({antialias:true});
-      T.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-      el.appendChild(T.renderer.domElement);
-      T.scene=new THREE.Scene(); T.scene.background=new THREE.Color(0x120e0b);
-      T.camera=new THREE.PerspectiveCamera(50,1,0.01,100);
-      T.cubeGroup=new THREE.Group(); T.scene.add(T.cubeGroup);
-      T.scene.add(new THREE.AmbientLight(0xffffff,.55));
-      const key=new THREE.DirectionalLight(0xffffff,.8); key.position.set(3,5,4); T.scene.add(key);
-      const fill=new THREE.DirectionalLight(0xe9b184,.35); fill.position.set(-4,2,-3); T.scene.add(fill);
-      // 1m cube wireframe
-      const box=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)), new THREE.LineBasicMaterial({color:0xc8a882}));
-      box.position.set(.5,.5,.5); T.cubeGroup.add(box);
-      // 10cm grids on all faces (10x10 = 100 cells per face)
-      const gm=new THREE.LineBasicMaterial({color:0x6b5a44,transparent:true,opacity:.45});
-      const mk=pts=>T.cubeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),gm));
-      for(let i=1;i<10;i++){
-        const p=i/10;
-        mk([new THREE.Vector3(p,0,0),new THREE.Vector3(p,0,1)]);
-        mk([new THREE.Vector3(0,0,p),new THREE.Vector3(1,0,p)]);
-        mk([new THREE.Vector3(p,1,0),new THREE.Vector3(p,1,1)]);
-        mk([new THREE.Vector3(0,1,p),new THREE.Vector3(1,1,p)]);
-        mk([new THREE.Vector3(p,0,0),new THREE.Vector3(p,1,0)]);
-        mk([new THREE.Vector3(0,p,0),new THREE.Vector3(1,p,0)]);
-        mk([new THREE.Vector3(p,0,1),new THREE.Vector3(p,1,1)]);
-        mk([new THREE.Vector3(0,p,1),new THREE.Vector3(1,p,1)]);
-        mk([new THREE.Vector3(0,0,p),new THREE.Vector3(0,1,p)]);
-        mk([new THREE.Vector3(1,0,p),new THREE.Vector3(1,1,p)]);
-      }
-      T.raycaster=new THREE.Raycaster(); T.mouse=new THREE.Vector2();
-      const dom=T.renderer.domElement;
-      dom.addEventListener('wheel',e=>{e.preventDefault();this.zoom(e.deltaY>0?-1:1);},{passive:false});
-      dom.addEventListener('mousedown',e=>{ if(this.grabMode){this.dragging=true;this.lastX=e.clientX;this.lastY=e.clientY;} });
-      window.addEventListener('mousemove',e=>{
-        if(this.dragging){
-          this.rotY+=(e.clientX-this.lastX)*0.008;
-          this.rotX=Math.max(-1.4,Math.min(1.4,this.rotX+(e.clientY-this.lastY)*0.008));
-          this.lastX=e.clientX; this.lastY=e.clientY;
+        if (remoteProductDimensions) {
+          this.addItem({
+            id: remoteProductId,
+            name: remoteProductTitle,
+            dimensions: Object.assign({}, this.toCentimeter(
+              remoteProductDimensions.w,
+              remoteProductDimensions.h,
+              remoteProductDimensions.d,
+              remoteProductDimensions.unit,
+            ), { unit: remoteProductDimensions.unit }),
+            url,
+            source: 'auto-detected'
+          });
         }
-      });
-      window.addEventListener('mouseup',()=>this.dragging=false);
-      dom.addEventListener('click',e=>this.onClick(e));
-      this.onResize();
-      const loop=()=>{requestAnimationFrame(loop);this.render();}; loop();
-	    console.log("loop started");
-    },
-    onResize(){
-      const el=document.getElementById('viewport'); if(!el||!T.renderer) return;
-      T.renderer.setSize(el.clientWidth,el.clientHeight);
-      T.camera.aspect=el.clientWidth/el.clientHeight; T.camera.updateProjectionMatrix();
-    },
-    zoom(dir){ this.dist=Math.max(1.2,Math.min(6,this.dist+dir*0.3)); },
-    toggleGrab(){ this.grabMode=!this.grabMode; },
-    resetView(){ this.rotX=0.5; this.rotY=0.7; this.dist=2.6; },
-    render(){
-      T.cubeGroup.rotation.set(this.rotX,this.rotY,0);
-      T.camera.position.set(
-        0.5+this.dist*Math.sin(this.rotY)*Math.cos(this.rotX),
-        0.5+this.dist*Math.sin(this.rotX),
-        0.5+this.dist*Math.cos(this.rotY)*Math.cos(this.rotX));
-      T.camera.lookAt(0.5,0.5,0.5);
-      T.renderer.render(T.scene,T.camera);
-    },
-    rebuildScene(){
-      if(!T.cubeGroup) return;
-      for(const m of T.meshes) T.cubeGroup.remove(m);
-      T.meshes=[];
-      const cache={};
-      for(const p of this.packAll()){
-        const k=p.w+'_'+p.h+'_'+p.d;
-        if(!cache[k]) cache[k]=new THREE.BoxGeometry(p.w/100,p.h/100,p.d/100);
-        const mesh=new THREE.Mesh(cache[k], new THREE.MeshLambertMaterial({color:new THREE.Color(p.item.color),transparent:true,opacity:.92}));
-        mesh.position.set(p.x/100+p.w/200, p.y/100+p.h/200, p.z/100+p.d/200);
-        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(cache[k]), new THREE.LineBasicMaterial({color:0x120e0b})));
-        mesh.userData=p;
-        T.cubeGroup.add(mesh); T.meshes.push(mesh);
+        else {
+          this.app.pendingItem = url;
+          this.app.pendingItemTitle = remoteProductTitle;
+          this.app.pendingItemId = remoteProductId;
+          this.app.manualNeeded = true;
+          this.notify('Could not determine dimensions. Please, enter manually.', 'error');
+        }
+      },
+
+      toCentimeter(w, h, d, unit) {
+        const f = unit === 'mm' ? 0.1 : unit === 'in' ? 2.54 : 1;
+        return {
+          w: +(w*f).toFixed(2),
+          h: +(h*f).toFixed(2),
+          d:+(d*f).toFixed(2),
+        };
+      },
+
+      confirmManual() {
+        const { w, h, d, unit } = this.manual;
+        if (!(w > 0 && h > 0 && d > 0)) {
+          this.notify('Please fill all three dimensions.', 'error');
+          return;
+        }
+
+        this.addItem({
+          id: this.app.pendingItemId || 'Unknown ID',
+          name: this.app.pendingItemTitle || 'Item',
+          url: this.app.pendingItem,
+          dimensions: Object.assign({}, this.toCentimeter(w, h, d, unit), { unit }),
+          source: 'manual ('+unit+')',
+        });
+
+        this.app.manualNeeded = false;
+        this.app.pendingItem = null;
+        this.app.pendingItemTitle = null;
+        this.app.pendingItemId = null;
+        this.app.manual = Object.assign({}, DIMENSIONS_FORM_EMPTY);
+      },
+
+      addItem({ id, url, name, dimensions, source }) {
+        const item = Object.assign({
+          id: id || 'Unknown ID',
+          name: name || 'Item',
+          url,
+          source,
+          qty: Math.max(1, this.app.form.qty || 0),
+          color: this.palette(this.app.items.length),
+        }, dimensions); // + w,h,d
+
+        this.app.items.push(item);
+        this.app.form = Object.assign({}, ITEM_URL_FORM_EMPTY);
+
+        this.saveApp();
+        this.rebuildScene();
+        this.notify(item.qty + ' x ' + item.name + ' packed (' + source + ').', 'ok');
+      },
+
+      removeItem(i) {
+        this.app.items.splice(i,1);
+        this.app.selected = null;
+
+        this.saveApp();
+        this.rebuildScene();
+      },
+
+      // NOTE: deterministic, same `i` always yields the same color.
+      palette(i){
+        // 8 warm hues: oranges/yellows/browns: 5° to 55°
+        const hues = [ 24, 35, 15, 45, 5, 55, 30, 10];
+        // between 60 and 84
+        const saturation = 60 + (i * 13) % 25;
+        // between 48 and 65
+        const brightness = 48 + (i * 7) % 18;
+        return 'hsl('+hues[i%8]+','+saturation+'%,'+brightness+'%)';
+      },
+
+      // TODO: refactor best-fit algorithm.
+      packAll(){
+        const CUBE = 100, // 1 cubic meter, 100 x 10 sqcm
+              placed=[],
+              out=[];
+
+        // helper to validate placing
+        // x=cube(x) ; y=cube(y) ; z=cube(z)
+        // w=item(w) ; h=item(h) ; d=item(d)
+        const fits = (x, y, z, w, h, d) => {
+          // collision with cube
+          if (x + w > CUBE || y + h > CUBE || z + d > CUBE)
+            return false;
+
+          // collision with other item
+          for(const p of placed)
+            if (
+              // collide with `p` on x-axis
+              x < p.x + p.w &&
+              x + w > p.x &&
+              // collide with `p` on y-axis
+              y < p.y + p.h &&
+              y + h > p.y &&
+              // collide with `p` on z-axis
+              z < p.z + p.d &&
+              z + d > p.z
+            ) return false;
+
+          return true;
+        };
+
+        for (const item of this.app.items) {
+          const d0 = [item.w, item.h, item.d];
+          const rots=[
+            [d0[0],d0[1],d0[2]], // w, h, d
+            [d0[0],d0[2],d0[1]], // w, d, h
+            [d0[1],d0[0],d0[2]], // h, w, d
+            [d0[1],d0[2],d0[0]], // h, d, w
+            [d0[2],d0[0],d0[1]], // d, w, h
+            [d0[2],d0[1],d0[0]], // d, h, w
+          ];
+
+          // place quantity of items and rotate if necessary, to place best fit.
+          for (let q = 0; q < item.qty; q++) {
+            let best = null;
+            for (const [w,h,d] of rots) {
+              for (let y = 0; y <= CUBE-h; y++) {
+                for (let z = 0; z <= CUBE-d; z++) {
+                  for (let x = 0; x <= CUBE-w; x++) {
+                    if (fits(x, y, z, w, h, d)) {
+                      // determines best fit by least-position.
+                      if (
+                        !best || y < best.y || (
+                          y === best.y && z < best.z
+                        )||(
+                          y === best.y && z === best.z && x < best.x
+                        )
+                      ) best = {x, y, z, w, h, d};
+                      break;
+                    }
+                  }
+
+                  // found a best fit by height and depth
+                  if (best && best.y === y && best.z === z)
+                    break;
+                }
+
+                // found a best fit by height
+                if (best && best.y === y)
+                  break;
+              }
+            }
+
+            // if we can't determine a best fit, we can't place.
+            if (!best) {
+              this.notify(`Failed to place item#${q} of dimensions ${d0.join('x')}. Is your cube full?`, 'error');
+              break;
+            }
+
+            placed.push(best);
+            out.push(Object.assign({}, best, { item }));
+          }
+        }
+
+        return out;
+      },
+
+      getFillPercentage(){
+        // compute total filled space
+        const v = this.app.items.reduce(
+          (a, i) => a + i.qty * i.w * i.h * i.d, 0
+        );
+
+        // 1 cubic meter = 1mio mm, split into 100 x 10 sqcm blocks.
+        return Math.min(100, Math.round(v / 1000000 * 100));
+      },
+
+      initCube3D(){
+        const el = document.getElementById('viewport');
+        T.renderer = new THREE.WebGLRenderer({ antialias: true });
+        T.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+        el.appendChild(T.renderer.domElement);
+
+        // create scene, camera and add light fill
+        T.scene = new THREE.Scene();
+        T.scene.background = new THREE.Color(0x120e0b); // ink-950
+        T.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 100);
+        T.cubeGroup = new THREE.Group();
+        T.scene.add(T.cubeGroup);
+        T.scene.add(new THREE.AmbientLight(0xffffff, .55));
+        const key = new THREE.DirectionalLight(0xffffff, .8);
+        key.position.set(3, 5, 4);
+        T.scene.add(key);
+        const fill = new THREE.DirectionalLight(0xe9b184, .35); // ember-300/35
+        fill.position.set(-4, 2, -3);
+        T.scene.add(fill);
+
+        // 1m cube wireframe
+        const box = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),
+          new THREE.LineBasicMaterial({color:0xc8a882}) // sand-400
+        );
+        box.position.set(.5,.5,.5);
+        T.cubeGroup.add(box);
+
+        // 10cm grids on all faces (10x10 = 100 cells per face)
+        const gm = new THREE.LineBasicMaterial({
+          color: 0x6b5a44, // dusty-500
+          transparent: true,
+          opacity: .45,
+        });
+
+        // helper to add lines to the cube
+        const mk = pts => T.cubeGroup.add(
+          new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gm)
+        );
+
+        // 10x10 grid
+        for (let i = 1; i < 10; i++){
+          const p = i / 10;
+          mk([new THREE.Vector3(p, 0, 0), new THREE.Vector3(p, 0, 1)]);
+          mk([new THREE.Vector3(0, 0, p), new THREE.Vector3(1, 0, p)]);
+          mk([new THREE.Vector3(p, 1, 0), new THREE.Vector3(p, 1, 1)]);
+          mk([new THREE.Vector3(0, 1, p), new THREE.Vector3(1, 1, p)]);
+          mk([new THREE.Vector3(p, 0, 0), new THREE.Vector3(p, 1, 0)]);
+          mk([new THREE.Vector3(0, p, 0), new THREE.Vector3(1, p, 0)]);
+          mk([new THREE.Vector3(p, 0, 1), new THREE.Vector3(p, 1, 1)]);
+          mk([new THREE.Vector3(0, p, 1), new THREE.Vector3(1, p, 1)]);
+          mk([new THREE.Vector3(0, 0, p), new THREE.Vector3(0, 1, p)]);
+          mk([new THREE.Vector3(1, 0, p), new THREE.Vector3(1, 1, p)]);
+        }
+
+        T.raycaster = new THREE.Raycaster();
+        T.mouse = new THREE.Vector2();
+
+        // map DOM events for grab-mode, zoom and scene reset
+        const dom = T.renderer.domElement;
+        dom.addEventListener('wheel', e => {
+          e.preventDefault();
+          this.zoom(e.deltaY > 0? -1 : 1);
+        }, { passive:false });
+        dom.addEventListener('mousedown', e => {
+          if (this.app.grabMode){
+            this.app.dragging = true;
+            this.app.lastX = e.clientX;
+            this.app.lastY = e.clientY;
+          }
+        });
+        window.addEventListener('mousemove', e => {
+          if (this.app.dragging) {
+            const xMove = (e.clientX - this.app.lastX) * 0.008;
+            const yMove = (e.clientY - this.app.lastY) * 0.008;
+
+            this.app.rotY += xMove;
+            this.app.rotX = Math.max(-1.4, Math.min(1.4, this.app.rotX + yMove));
+
+            this.app.lastX = e.clientX;
+            this.app.lastY = e.clientY;
+          }
+        });
+        window.addEventListener('mouseup', () => this.app.dragging = false);
+        dom.addEventListener('click', e => this.onClick(e));
+        this.onResize();
+
+        const loop = () => {
+          requestAnimationFrame(loop);
+          this.render();
+        };
+        loop();
+
+        console.log("loop started");
+      },
+
+      onResize(){
+        const el = document.getElementById('viewport');
+        if (!el || !T.renderer)
+          return;
+
+        T.renderer.setSize(el.clientWidth, el.clientHeight);
+        T.camera.aspect = el.clientWidth / el.clientHeight; // current resolution
+        T.camera.updateProjectionMatrix();
+      },
+
+      zoom(dir) {
+        this.app.dist = Math.max(1.2, Math.min(6, this.app.dist + dir * 0.3));
+      },
+
+      toggleGrab() {
+        this.app.grabMode = !this.app.grabMode;
+      },
+
+      resetView(){
+        this.app.rotX = 0.5;
+        this.app.rotY = 0.7;
+        this.app.dist = 2.6;
+      },
+
+      render(){
+        T.cubeGroup.rotation.set(this.app.rotX, this.app.rotY, 0);
+
+        T.camera.position.set(
+          0.5+this.app.dist*Math.sin(this.app.rotY)*Math.cos(this.app.rotX),
+          0.5+this.app.dist*Math.sin(this.app.rotX),
+          0.5+this.app.dist*Math.cos(this.app.rotY)*Math.cos(this.app.rotX)
+        );
+        T.camera.lookAt(0.5, 0.5, 0.5);
+
+        T.renderer.render(T.scene, T.camera);
+      },
+
+      rebuildScene(){
+        if (!T.cubeGroup)
+          return;
+
+        for (const m of T.meshes) T.cubeGroup.remove(m);
+        T.meshes = [];
+        const cache = {};
+        for (const p of this.packAll()) {
+          const k = `${p.w}_${p.h}_${p.d}`;
+          if (!cache[k])
+            cache[k] = new THREE.BoxGeometry(p.w/100, p.h/100, p.d/100);
+
+          // draw item package in cube
+          const mesh = new THREE.Mesh(
+            cache[k],
+            new THREE.MeshLambertMaterial({
+              color: new THREE.Color(p.item.color),
+              transparent:true,
+              opacity:.92,
+            }),
+          );
+          mesh.position.set(p.x/100+p.w/200, p.y/100+p.h/200, p.z/100+p.d/200);
+          mesh.add(new THREE.LineSegments(
+            new THREE.EdgesGeometry(cache[k]),
+            new THREE.LineBasicMaterial({color:0x120e0b}) // ink-950
+          ));
+          mesh.userData = p; // x,y,z,w,h,d
+          T.cubeGroup.add(mesh);
+          T.meshes.push(mesh);
+        }
+      },
+
+      onClick(e){
+        const r = T.renderer.domElement.getBoundingClientRect();
+        T.mouse.x = ((e.clientX - r.left) / r.width) * 2-1;
+        T.mouse.y = -((e.clientY - r.top) / r.height) * 2+1;
+        T.raycaster.setFromCamera(T.mouse, T.camera);
+        const hits = T.raycaster.intersectObjects(T.meshes);
+        if (hits.length) {
+          const p = hits[0].object.userData;
+          this.app.selected={
+            name: p.item.name,
+            url: p.item.url,
+            qty: p.item.qty,
+            w: p.item.w,
+            h: p.item.h,
+            d: p.item.d,
+            color: p.item.color,
+            source: p.item.source,
+          };
+        }
+        else this.app.selected = null;
+      },
+
+      selectByIndex(i) {
+        const it=this.app.items[i];
+        this.app.selected = {
+          name: it.name,
+          url: it.url,
+          qty: it.qty,
+          w: it.w,
+          h: it.h,
+          d: it.d,
+          color: it.color,
+          source:it.source,
+        };
       }
-    },
-    onClick(e){
-      const r=T.renderer.domElement.getBoundingClientRect();
-      T.mouse.x=((e.clientX-r.left)/r.width)*2-1;
-      T.mouse.y=-((e.clientY-r.top)/r.height)*2+1;
-      T.raycaster.setFromCamera(T.mouse,T.camera);
-      const hits=T.raycaster.intersectObjects(T.meshes);
-      if(hits.length){
-        const p=hits[0].object.userData;
-        this.selected={name:p.item.name,url:p.item.url,qty:p.item.qty,w:p.item.w,h:p.item.h,d:p.item.d,color:p.item.color,source:p.item.source};
-      } else this.selected=null;
-    },
-    selectByIndex(i){
-      const it=this.items[i];
-      this.selected={name:it.name,url:it.url,qty:it.qty,w:it.w,h:it.h,d:it.d,color:it.color,source:it.source};
-    }
-  };
-}
-</script>
+    }));
+  });
+  </script>
 </body>
 </html>
