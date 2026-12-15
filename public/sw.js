@@ -29,7 +29,7 @@ const SHELL = [
   "/assets/images/apple-touch-icon.png",
   "/assets/images/favicon-32.png",
   "/assets/images/playhouse-logo.png",
-  "/assets/images/playhouse-cover.png",
+  "/assets/images/playhouse-cover.png"
 ];
 
 self.addEventListener("install", (event) => {

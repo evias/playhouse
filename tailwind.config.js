@@ -16,6 +16,9 @@ module.exports = {
         sand: {100:'#f5efe6',200:'#e8dcc8',300:'#d9c7a8',400:'#c8a882',500:'#b3906a',600:'#96744f'},
         ink: {800:'#241d17',900:'#191410',950:'#120e0b'},
         dusty: {500: '#6b5a44'},
+        // OrgaClientes colors
+        brand: {50:  '#fdf2f8',100: '#fce7f3',200: '#fbcfe8',300: '#f9a8d4',400: '#f472b6',500: '#ec4899',600: '#db2777',700: '#be185d',800: '#9d174d',900: '#831843'},
+        azure: {400: '#60a5fa',500: '#3b82f6',600: '#2563eb',700: '#1d4ed8'},
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
