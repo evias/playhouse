@@ -77,10 +77,15 @@
           <p class="text-[11px] text-sand-400/60 -mt-0.5">1 m³ cargo packer</p>
         </div>
       </div>
-      <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
-        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
-        <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
-        <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-slate-500">
+          <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5" title="Your assigned player ID">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+          <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+        </div>
       </div>
     </header>
 

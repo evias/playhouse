@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrgaClientes — Customer & Agenda Management</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50:  '#fdf2f8',
+            100: '#fce7f3',
+            200: '#fbcfe8',
+            300: '#f9a8d4',
+            400: '#f472b6',
+            500: '#ec4899',
+            600: '#db2777',
+            700: '#be185d',
+            800: '#9d174d',
+            900: '#831843',
+          },
+          azure: {
+            400: '#60a5fa',
+            500: '#3b82f6',
+            600: '#2563eb',
+            700: '#1d4ed8',
+          },
+          ink: {
+            800: '#151a2b',
+            900: '#0e1220',
+            950: '#090c16',
+          }
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  [x-cloak] { display: none !important; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #0e1220; }
+  ::-webkit-scrollbar-thumb { background: #3b2a44; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #ec4899; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-ink-950 text-slate-200 font-sans min-h-screen antialiased" x-data="orgaClientes()" x-init="init()" x-cloak>
+
+<!-- ══════════════ TOP BAR ══════════════ -->
+<header class="sticky top-0 z-40 border-b border-white/5 bg-ink-950/80 backdrop-blur-lg">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+    <div class="flex items-center gap-3">
+      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-azure-500 shadow-lg shadow-brand-500/30">
+        <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.28-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.28.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-lg font-extrabold tracking-tight text-white">Orga<span class="bg-gradient-to-r from-brand-400 to-azure-400 bg-clip-text text-transparent">Clientes</span></h1>
+        <p class="text-[11px] leading-none text-slate-500">Customer &amp; agenda management</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-400 sm:inline">Local session</span>
+      <span class="rounded-full border border-brand-500/30 bg-brand-500/10 px-3 py-1 font-mono text-xs font-semibold text-brand-300" :title="'Your visitor ID: ' + userId" x-text="userId"></span>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+
+  <!-- ══════════════ STATS ══════════════ -->
+  <section class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-2xl border border-white/5 bg-gradient-to-br from-brand-600/20 to-ink-900 p-5 shadow-lg shadow-brand-900/20">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">Customers</p>
+      <p class="mt-1 text-3xl font-extrabold text-white" x-text="customers.length"></p>
+    </div>
+    <div class="rounded-2xl border border-white/5 bg-gradient-to-br from-azure-600/20 to-ink-900 p-5 shadow-lg shadow-azure-900/20">
+      <p class="text-xs font-semibold uppercase tracking-wider text-azure-400">Appointments</p>
+      <p class="mt-1 text-3xl font-extrabold text-white" x-text="appointments.length"></p>
+    </div>
+    <div class="rounded-2xl border border-white/5 bg-gradient-to-br from-brand-500/10 to-azure-500/10 p-5 shadow-lg">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Next appointment</p>
+      <p class="mt-1 truncate text-lg font-bold text-white" x-text="nextAppointment ? nextAppointment.title + ' — ' + nextAppointment.date : 'None scheduled'"></p>
+    </div>
+  </section>
+
+  <!-- ══════════════ TABS ══════════════ -->
+  <nav class="mb-6 flex flex-wrap gap-2">
+    <template x-for="tab in ['customers','agenda']" :key="tab">
+      <button @click="view = tab"
+        class="rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-200"
+        :class="view === tab
+          ? 'bg-gradient-to-r from-brand-500 to-azure-500 text-white shadow-lg shadow-brand-500/25'
+          : 'border border-white/10 bg-white/5 text-slate-400 hover:border-brand-400/40 hover:text-white'"
+        x-text="tab === 'customers' ? 'Customers' : 'Work Agenda'"></button>
+    </template>
+  </nav>
+
+  <!-- ══════════════ CUSTOMERS VIEW ══════════════ -->
+  <section x-show="view === 'customers'">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-xl font-bold text-white">Customer Directory</h2>
+      <button @click="openCustomer(null)" class="rounded-xl bg-gradient-to-r from-brand-500 to-azure-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-500/25 transition hover:brightness-110">+ New Customer</button>
+    </div>
+
+    <div class="mb-4">
+      <input type="search" x-model="customerQuery" placeholder="Search customers…"
+        class="w-full max-w-md rounded-xl border border-white/10 bg-ink-900 px-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-500/30">
+    </div>
+
+    <p x-show="filteredCustomers.length === 0" class="rounded-2xl border border-dashed border-white/10 p-10 text-center text-slate-500">No customers yet. Create your first one!</p>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <template x-for="c in filteredCustomers" :key="c.id">
+        <div class="group rounded-2xl border border-white/5 bg-ink-900 p-5 transition hover:border-brand-400/40 hover:shadow-lg hover:shadow-brand-900/30">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-azure-500 text-sm font-bold text-white" x-text="initials(c.name)"></div>
+              <div>
+                <h3 class="font-bold text-white" x-text="c.name"></h3>
+                <p class="text-xs text-slate-500" x-text="c.email"></p>
+              </div>
+            </div>
+            <span class="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-mono text-slate-500" x-text="c.id.slice(0,6)"></span>
+          </div>
+          <p class="mt-3 text-sm text-slate-400" x-text="c.phone"></p>
+          <p class="mt-1 line-clamp-2 text-sm text-slate-500" x-text="c.notes || 'No notes'"></p>
+          <div class="mt-4 flex gap-2">
+            <button @click="openCustomer(c)" class="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-brand-400/50 hover:text-white">Edit</button>
+            <button @click="deleteCustomer(c.id)" class="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 transition hover:bg-red-500/20">Delete</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </section>
+
+  <!-- ══════════════ AGENDA VIEW ══════════════ -->
+  <section x-show="view === 'agenda'">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-bold text-white">Work Agenda</h2>
+      <div class="flex items-center gap-2">
+        <div class="flex rounded-xl border border-white/10 bg-ink-900 p-1">
+          <template x-for="f in ['daily','weekly','monthly']" :key="f">
+            <button @click="agendaFilter = f"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition"
+              :class="agendaFilter === f ? 'bg-gradient-to-r from-brand-500 to-azure-500 text-white' : 'text-slate-400 hover:text-white'"
+              x-text="f"></button>
+          </template>
+        </div>
+        <button @click="openAppointment(null)" class="rounded-xl bg-gradient-to-r from-brand-500 to-azure-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-500/25 transition hover:brightness-110">+ New Appointment</button>
+      </div>
+    </div>
+
+    <p x-show="filteredAppointments.length === 0" class="rounded-2xl border border-dashed border-white/10 p-10 text-center text-slate-500">No appointments in this range.</p>
+
+    <div class="space-y-3">
+      <template x-for="a in filteredAppointments" :key="a.id">
+        <div class="flex flex-col gap-3 rounded-2xl border border-white/5 bg-ink-900 p-4 transition hover:border-azure-400/40 sm:flex-row sm:items-center">
+          <div class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-br from-brand-500/20 to-azure-500/20 text-center">
+            <span class="text-[10px] font-bold uppercase text-brand-300" x-text="weekday(a.date)"></span>
+            <span class="text-sm font-extrabold text-white" x-text="a.date.slice(8)"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="truncate font-bold text-white" x-text="a.title"></h3>
+            <p class="text-xs text-slate-500">
+              <span class="font-semibold text-azure-400" x-text="customerName(a.customerId)"></span>
+              · <span x-text="a.date"></span> · <span x-text="a.time"></span>
+              · <span class="capitalize" x-text="a.recurrence"></span>
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button @click="openAppointment(a)" class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-azure-400/50 hover:text-white">Edit</button>
+            <button @click="deleteAppointment(a.id)" class="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 transition hover:bg-red-500/20">Delete</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-white/5 py-6 text-center text-xs text-slate-600">
+  OrgaClientes · all data stored locally in your browser (localStorage) · visitor <span class="font-mono text-slate-500" x-text="userId"></span>
+</footer>
+
+<!-- ══════════════ CUSTOMER MODAL ══════════════ -->
+<div x-show="customerModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-ink-950/80 backdrop-blur-sm" @click="customerModal = false"></div>
+  <div class="relative w-full max-w-md rounded-2xl border border-white/10 bg-ink-900 p-6 shadow-2xl">
+    <h3 class="mb-4 text-lg font-bold text-white" x-text="customerForm.id ? 'Edit Customer' : 'New Customer'"></h3>
+    <form @submit.prevent="saveCustomer()" class="space-y-3">
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Name</label>
+        <input required x-model="customerForm.name" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-brand-400">
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Email</label>
+        <input required type="email" x-model="customerForm.email" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-brand-400">
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Phone</label>
+        <input x-model="customerForm.phone" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-brand-400">
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Notes</label>
+        <textarea x-model="customerForm.notes" rows="2" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-brand-400"></textarea>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 rounded-lg bg-gradient-to-r from-brand-500 to-azure-500 px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">Save</button>
+        <button type="button" @click="customerModal = false" class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:text-white">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════ APPOINTMENT MODAL ══════════════ -->
+<div x-show="appointmentModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div class="absolute inset-0 bg-ink-950/80 backdrop-blur-sm" @click="appointmentModal = false"></div>
+  <div class="relative w-full max-w-md rounded-2xl border border-white/10 bg-ink-900 p-6 shadow-2xl">
+    <h3 class="mb-4 text-lg font-bold text-white" x-text="appointmentForm.id ? 'Edit Appointment' : 'New Appointment'"></h3>
+    <form @submit.prevent="saveAppointment()" class="space-y-3">
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Title</label>
+        <input required x-model="appointmentForm.title" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-azure-400">
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Customer</label>
+        <select required x-model="appointmentForm.customerId" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-azure-400">
+          <option value="" disabled>Select customer…</option>
+          <template x-for="c in customers" :key="c.id">
+            <option :value="c.id" x-text="c.name"></option>
+          </template>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Date</label>
+          <input required type="date" x-model="appointmentForm.date" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-azure-400">
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-400">Time</label>
+          <input required type="time" x-model="appointmentForm.time" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-azure-400">
+        </div>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-semibold text-slate-400">Recurrence</label>
+        <select x-model="appointmentForm.recurrence" class="w-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-sm text-white outline-none focus:border-azure-400">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="submit" class="flex-1 rounded-lg bg-gradient-to-r from-brand-500 to-azure-500 px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">Save</button>
+        <button type="button" @click="appointmentModal = false" class="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:text-white">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function orgaClientes() {
+  return {
+    userId: '',
+    view: 'customers',
+    customers: [],
+    appointments: [],
+    customerQuery: '',
+    agendaFilter: 'weekly',
+    customerModal: false,
+    appointmentModal: false,
+    customerForm: {},
+    appointmentForm: {},
+
+    init() {
+      // 1. random 8-char hex visitor id via crypto.getRandomValues
+      const bytes = new Uint8Array(4); // 4 bytes = 8 hex chars
+      crypto.getRandomValues(bytes);
+      this.userId = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+
+      // 4. localStorage persistence
+      this.customers = JSON.parse(localStorage.getItem('orgaclientes.customers') || '[]');
+      this.appointments = JSON.parse(localStorage.getItem('orgaclientes.appointments') || '[]');
+      this.$watch('customers', v => localStorage.setItem('orgaclientes.customers', JSON.stringify(v)));
+      this.$watch('appointments', v => localStorage.setItem('orgaclientes.appointments', JSON.stringify(v)));
+    },
+
+    get filteredCustomers() {
+      const q = this.customerQuery.toLowerCase().trim();
+      if (!q) return this.customers;
+      return this.customers.filter(c =>
+        c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q));
+    },
+
+    get filteredAppointments() {
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const end = new Date(now);
+      if (this.agendaFilter === 'weekly') end.setDate(end.getDate() + 7);
+      if (this.agendaFilter === 'monthly') end.setMonth(end.getMonth() + 1);
+      const endStr = end.toISOString().slice(0, 10);
+      return this.appointments
+        .filter(a => this.agendaFilter === 'daily' ? a.date === today : (a.date >= today && a.date <= endStr))
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    },
+
+    get nextAppointment() {
+      const today = new Date().toISOString().slice(0, 10);
+      return [...this.appointments].filter(a => a.date >= today)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0] || null;
+    },
+
+    openCustomer(c) {
+      this.customerForm = c ? { ...c } : { id: this.uid(), name: '', email: '', phone: '', notes: '' };
+      this.customerModal = true;
+    },
+    saveCustomer() {
+      const i = this.customers.findIndex(c => c.id === this.customerForm.id);
+      i >= 0 ? this.customers.splice(i, 1, { ...this.customerForm }) : this.customers.push({ ...this.customerForm });
+      this.customerModal = false;
+    },
+    deleteCustomer(id) {
+      if (!confirm('Delete this customer?')) return;
+      this.customers = this.customers.filter(c => c.id !== id);
+      this.appointments = this.appointments.filter(a => a.customerId !== id);
+    },
+
+    openAppointment(a) {
+      this.appointmentForm = a ? { ...a } : {
+        id: this.uid(), title: '', customerId: this.customers[0]?.id || '',
+        date: new Date().toISOString().slice(0, 10),
+        time: '09:00', recurrence: 'weekly'
+      };
+      this.appointmentModal = true;
+    },
+    saveAppointment() {
+      const i = this.appointments.findIndex(a => a.id === this.appointmentForm.id);
+      i >= 0 ? this.appointments.splice(i, 1, { ...this.appointmentForm }) : this.appointments.push({ ...this.appointmentForm });
+      this.appointmentModal = false;
+    },
+    deleteAppointment(id) {
+      if (!confirm('Delete this appointment?')) return;
+      this.appointments = this.appointments.filter(a => a.id !== id);
+    },
+
+    customerName(id) { return this.customers.find(c => c.id === id)?.name || 'Unknown'; },
+    initials(name) { return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase(); },
+    weekday(date) { return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(date + 'T00:00').getDay()]; },
+    uid() { return crypto.randomUUID(); },
+  }
+}
+</script>
+</body>
+</html>
