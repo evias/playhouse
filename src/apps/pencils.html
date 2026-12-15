@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pencils - Book Authoring Studio</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#b45309">
+  <meta name="description" content="Pencils is a simple book authoring studio: write chapters and pages in Markdown, manage references and read your books in a cozy two-page spread. Start writing today!">
+  <meta name="keywords" content="book authoring, markdown editor, writing app, book writing software, chapter organizer, references manager">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pencils">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/pencils">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pencils - Book Authoring Studio">
+  <meta property="og:title" content="Pencils - Book Authoring Studio">
+  <meta property="og:description" content="Pencils is a simple book authoring studio: write chapters and pages in Markdown, manage references and read your books in a cozy two-page spread.">
+  <meta property="og:url" content="https://play.evi.as/app/pencils">
+  <meta property="og:image" content="https://play.evi.as/assets/playhouse-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pencils - Book Authoring Studio">
+  <meta name="twitter:description" content="Pencils is a simple book authoring studio: write chapters and pages in Markdown, manage references and read your books in a cozy two-page spread.">
+  <meta name="twitter:image" content="https://play.evi.as/assets/playhouse-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Pencils - Book Authoring Studio",
+    "url": "https://play.evi.as/",
+    "description": "Pencils is a simple book authoring studio: write chapters and pages in Markdown, manage references and read your books in a cozy two-page spread.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    .paper-texture { background-image: radial-gradient(circle at 20% 30%, rgba(180,83,9,0.03) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(120,53,15,0.04) 0%, transparent 50%); }
+    .md-body h1 { font-size: 1.6rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #78350f; }
+    .md-body h2 { font-size: 1.3rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #92400e; }
+    .md-body h3 { font-size: 1.1rem; font-weight: 600; margin: 0.7em 0 0.3em; color: #92400e; }
+    .md-body p { margin: 0.6em 0; line-height: 1.7; }
+    .md-body ul, .md-body ol { margin: 0.6em 0 0.6em 1.4em; }
+    .md-body ul { list-style: disc; }
+    .md-body ol { list-style: decimal; }
+    .md-body li { margin: 0.2em 0; }
+    .md-body a { color: #b45309; text-decoration: underline; }
+    .md-body blockquote { border-left: 3px solid #d6d3d1; padding-left: 0.8em; color: #57534e; font-style: italic; margin: 0.6em 0; }
+    .md-body code { background: #f5f0e8; border-radius: 3px; padding: 0.1em 0.35em; font-size: 0.9em; }
+    .md-body hr { border-color: #e7e5e4; margin: 1em 0; }
+  </style>
+</head>
+<body
+  x-data="pencils()"
+  x-cloak
+  class="flex min-h-screen flex-col bg-stone-100 font-sans text-stone-800 antialiased paper-texture"
+>
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header class="sticky top-0 z-40 flex items-center justify-between border-b border-amber-900/15 bg-stone-50/90 px-4 py-3 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-700 text-lg shadow-md" aria-hidden="true">✏️</div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-stone-900">Pencils<span class="text-amber-700">.</span></h1>
+        <p class="-mt-0.5 text-[11px] text-stone-500">Book authoring studio</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="text-sm text-stone-500">
+        <a href="/" class="px-2 transition hover:-translate-y-1 inline-block">← Back to PlayHouse</a>
+      </div>
+      <div class="hidden items-center gap-2 rounded-full border border-amber-700/30 bg-stone-100 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-slow" aria-hidden="true"></span>
+        <span class="font-mono text-xs text-amber-800!" x-text="'ID: ' + $store.guest.userId"></span>
+        <button @click="resetApp()" class="rounded-md border border-stone-400/40 bg-stone-200 px-3 py-1.5 text-xs text-stone-700 transition hover:bg-stone-300">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+
+    <!-- ══════════════════ BOOKSHELF VIEW ══════════════════ -->
+    <section x-show="view === 'shelf'" aria-label="Your bookshelf">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-stone-900">Your bookshelf</h2>
+          <p class="text-sm text-stone-500" x-text="app.books.length + ' book(s) · ' + totalPages() + ' pages written'" aria-live="polite"></p>
+        </div>
+        <form @submit.prevent="createBook()" class="flex gap-2">
+          <label class="sr-only" for="new-book-title">New book title</label>
+          <input id="new-book-title" x-model.trim="newBookTitle" type="text" required maxlength="80" placeholder="Title of your new book…"
+                 class="w-56 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-stone-400 focus:border-amber-600 focus:outline-none">
+          <button type="submit" class="rounded-md bg-amber-700 px-4 py-2 text-sm font-bold text-amber-50 shadow transition hover:bg-amber-600">+ New book</button>
+        </form>
+      </div>
+
+      <p x-show="app.books.length === 0" class="rounded-xl border border-dashed border-stone-300 bg-white/60 p-10 text-center text-stone-500">
+        Your shelf is empty. Every great book starts with a first title — type one above. 📖
+      </p>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        <template x-for="(b, bi) in app.books" :key="b.id">
+          <div class="group relative flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md" role="listitem">
+            <button @click="openBook(b.id)" class="flex flex-1 cursor-pointer flex-col items-start p-5 text-left"
+                    :aria-label="'Open book ' + b.title">
+              <div class="mb-3 h-32 w-full rounded-md bg-gradient-to-br from-amber-200 via-amber-100 to-orange-100 p-3" aria-hidden="true">
+                <span class="font-display text-lg font-bold leading-snug text-amber-900 line-clamp-3" x-text="b.title"></span>
+              </div>
+              <h3 class="font-bold text-stone-900" x-text="b.title"></h3>
+              <p class="mt-1 text-xs text-stone-500">
+                <span x-text="b.chapters.length + ' chapter(s)'"></span> ·
+                <span x-text="bookPages(b) + ' page(s)'"></span> ·
+                <span x-text="b.references.length + ' ref(s)'"></span>
+              </p>
+              <p class="mt-2 line-clamp-2 text-xs italic text-stone-400" x-text="b.description || 'No description yet.'"></p>
+            </button>
+            <button @click="removeBook(bi)" class="absolute right-2 top-2 rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 opacity-0 transition hover:text-red-600 group-hover:opacity-100"
+                    :aria-label="'Delete book ' + b.title">✕</button>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- ══════════════════ EDITOR VIEW ══════════════════ -->
+    <section x-show="view === 'edit' && book" aria-label="Book editor">
+      <template x-if="book">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-[260px_1fr]">
+
+          <!-- Left: book + chapters + references -->
+          <aside class="flex flex-col gap-4">
+            <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+              <button @click="view = 'shelf'" class="mb-3 text-xs text-amber-700 hover:underline">← All books</button>
+              <label class="text-[11px] font-bold uppercase tracking-wide text-stone-400" for="book-title">Book title</label>
+              <input id="book-title" x-model.trim="book.title" @input="saveApp()" maxlength="80"
+                     class="mt-1 w-full rounded-md border border-stone-300 px-2 py-1.5 text-sm font-bold focus:border-amber-600 focus:outline-none">
+              <label class="mt-2 block text-[11px] font-bold uppercase tracking-wide text-stone-400" for="book-desc">Description</label>
+              <textarea id="book-desc" x-model="book.description" @input="saveApp()" rows="2" maxlength="200"
+                        class="mt-1 w-full resize-none rounded-md border border-stone-300 px-2 py-1.5 text-xs focus:border-amber-600 focus:outline-none" placeholder="What is this book about?"></textarea>
+            </div>
+
+            <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">Chapters</h3>
+              <ul class="space-y-1" role="list">
+                <template x-for="(c, ci) in book.chapters" :key="c.id">
+                  <li>
+                    <button @click="selectChapter(ci)" class="w-full rounded-md px-2 py-1.5 text-left text-sm transition"
+                            :class="ci === chapterIndex ? 'bg-amber-100 font-bold text-amber-900' : 'hover:bg-stone-100'"
+                            :aria-current="ci === chapterIndex ? 'true' : false">
+                      <span x-text="(ci+1) + '. ' + c.title"></span>
+                    </button>
+                  </li>
+                </template>
+              </ul>
+              <form @submit.prevent="createChapter()" class="mt-2 flex gap-1">
+                <label class="sr-only" for="new-chapter">New chapter title</label>
+                <input id="new-chapter" x-model.trim="newChapterTitle" type="text" required maxlength="60" placeholder="New chapter…"
+                       class="w-full rounded-md border border-stone-300 px-2 py-1.5 text-xs focus:border-amber-600 focus:outline-none">
+                <button type="submit" class="rounded-md bg-stone-800 px-2 py-1.5 text-xs font-bold text-white hover:bg-stone-700" aria-label="Add chapter">+</button>
+              </form>
+            </div>
+
+            <div class="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+              <h3 class="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">References</h3>
+              <ul class="space-y-1 text-xs" role="list">
+                <template x-for="(r, ri) in book.references" :key="r.id">
+                  <li class="flex items-center gap-1 rounded-md px-1 py-0.5 hover:bg-stone-50">
+                    <a :href="r.url" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate text-amber-700 hover:underline" x-text="r.label"></a>
+                    <button @click="book.references.splice(ri,1); saveApp()" class="text-stone-300 hover:text-red-600" :aria-label="'Remove reference ' + r.label">✕</button>
+                  </li>
+                </template>
+              </ul>
+              <p x-show="book.references.length === 0" class="text-xs text-stone-400">No references yet.</p>
+              <form @submit.prevent="addReference()" class="mt-2 space-y-1">
+                <label class="sr-only" for="ref-label">Reference label</label>
+                <input id="ref-label" x-model.trim="newRef.label" type="text" required maxlength="60" placeholder="Label (e.g. MDN)"
+                       class="w-full rounded-md border border-stone-300 px-2 py-1.5 text-xs focus:border-amber-600 focus:outline-none">
+                <label class="sr-only" for="ref-url">Reference URL</label>
+                <input id="ref-url" x-model.trim="newRef.url" type="url" required placeholder="https://…"
+                       class="w-full rounded-md border border-stone-300 px-2 py-1.5 text-xs focus:border-amber-600 focus:outline-none">
+                <button type="submit" class="w-full rounded-md bg-amber-700 py-1.5 text-xs font-bold text-amber-50 hover:bg-amber-600">Add reference</button>
+              </form>
+            </div>
+          </aside>
+
+          <!-- Right: pages editor -->
+          <div class="flex flex-col gap-4">
+            <template x-if="chapter">
+              <div class="rounded-xl border border-stone-200 bg-white shadow-sm">
+                <div class="flex flex-wrap items-center gap-2 border-b border-stone-200 px-4 py-3">
+                  <input x-model.trim="chapter.title" @input="saveApp()" maxlength="60"
+                         class="min-w-0 flex-1 rounded-md border border-transparent px-1 text-lg font-bold focus:border-stone-300 focus:outline-none"
+                         :aria-label="'Chapter title'">
+                  <div class="flex items-center gap-1" role="toolbar" aria-label="Markdown formatting">
+                    <button @click="wrapSel('**')" class="h-8 w-8 rounded-md border border-stone-200 text-sm font-bold hover:bg-stone-100" title="Bold" aria-label="Bold">B</button>
+                    <button @click="wrapSel('_')" class="h-8 w-8 rounded-md border border-stone-200 text-sm italic hover:bg-stone-100" title="Italic" aria-label="Italic">I</button>
+                    <button @click="linePrefix('# ')" class="h-8 w-8 rounded-md border border-stone-200 text-xs font-bold hover:bg-stone-100" title="Heading 1" aria-label="Heading 1">H1</button>
+                    <button @click="linePrefix('## ')" class="h-8 w-8 rounded-md border border-stone-200 text-xs font-bold hover:bg-stone-100" title="Heading 2" aria-label="Heading 2">H2</button>
+                    <button @click="linePrefix('- ')" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Bullet list" aria-label="Bullet list">•</button>
+                    <button @click="wrapSel('`')" class="h-8 w-8 rounded-md border border-stone-200 font-mono text-xs hover:bg-stone-100" title="Inline code" aria-label="Inline code">&lt;/&gt;</button>
+                    <button @click="linePrefix('> ')" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Quote" aria-label="Quote">❝</button>
+                    <button @click="insertLink()" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Link" aria-label="Insert link">🔗</button>
+                  </div>
+                </div>
+
+                <!-- Pages tabs -->
+                <div class="flex flex-wrap items-center gap-1 border-b border-stone-200 bg-stone-50 px-4 py-2">
+                  <template x-for="(p, pi) in chapter.pages" :key="p.id">
+                    <button @click="selectPage(pi)" class="rounded-md px-2.5 py-1 text-xs transition"
+                            :class="pi === pageIndex ? 'bg-amber-700 text-white font-bold' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100'"
+                            :aria-current="pi === pageIndex ? 'true' : false"
+                            x-text="p.title || 'Page ' + (pi+1)"></button>
+                  </template>
+                  <button @click="createPage()" class="rounded-md px-2 py-1 text-xs font-bold text-amber-700 hover:bg-amber-100" aria-label="Add page">+ Page</button>
+                </div>
+
+                <template x-if="page">
+                  <div class="p-4">
+                    <input x-model.trim="page.title" @input="saveApp()" maxlength="60" placeholder="Page title"
+                           class="mb-2 w-full rounded-md border border-stone-200 px-2 py-1.5 text-sm font-semibold focus:border-amber-600 focus:outline-none" :aria-label="'Page title'">
+                    <label class="sr-only" for="md-editor">Page content in Markdown</label>
+                    <textarea id="md-editor" x-model="page.content" @input="saveApp()" x-ref="editor" rows="16" spellcheck="true"
+                              placeholder="Write your page in Markdown…"
+                              class="w-full resize-y rounded-md border border-stone-300 bg-stone-50 p-3 font-mono text-sm leading-relaxed focus:border-amber-600 focus:outline-none"></textarea>
+                    <div class="mt-2 flex items-center justify-between text-xs text-stone-400">
+                      <span x-text="(page.content || '').length + ' characters'"></span>
+                      <button @click="removePage()" class="text-stone-400 hover:text-red-600" :disabled="chapter.pages.length < 2">Delete page</button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+
+            <div class="flex justify-end">
+              <button @click="openReader()" class="rounded-lg bg-gradient-to-r from-amber-700 to-orange-700 px-5 py-2.5 text-sm font-bold text-amber-50 shadow transition hover:from-amber-600 hover:to-orange-600">
+                📖 Read book
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- ══════════════════ READER VIEW (2-page spread) ══════════════════ -->
+    <section x-show="view === 'read'" aria-label="Book reader">
+      <template x-if="book">
+        <div class="mx-auto max-w-5xl">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <button @click="view = 'edit'" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100">← Back to editor</button>
+            <h2 class="font-display text-xl font-extrabold text-stone-900" x-text="book.title"></h2>
+            <div class="flex items-center gap-2">
+              <button @click="prevSpread()" :disabled="spread === 0" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm disabled:opacity-30 hover:bg-stone-100" aria-label="Previous pages">←</button>
+              <span class="text-xs text-stone-500" x-text="'Spread ' + (spread + 1) + ' / ' + spreadCount" aria-live="polite"></span>
+              <button @click="nextSpread()" :disabled="spread >= spreadCount - 1" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm disabled:opacity-30 hover:bg-stone-100" aria-label="Next pages">→</button>
+            </div>
+          </div>
+
+          <!-- Book spread: cover page + first content page, then 2 pages side by side -->
+          <div class="grid grid-cols-1 gap-0 overflow-hidden rounded-xl border border-stone-300 shadow-lg md:grid-cols-2" role="document" @keydown.left.window="prevSpread()" @keydown.right.window="nextSpread()">
+            <template x-for="pi in spreadPages" :key="'sp' + pi">
+              <article class="paper-texture min-h-[60vh] border-stone-200 bg-[#fdfaf4] p-8 md:border-r md:last:border-r-0" aria-label="Book page">
+                <template x-if="pi === -1">
+                  <div class="flex h-full min-h-[55vh] flex-col items-center justify-center text-center">
+                    <div class="mb-4 text-5xl" aria-hidden="true">✏️📖</div>
+                    <h3 class="font-display text-3xl font-extrabold text-amber-900" x-text="book.title"></h3>
+                    <p class="mt-3 max-w-xs text-sm italic text-stone-500" x-text="book.description || ''"></p>
+                    <p class="mt-6 text-xs text-stone-400">Written with Pencils · <span x-text="$store.guest.userId"></span></p>
+                  </div>
+                </template>
+                <template x-if="pi >= 0">
+                  <div>
+                    <h3 class="mb-1 text-xs font-bold uppercase tracking-widest text-amber-700" x-text="pagePath(pi)"></h3>
+                    <h4 class="mb-3 font-display text-2xl font-bold text-stone-900" x-text="flatPages[pi].title || 'Page '"></h4>
+                    <div class="md-body text-sm text-stone-800" x-html="rendered(flatPages[pi].content)"></div>
+                  </div>
+                </template>
+              </article>
+            </template>
+          </div>
+
+          <p class="mt-3 text-center text-xs text-stone-400">Use ← → arrow keys or the buttons to turn pages.</p>
+        </div>
+      </template>
+    </section>
+
+    <p x-show="message" x-text="message" class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-stone-900 px-4 py-2 text-sm text-amber-100 shadow-lg" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="pb-6 pt-4 text-center text-xs text-stone-500">
+    <p>Made with ♥︎ by <a class="text-amber-700 hover:underline" href="https://evi.as" target="_blank" rel="noopener">Grégory Saive</a>.</p>
+    <p>Your books are saved locally on this device.</p>
+  </footer>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js Pencils Component for eVias Playhouse
+   *
+   * Book authoring studio: books → chapters → pages (Markdown) + references.
+   * - x-data="pencils"
+   **/
+  const PENCILS_KEY = 'evias/playhouse/pencils/v1';
+  document.addEventListener('alpine:init', () => {
+
+    Alpine.data('pencils', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        books: [],
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+
+      view: 'shelf',        // 'shelf' | 'edit' | 'read'
+      bookId: null,
+      chapterIndex: 0,
+      pageIndex: 0,
+      spread: 0,
+
+      newBookTitle: '',
+      newChapterTitle: '',
+      newRef: { label: '', url: '' },
+      message: '',
+
+      // ── getters ───────────────────────────────────────────
+      get book() { return this.app.books.find(b => b.id === this.bookId) || null; },
+      get chapter() { return this.book && this.book.chapters[this.chapterIndex] || null; },
+      get page() { return this.chapter && this.chapter.pages[this.pageIndex] || null; },
+
+      // flat ordered list of all pages across chapters (for the reader)
+      get flatPages() {
+        if (!this.book) return [];
+        const out = [];
+        for (const c of this.book.chapters)
+          for (const p of c.pages)
+            out.push(Object.assign({ chapterTitle: c.title }, p));
+        return out;
+      },
+
+      // reader spreads: [-1 (cover), 0], [1, 2], [3, 4], ...
+      get spreadPages() {
+        if (this.spread === 0) return [-1, 0];
+        const first = this.spread * 2 - 1;
+        return [first, first + 1].filter(pi => pi < this.flatPages.length);
+      },
+      get spreadCount() { return Math.ceil((this.flatPages.length + 1) / 2); },
+
+      // ── init / persistence ────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(PENCILS_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.books = [];
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(PENCILS_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.view = 'shelf';
+        this.bookId = null;
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.notify('App state cleared.');
+      },
+
+      notify(msg) {
+        this.message = msg;
+        setTimeout(() => this.message = '', 4000);
+      },
+
+      uid() {
+        const b = new Uint8Array(4); crypto.getRandomValues(b);
+        return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+      },
+
+      // ── books ─────────────────────────────────────────────
+      createBook() {
+        if (!this.newBookTitle) return;
+        const book = {
+          id: this.uid(),
+          title: this.newBookTitle,
+          description: '',
+          references: [],
+          chapters: [{
+            id: this.uid(),
+            title: 'Chapter 1',
+            pages: [{ id: this.uid(), title: 'Page 1', content: '' }],
+          }],
+        };
+        this.app.books.push(book);
+        this.newBookTitle = '';
+        this.saveApp();
+        this.openBook(book.id);
+        this.notify('Book created — happy writing!');
+      },
+
+      openBook(id) {
+        this.bookId = id;
+        this.chapterIndex = 0;
+        this.pageIndex = 0;
+        this.view = 'edit';
+      },
+
+      removeBook(bi) {
+        if (!confirm('Delete this book and all its chapters?')) return;
+        this.app.books.splice(bi, 1);
+        this.saveApp();
+      },
+
+      bookPages(b) {
+        return b.chapters.reduce((a, c) => a + c.pages.length, 0);
+      },
+
+      totalPages() {
+        return this.app.books.reduce((a, b) => a + this.bookPages(b), 0);
+      },
+
+      // ── chapters ──────────────────────────────────────────
+      createChapter() {
+        if (!this.book || !this.newChapterTitle) return;
+        this.book.chapters.push({
+          id: this.uid(),
+          title: this.newChapterTitle,
+          pages: [{ id: this.uid(), title: 'Page 1', content: '' }],
+        });
+        this.newChapterTitle = '';
+        this.chapterIndex = this.book.chapters.length - 1;
+        this.pageIndex = 0;
+        this.saveApp();
+      },
+
+      selectChapter(ci) {
+        this.chapterIndex = ci;
+        this.pageIndex = 0;
+      },
+
+      // ── pages ─────────────────────────────────────────────
+      createPage() {
+        if (!this.chapter) return;
+        this.chapter.pages.push({ id: this.uid(), title: 'Page ' + (this.chapter.pages.length + 1), content: '' });
+        this.pageIndex = this.chapter.pages.length - 1;
+        this.saveApp();
+      },
+
+      selectPage(pi) { this.pageIndex = pi; },
+
+      removePage() {
+        if (!this.chapter || this.chapter.pages.length < 2) return;
+        this.chapter.pages.splice(this.pageIndex, 1);
+        this.pageIndex = Math.max(0, this.pageIndex - 1);
+        this.saveApp();
+      },
+
+      // ── references ────────────────────────────────────────
+      addReference() {
+        if (!this.book || !this.newRef.label || !this.newRef.url) return;
+        this.book.references.push({ id: this.uid(), label: this.newRef.label, url: this.newRef.url });
+        this.newRef = { label: '', url: '' };
+        this.saveApp();
+      },
+
+      // ── markdown editor toolbar ───────────────────────────
+      wrapSel(marker) {
+        const el = this.$refs.editor;
+        if (!el || !this.page) return;
+        const { selectionStart: s, selectionEnd: e } = el;
+        const sel = this.page.content.slice(s, e) || 'text';
+        this.page.content = this.page.content.slice(0, s) + marker + sel + marker + this.page.content.slice(e);
+        this.saveApp();
+        this.$nextTick(() => { el.focus(); el.setSelectionRange(s + marker.length, e + marker.length); });
+      },
+
+      linePrefix(prefix) {
+        const el = this.$refs.editor;
+        if (!el || !this.page) return;
+        const s = el.selectionStart;
+        const lineStart = this.page.content.lastIndexOf('\n', s - 1) + 1;
+        this.page.content = this.page.content.slice(0, lineStart) + prefix + this.page.content.slice(lineStart);
+        this.saveApp();
+        this.$nextTick(() => { el.focus(); el.setSelectionRange(s + prefix.length, s + prefix.length); });
+      },
+
+      insertLink() {
+        const el = this.$refs.editor;
+        if (!el || !this.page) return;
+        const { selectionStart: s, selectionEnd: e } = el;
+        const sel = this.page.content.slice(s, e) || 'link text';
+        const md = '[' + sel + '](https://)';
+        this.page.content = this.page.content.slice(0, s) + md + this.page.content.slice(e);
+        this.saveApp();
+        this.$nextTick(() => { el.focus(); el.setSelectionRange(s + md.length - 9, s + md.length - 1); });
+      },
+
+      // ── reader ────────────────────────────────────────────
+      openReader() {
+        this.spread = 0;
+        this.view = 'read';
+      },
+
+      nextSpread() { if (this.spread < this.spreadCount - 1) this.spread++; },
+      prevSpread() { if (this.spread > 0) this.spread--; },
+
+      pagePath(pi) {
+        const p = this.flatPages[pi];
+        if (!p) return '';
+        const ci = this.book.chapters.findIndex(c => c.pages.includes(p));
+        return (ci >= 0 ? 'Chapter ' + (ci + 1) + ' · ' + p.chapterTitle : '');
+      },
+
+      // ── tiny markdown renderer (safe: escapes HTML first) ─
+      rendered(md) {
+        if (!md) return '<p class="text-stone-400 italic">This page is still blank… time to write!</p>';
+        const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const inline = s => s
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/__(.+?)__/g, '<strong>$1</strong>')
+          .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+          .replace(/_([^_]+)_/g, '<em>$1</em>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+        const lines = esc(md).split('\n');
+        const out = [];
+        let list = null; // 'ul' | 'ol'
+        const closeList = () => { if (list) { out.push('</' + list + '>'); list = null; } };
+
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) { closeList(); continue; }
+          let m;
+          if ((m = t.match(/^(#{1,3})\s+(.*)/))) {
+            closeList();
+            out.push('<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>');
+          }
+          else if ((m = t.match(/^[-*]\s+(.*)/))) {
+            if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; }
+            out.push('<li>' + inline(m[1]) + '</li>');
+          }
+          else if ((m = t.match(/^\d+\.\s+(.*)/))) {
+            if (list !== 'ol') { closeList(); out.push('<ol>'); list = 'ol'; }
+            out.push('<li>' + inline(m[1]) + '</li>');
+          }
+          else if (t.startsWith('> ')) {
+            closeList();
+            out.push('<blockquote>' + inline(t.slice(2)) + '</blockquote>');
+          }
+          else if (t === '---' || t === '***') {
+            closeList();
+            out.push('<hr>');
+          }
+          else {
+            closeList();
+            out.push('<p>' + inline(t) + '</p>');
+          }
+        }
+        closeList();
+        return out.join('');
+      },
+    }));
+  });
+  </script>
+</body>
+</html>
