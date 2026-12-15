@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouPostIt - Sticky Notes Board for Tasks & Todos</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#d65fa8">
+  <meta name="description" content="YouPostIt helps you organize tasks, todos and chores as colorful sticky notes. Create your list, arrange your whiteboard, drag post-its anywhere — try it today!">
+  <meta name="keywords" content="sticky notes, todo list, task manager, post-it board, whiteboard, chores, productivity app">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YouPostIt">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/youpostit">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YouPostIt - Sticky Notes Board for Tasks & Todos">
+  <meta property="og:title" content="YouPostIt - Sticky Notes Board for Tasks & Todos">
+  <meta property="og:description" content="YouPostIt helps you organize tasks, todos and chores as colorful sticky notes. Create your list, arrange your whiteboard, drag post-its anywhere — try it today!">
+  <meta property="og:url" content="https://play.evi.as/app/youpostit">
+  <meta property="og:image" content="https://play.evi.as/assets/playhouse-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="YouPostIt - Sticky Notes Board for Tasks & Todos">
+  <meta name="twitter:description" content="YouPostIt helps you organize tasks, todos and chores as colorful sticky notes. Create your list, arrange your whiteboard, drag post-its anywhere — try it today!">
+  <meta name="twitter:image" content="https://play.evi.as/assets/playhouse-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "YouPostIt - Sticky Notes Board for Tasks & Todos",
+    "url": "https://play.evi.as/",
+    "description": "YouPostIt helps you organize tasks, todos and chores as colorful sticky notes. Create your list, arrange your whiteboard, drag post-its anywhere — try it today!",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    .postit { touch-action: none; }
+    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#c8a88255;border-radius:4px}
+  </style>
+</head>
+<body
+  x-data="youPostIt()"
+  x-cloak
+  class="bg-ink-950 text-sand-100 font-sans antialiased"
+>
+  <div class="flex min-h-screen flex-col">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="flex items-center justify-between px-4 py-3 bg-ink-900 border-b border-sand-400/10! sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br! from-amber-300! to-yellow-500! text-lg shadow-md">📝</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">You<span class="text-amber-400">Post</span>It</h1>
+          <p class="text-[11px] text-sand-400/60 -mt-0.5">Sticky notes for your tasks</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-slate-500">
+          <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5" title="Your assigned player ID">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+          <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+
+      <!-- ══════════════════ ADD TASK FORM ══════════════════ -->
+      <section class="mt-6 rounded-2xl border border-sand-400/15! bg-space-900/70 p-5 shadow-card" aria-labelledby="add-task-heading">
+        <h2 id="add-task-heading" class="mb-3 text-sm font-bold uppercase tracking-wide text-sand-300">New post-it</h2>
+        <form @submit.prevent="addTask()" class="flex flex-col gap-3 sm:flex-row">
+          <label for="task-text" class="sr-only">Task description</label>
+          <input id="task-text" x-model.trim="form.text" type="text" required maxlength="120"
+                 placeholder="e.g. Water the plants 🌱"
+                 aria-describedby="task-help"
+                 class="w-full flex-1 rounded-md bg-ink-800 border border-sand-400/20 px-3 py-2 text-sm focus:outline-none focus:border-amber-400 placeholder:text-sand-400/30">
+          <label for="task-color" class="sr-only">Post-it color</label>
+          <select id="task-color" x-model="form.color"
+                  class="rounded-md bg-ink-800 border border-sand-400/20 px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+            <option value="yellow">Yellow</option>
+            <option value="pink">Pink</option>
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+            <option value="orange">Orange</option>
+          </select>
+          <button type="submit"
+                  class="rounded-md bg-gradient-to-r from-amber-400 to-yellow-500 px-6 py-2 font-bold text-sm text-ink-900 transition hover:from-amber-300 hover:to-yellow-400">
+            Stick it 📌
+          </button>
+        </form>
+        <p id="task-help" class="mt-2 text-xs text-sand-400/50">Tip: pick a color per category — yellow = chores, blue = work, pink = personal…</p>
+        <p x-show="message" x-text="message" role="status" aria-live="polite"
+           class="mt-3 rounded-md px-3 py-2 text-xs bg-amber-900/30 text-amber-200"></p>
+      </section>
+
+      <!-- ══════════════════ VIEW TOGGLE ══════════════════ -->
+      <div class="mt-6 flex items-center justify-between gap-3" role="tablist" aria-label="View mode">
+        <div class="flex gap-2">
+          <button @click="view='list'" role="tab" :aria-selected="view==='list'" aria-controls="panel-list"
+                  :class="view==='list' ? 'bg-amber-400 text-ink-900 border-amber-400' : 'bg-ink-900 text-sand-300 border-sand-400/20!'"
+                  class="rounded-md border px-4 py-1.5 text-sm font-semibold transition">📋 List</button>
+          <button @click="view='board'" role="tab" :aria-selected="view==='board'" aria-controls="panel-board"
+                  :class="view==='board' ? 'bg-amber-400 text-ink-900 border-amber-400' : 'bg-ink-900 text-sand-300 border-sand-400/20!'"
+                  class="rounded-md border px-4 py-1.5 text-sm font-semibold transition">🖼️ Whiteboard</button>
+        </div>
+        <p class="text-xs text-sand-400/60">
+          <span x-text="tasks.length"></span> post-it(s) ·
+          <span x-text="tasks.filter(t => t.done).length"></span> done
+        </p>
+      </div>
+
+      <!-- ══════════════════ LIST VIEW ══════════════════ -->
+      <section id="panel-list" x-show="view==='list'" class="mt-4 rounded-2xl border border-sand-400/15! bg-space-900/70 p-5 shadow-card" aria-label="Task list">
+        <p x-show="tasks.length === 0" class="text-sm text-sand-400/50">No post-its yet. Add your first task above! 📌</p>
+        <ul class="space-y-2">
+          <template x-for="(task, idx) in tasks" :key="task.id">
+            <li class="flex items-center gap-3 rounded-lg border border-sand-400/10 bg-ink-800 p-3 transition hover:border-amber-400/50">
+              <input type="checkbox" :checked="task.done" @change="toggleTask(task.id)"
+                     :id="'chk-' + task.id" :aria-label="'Mark ' + task.text + ' as done'"
+                     class="h-5 w-5 shrink-0 cursor-pointer accent-amber-400">
+              <label :for="'chk-' + task.id"
+                     class="min-w-0 flex-1 cursor-pointer truncate text-sm"
+                     :class="task.done ? 'line-through text-sand-400/40' : 'text-sand-100'"
+                     x-text="task.text"></label>
+              <span class="h-4 w-4 shrink-0 rounded-sm border border-black/30" :style="'background:' + colorOf(task.color)"></span>
+              <button @click="removeTask(task.id)" :aria-label="'Remove task: ' + task.text"
+                      class="px-1 text-sand-400/50 transition hover:text-red-400">×</button>
+            </li>
+          </template>
+        </ul>
+      </section>
+
+      <!-- ══════════════════ WHITEBOARD VIEW ══════════════════ -->
+      <section id="panel-board" x-show="view==='board'" x-transition class="mt-4" aria-label="Post-it whiteboard">
+        <p class="mb-2 text-xs text-sand-400/60">🖱️ Drag the post-its to arrange your board — tap a note to toggle done, double-tap its text to edit.</p>
+        <div id="board" class="relative h-[70vh] min-h-[420px] w-full overflow-hidden rounded-2xl border border-sand-400/20! bg-gradient-to-br from-slate-200 to-slate-300 shadow-inner"
+             @pointermove="onDragMove($event)" @pointerup="onDragEnd()" @pointercancel="onDragEnd()">
+
+          <template x-for="task in tasks" :key="task.id">
+            <div class="postit absolute w-40 select-none rounded-sm p-3 pt-5 text-sm font-medium text-ink-900 shadow-lg transition-shadow"
+                 :class="dragId === task.id ? 'z-30 shadow-2xl cursor-grabbing' : 'z-10 cursor-grab hover:shadow-xl'"
+                 :style="'left:' + task.x + 'px; top:' + task.y + 'px; background:' + colorOf(task.color) + '; transform: rotate(' + task.rot + 'deg)'"
+                 :aria-label="'Post-it: ' + task.text + (task.done ? ' (done)' : '')"
+                 role="listitem" tabindex="0"
+                 @pointerdown="onDragStart($event, task.id)"
+                 @keydown="nudge($event, task.id)">
+
+              <!-- done pin -->
+              <button @click.stop="toggleTask(task.id)"
+                      :aria-label="(task.done ? 'Mark as not done: ' : 'Mark as done: ') + task.text"
+                      class="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full text-xs transition"
+                      :class="task.done ? 'bg-emerald-600 text-white' : 'bg-black/10 hover:bg-black/20 text-ink-900/60'"
+                      x-text="task.done ? '✓' : '○'"></button>
+
+              <!-- editable text -->
+              <p x-show="editId !== task.id" @dblclick="startEdit(task.id)" @click.stop=""
+                 class="break-words pr-6" :class="task.done ? 'line-through opacity-50' : ''"
+                 x-text="task.text"></p>
+              <input x-show="editId === task.id" x-model="editText" @click.stop
+                     @keydown.enter.prevent="saveEdit()" @blur="saveEdit()"
+                     class="w-full rounded bg-white/70 px-1 text-sm text-ink-900 focus:outline-none"
+                     :aria-label="'Edit task text'" maxlength="120">
+
+              <!-- folded corner -->
+              <span class="absolute bottom-0 right-0 h-0 w-0 border-b-[14px] border-l-[14px] border-b-white/40 border-l-transparent"></span>
+            </div>
+          </template>
+
+          <p x-show="tasks.length === 0" class="absolute inset-0 flex items-center justify-center text-center text-sm font-semibold text-slate-500/70">
+            Your whiteboard is empty.<br>Add a post-it above to get started! 📌
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pb-6 pt-4 text-center text-xs text-slate-600">
+      <p>
+        Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+      </p>
+      <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+    </footer>
+  </div>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js YouPostIt Component for eVias Playhouse
+   *
+   * - x-data="youPostIt"
+   **/
+  const YOUPOSTIT_KEY = 'evias/playhouse/youpostit/v1';
+  document.addEventListener('alpine:init', () => {
+
+    const COLORS = {
+      yellow: '#fef08a',
+      pink:   '#fbcfe8',
+      blue:   '#bfdbfe',
+      green:  '#bbf7d0',
+      orange: '#fed7aa',
+    };
+
+    const FORM_EMPTY = { text: '', color: 'yellow' };
+
+    Alpine.data('youPostIt', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        tasks: [],
+        view: 'list',
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+      form: Object.assign({}, FORM_EMPTY),
+
+      // drag state (not persisted)
+      dragId: null,
+      dragOffX: 0,
+      dragOffY: 0,
+
+      // edit state (not persisted)
+      editId: null,
+      editText: '',
+
+      message: '',
+
+      // ── getters ───────────────────────────────────────────
+      get tasks() { return this.app.tasks; },
+      get view() { return this.app.view; },
+      set view(v) { this.app.view = v; this.saveApp(); },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        // custom app state
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(YOUPOSTIT_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.tasks = [];
+          app.view = 'list';
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(YOUPOSTIT_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.form = Object.assign({}, FORM_EMPTY);
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.notify('App state cleared.', 'ok');
+      },
+
+      notify(msg, delay) {
+        this.message = msg;
+        setTimeout(() => this.message='', delay || 4000);
+      },
+
+      colorOf(name) { return COLORS[name] || COLORS.yellow; },
+
+      // ── tasks CRUD ────────────────────────────────────────
+      addTask() {
+        if (!this.form.text) {
+          this.notify('Please write a task first.');
+          return;
+        }
+
+        const task = {
+          id: crypto.randomUUID ? crypto.randomUUID() : ('t' + Date.now() + Math.random().toString(16).slice(2)),
+          text: this.form.text,
+          color: this.form.color,
+          done: false,
+          // random-ish position on the board, keeps a little rotation for realism
+          x: 20 + Math.floor(Math.random() * 220),
+          y: 20 + Math.floor(Math.random() * 180),
+          rot: (Math.random() * 8 - 4).toFixed(1),
+        };
+
+        this.app.tasks.push(task);
+        this.form = Object.assign({}, FORM_EMPTY);
+        this.saveApp();
+        this.notify('Post-it stuck to the board! 📌');
+      },
+
+      removeTask(id) {
+        this.app.tasks = this.app.tasks.filter(t => t.id !== id);
+        if (this.dragId === id) this.dragId = null;
+        this.saveApp();
+      },
+
+      toggleTask(id) {
+        const t = this.app.tasks.find(t => t.id === id);
+        if (t) t.done = !t.done;
+        this.saveApp();
+      },
+
+      // ── inline editing ────────────────────────────────────
+      startEdit(id) {
+        const t = this.app.tasks.find(t => t.id === id);
+        if (!t) return;
+        this.editId = id;
+        this.editText = t.text;
+        this.$nextTick(() => {
+          const inputs = document.querySelectorAll('#panel-board input[aria-label="Edit task text"]');
+          if (inputs.length) inputs[inputs.length - 1].focus();
+        });
+      },
+
+      saveEdit() {
+        if (this.editId === null) return;
+        const t = this.app.tasks.find(t => t.id === this.editId);
+        if (t && this.editText.trim()) t.text = this.editText.trim();
+        this.editId = null;
+        this.saveApp();
+      },
+
+      // ── drag & drop (pointer events, works on touch too) ──
+      onDragStart(e, id) {
+        if (this.editId === id) return; // don't drag while editing
+        const t = this.app.tasks.find(t => t.id === id);
+        if (!t) return;
+
+        const board = document.getElementById('board').getBoundingClientRect();
+        this.dragId = id;
+        this.dragOffX = e.clientX - board.left - t.x;
+        this.dragOffY = e.clientY - board.top - t.y;
+        e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+      },
+
+      onDragMove(e) {
+        if (this.dragId === null) return;
+        const t = this.app.tasks.find(t => t.id === this.dragId);
+        if (!t) return;
+
+        const board = document.getElementById('board').getBoundingClientRect();
+        const note = { w: 160, h: 110 }; // approximate post-it size
+        t.x = Math.max(0, Math.min(board.width - note.w, e.clientX - board.left - this.dragOffX));
+        t.y = Math.max(0, Math.min(board.height - note.h, e.clientY - board.top - this.dragOffY));
+      },
+
+      onDragEnd() {
+        if (this.dragId === null) return;
+        this.dragId = null;
+        this.saveApp();
+      },
+
+      // keyboard accessibility: move focused post-it with arrow keys
+      nudge(e, id) {
+        const t = this.app.tasks.find(t => t.id === id);
+        if (!t) return;
+        const step = e.shiftKey ? 24 : 8;
+        const map = { ArrowLeft: [-step,0], ArrowRight: [step,0], ArrowUp: [0,-step], ArrowDown: [0,step] };
+        const d = map[e.key];
+        if (!d) return;
+        e.preventDefault();
+        t.x = Math.max(0, t.x + d[0]);
+        t.y = Math.max(0, t.y + d[1]);
+        this.saveApp();
+      },
+    }));
+  });
+  </script>
+</body>
+</html>
