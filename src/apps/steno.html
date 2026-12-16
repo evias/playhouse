@@ -4,8 +4,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Steno - Voice Notes &amp; Markdown Authoring</title>
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0f766e">
-  <meta name="description" content="Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library. Start noting today!">
+  <meta name="theme-color" content="#78350f">
+  <meta name="description" content="Steno is a vintage note taking and authoring binder: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library. Start noting today!">
   <meta name="keywords" content="voice notes, speech to text, markdown editor, note taking app, dictation, authoring studio, export notes pdf">
   <meta name="author" content="Grégory Saive for re:Software S.L.">
   <meta name="mobile-web-app-capable" content="yes">
@@ -28,16 +28,16 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Steno - Voice Notes &amp; Markdown Authoring">
   <meta property="og:title" content="Steno - Voice Notes &amp; Markdown Authoring">
-  <meta property="og:description" content="Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.">
+  <meta property="og:description" content="Steno is a vintage note taking and authoring binder: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.">
   <meta property="og:url" content="https://play.evi.as/app/steno">
   <meta property="og:image" content="https://play.evi.as/assets/images/steno-cover.png">
-  <meta property="og:image:width" content="1024">
+  <meta property="og:image:width" content="1520">
   <meta property="og:image:height" content="1024">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Steno - Voice Notes &amp; Markdown Authoring">
-  <meta name="twitter:description" content="Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.">
+  <meta name="twitter:description" content="Steno is a vintage note taking and authoring binder: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.">
   <meta name="twitter:image" content="https://play.evi.as/assets/images/steno-cover.png">
 
   <!-- Structured data: WebSite -->
@@ -47,7 +47,7 @@
     "@type": "WebSite",
     "name": "Steno - Voice Notes & Markdown Authoring",
     "url": "https://play.evi.as/app/steno",
-    "description": "Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.",
+    "description": "Steno is a vintage note taking and authoring binder: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.",
     "publisher": {
       "@type": "Author",
       "name": "Grégory Saive",
@@ -58,44 +58,95 @@
 
   <style>
     [x-cloak] { display: none !important; }
-    .paper-texture { background-image: radial-gradient(circle at 15% 25%, rgba(15,118,110,0.04) 0%, transparent 50%), radial-gradient(circle at 85% 75%, rgba(13,148,136,0.05) 0%, transparent 50%); }
-    .md-body h1 { font-size: 1.6rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #134e4a; }
-    .md-body h2 { font-size: 1.3rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #0f766e; }
-    .md-body h3 { font-size: 1.1rem; font-weight: 600; margin: 0.7em 0 0.3em; color: #0f766e; }
+
+    /* ── vintage textures ─────────────────────────────── */
+    .leather {
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.08) 0%, transparent 45%),
+        radial-gradient(ellipse at 80% 90%, rgba(0,0,0,0.35) 0%, transparent 55%),
+        repeating-linear-gradient(115deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 5px),
+        linear-gradient(to bottom, #7c2d12, #431407);
+    }
+    .parchment {
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(120,53,15,0.05) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(120,53,15,0.06) 0%, transparent 40%),
+        linear-gradient(to bottom, #fef7ed, #f5e8d5);
+    }
+    .brass {
+      background-image: linear-gradient(to bottom, #fcd34d, #b45309);
+    }
+    .stitching {
+      background-image: repeating-linear-gradient(to bottom, #fbbf24 0 6px, transparent 6px 12px);
+    }
+
+    /* ── markdown preview ─────────────────────────────── */
+    .md-body h1 { font-size: 1.6rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #78350f; }
+    .md-body h2 { font-size: 1.3rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #92400e; }
+    .md-body h3 { font-size: 1.1rem; font-weight: 600; margin: 0.7em 0 0.3em; color: #92400e; }
     .md-body p { margin: 0.6em 0; line-height: 1.7; }
     .md-body ul, .md-body ol { margin: 0.6em 0 0.6em 1.4em; }
     .md-body ul { list-style: disc; }
     .md-body ol { list-style: decimal; }
     .md-body li { margin: 0.2em 0; }
-    .md-body a { color: #0f766e; text-decoration: underline; }
-    .md-body blockquote { border-left: 3px solid #99f6e4; padding-left: 0.8em; color: #475569; font-style: italic; margin: 0.6em 0; }
-    .md-body code { background: #f0fdfa; border-radius: 3px; padding: 0.1em 0.35em; font-size: 0.9em; }
-    .md-body hr { border-color: #ccfbf1; margin: 1em 0; }
-    @keyframes steno-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-    .listening { animation: steno-pulse 1.4s ease-in-out infinite; }
+    .md-body a { color: #b45309; text-decoration: underline; }
+    .md-body blockquote { border-left: 3px solid #d6a35c; padding-left: 0.8em; color: #78716c; font-style: italic; margin: 0.6em 0; }
+    .md-body code { background: #f5e8d5; border-radius: 3px; padding: 0.1em 0.35em; font-size: 0.9em; }
+    .md-body hr { border-color: #e7d3b3; margin: 1em 0; }
+
+    /* ── animations ───────────────────────────────────── */
+    @keyframes mic-pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.45); }
+      50%     { box-shadow: 0 0 0 18px rgba(220,38,38,0); }
+    }
+    .rec-pulse { animation: mic-pulse 1.6s ease-out infinite; }
+
+    @keyframes eq-bounce {
+      0%,100% { transform: scaleY(0.25); }
+      50%     { transform: scaleY(1); }
+    }
+    .eq-bar { transform-origin: bottom; animation: eq-bounce 0.9s ease-in-out infinite; }
+
+    @keyframes hint-nudge {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-6px); }
+    }
+    .hint-nudge { animation: hint-nudge 1.6s ease-in-out infinite; }
+
+    @keyframes ink-land {
+      from { background-color: rgba(180,83,9,0.28); }
+      to   { background-color: transparent; }
+    }
+    .ink-land { animation: ink-land 1.6s ease-out; border-radius: 3px; }
+
+    .sheet-shadow { box-shadow: 2px 3px 0 rgba(120,53,15,0.25), 0 10px 20px -8px rgba(69,26,3,0.35); }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   </style>
 </head>
 <body
   x-data="steno()"
   x-cloak
-  class="flex min-h-screen flex-col bg-stone-100 font-sans text-stone-800 antialiased paper-texture"
+  @keydown.window="if ($event.key === 'd' && !$event.target.closest('input, textarea') && view === 'edit') { $event.preventDefault(); toggleDictation(); }"
+  class="flex min-h-screen flex-col bg-stone-200 font-sans text-stone-800 antialiased"
+  style="background-image: radial-gradient(circle at 20% 10%, rgba(180,83,9,0.06) 0%, transparent 45%), radial-gradient(circle at 85% 85%, rgba(120,53,15,0.07) 0%, transparent 45%);"
 >
   <!-- ══════════════════ HEADER ══════════════════ -->
-  <header class="sticky top-0 z-40 flex items-center justify-between border-b border-teal-900/15 bg-stone-50/90 px-4 py-3 backdrop-blur">
+  <header class="sticky top-0 z-40 flex items-center justify-between border-b border-amber-900/25 bg-stone-100/90 px-4 py-3 backdrop-blur">
     <div class="flex items-center gap-3">
-      <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-emerald-700 text-lg shadow-md" aria-hidden="true">🎙️</div>
+      <div class="flex h-10 w-10 items-center justify-center rounded-lg leather text-lg shadow-md ring-1 ring-amber-950/50" aria-hidden="true">🎙️</div>
       <div>
-        <h1 class="text-lg font-bold tracking-tight text-stone-900">Steno<span class="text-teal-700">.</span></h1>
-        <p class="-mt-0.5 text-[11px] text-stone-500">Voice notes &amp; markdown authoring</p>
+        <h1 class="text-lg font-bold tracking-tight text-stone-900">Steno<span class="text-amber-700">.</span></h1>
+        <p class="-mt-0.5 text-[11px] text-stone-500">The vintage voice-notes library</p>
       </div>
     </div>
     <div class="flex items-center gap-3">
       <div class="text-sm text-stone-500">
         <a href="/" class="px-2 transition hover:-translate-y-1 inline-block">← Back to PlayHouse</a>
       </div>
-      <div class="hidden items-center gap-2 rounded-full border border-teal-700/30 bg-stone-100 px-3 py-1.5 sm:flex" title="Your assigned player ID">
-        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-slow" aria-hidden="true"></span>
-        <span class="font-mono text-xs text-teal-800!" x-text="'ID: ' + $store.guest.userId"></span>
+      <div class="hidden items-center gap-2 rounded-full border border-amber-800/30 bg-stone-100 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+        <span class="h-2 w-2 rounded-full bg-amber-600 animate-pulse-slow" aria-hidden="true"></span>
+        <span class="font-mono text-xs text-amber-900!" x-text="'ID: ' + $store.guest.userId"></span>
         <button @click="resetApp()" class="rounded-md border border-stone-400/40 bg-stone-200 px-3 py-1.5 text-xs text-stone-700 transition hover:bg-stone-300">Reset</button>
       </div>
     </div>
@@ -103,138 +154,294 @@
 
   <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
 
-    <!-- ══════════════════ LIBRARY VIEW ══════════════════ -->
+    <!-- ══════════════════ LIBRARY: THE BINDER ══════════════════ -->
     <section x-show="view === 'library'" aria-label="Your notes library">
+
+      <!-- brass toolbar -->
       <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="font-display text-2xl font-extrabold text-stone-900">Your notes</h2>
-          <p class="text-sm text-stone-500" x-text="app.notes.length + ' note(s) · ' + totalWords() + ' words captured'" aria-live="polite"></p>
+          <h2 class="font-display text-2xl font-extrabold text-stone-900">Your library</h2>
+          <p class="text-sm text-stone-500" x-text="app.notes.length + ' sheet(s) · ' + totalWords() + ' words captured'" aria-live="polite"></p>
         </div>
         <div class="flex flex-col gap-2 sm:flex-row">
           <form @submit.prevent="createNote()" class="flex gap-2">
             <label class="sr-only" for="new-note-title">New note title</label>
-            <input id="new-note-title" x-model.trim="newNoteTitle" type="text" required maxlength="80" placeholder="Title of your new note…"
-                   class="w-56 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-stone-400 focus:border-teal-600 focus:outline-none">
-            <button type="submit" class="rounded-md bg-teal-700 px-4 py-2 text-sm font-bold text-teal-50 shadow transition hover:bg-teal-600">+ New note</button>
+            <input id="new-note-title" x-model.trim="newNoteTitle" type="text" required maxlength="80" placeholder="Title of your new sheet…"
+                   class="w-56 rounded-md border border-amber-900/30 bg-[#fef7ed] px-3 py-2 text-sm shadow-sm placeholder:text-stone-400 focus:border-amber-700 focus:outline-none">
+            <button type="submit" class="rounded-md brass px-4 py-2 text-sm font-bold text-amber-950 shadow transition hover:brightness-110 ring-1 ring-amber-900/40">+ New sheet</button>
           </form>
-          <button @click="exportLibrary()" class="rounded-md border border-teal-700/40 bg-white px-4 py-2 text-sm font-bold text-teal-700 shadow-sm transition hover:bg-teal-50"
+          <button @click="exportLibrary()" class="rounded-md border border-amber-900/40 bg-stone-100 px-4 py-2 text-sm font-bold text-amber-900 shadow-sm transition hover:bg-amber-50"
                   :disabled="app.notes.length === 0" aria-label="Export library as ZIP">📦 Export library (ZIP)</button>
         </div>
       </div>
 
-      <p x-show="app.notes.length === 0" class="rounded-xl border border-dashed border-stone-300 bg-white/60 p-10 text-center text-stone-500">
-        Your library is empty. Create a note above, then hit the microphone and start dictating. 🎙️
-      </p>
+      <!-- empty state -->
+      <div x-show="app.notes.length === 0" class="rounded-xl border-2 border-dashed border-amber-900/30 bg-[#fef7ed]/70 p-10 text-center text-stone-500">
+        <p class="text-4xl mb-3" aria-hidden="true">📔</p>
+        <p class="font-semibold text-stone-700">Your library is empty.</p>
+        <p class="mt-1 text-sm">Create a sheet above, then tap the microphone and start dictating. 🎙️</p>
+      </div>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
-        <template x-for="(n, ni) in app.notes" :key="n.id">
-          <div class="group relative flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md" role="listitem">
-            <button @click="openNote(n.id)" class="flex flex-1 cursor-pointer flex-col items-start p-5 text-left"
-                    :aria-label="'Open note ' + n.title">
-              <div class="mb-3 h-28 w-full rounded-md bg-gradient-to-br from-teal-200 via-teal-100 to-emerald-100 p-3" aria-hidden="true">
-                <span class="font-display text-lg font-bold leading-snug text-teal-900 line-clamp-3" x-text="n.title"></span>
-              </div>
-              <h3 class="font-bold text-stone-900" x-text="n.title"></h3>
-              <p class="mt-1 text-xs text-stone-500">
-                <span x-text="new Date(n.updatedAt).toLocaleDateString()"></span> ·
-                <span x-text="wordCount(n.content) + ' words'"></span>
-              </p>
-              <p class="mt-2 line-clamp-2 text-xs italic text-stone-400" x-text="(n.content || '').slice(0, 120) || 'Blank note — start dictating or typing.'"></p>
-            </button>
-            <div class="absolute right-2 top-2 flex gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
-              <button @click="exportNote(ni, 'md')" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-teal-700" title="Export as Markdown" aria-label="Export as Markdown">.md</button>
-              <button @click="exportNote(ni, 'txt')" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-teal-700" title="Export as text" aria-label="Export as text">.txt</button>
-              <button @click="exportNote(ni, 'pdf')" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-teal-700" title="Export as PDF" aria-label="Export as PDF">.pdf</button>
-              <button @click="removeNote(ni)" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-red-600" :aria-label="'Delete note ' + n.title">✕</button>
-            </div>
+      <!-- the binder -->
+      <div x-show="app.notes.length > 0" class="relative flex">
+
+        <!-- spine -->
+        <div class="relative w-8 shrink-0 rounded-l-xl leather sm:w-10" aria-hidden="true">
+          <div class="absolute inset-y-3 left-1/2 w-px -translate-x-1/2 stitching opacity-70"></div>
+          <div class="absolute inset-y-0 left-0 w-1 rounded-l-xl bg-black/30"></div>
+          <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90 whitespace-nowrap font-display text-[10px] font-bold tracking-[0.35em] text-amber-200/80">STENO · EST. NOTES</span>
+          <div class="absolute bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full brass ring-1 ring-amber-950/60"></div>
+          <div class="absolute top-2 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full brass ring-1 ring-amber-950/60"></div>
+        </div>
+
+        <!-- binder body -->
+        <div class="relative flex-1 rounded-r-xl border border-amber-950/40 border-l-0 bg-[#f5e8d5] parchment shadow-xl">
+          <!-- punched holes strip -->
+          <div class="absolute inset-y-0 left-0 flex w-6 flex-col justify-around pl-1.5" aria-hidden="true">
+            <template x-for="i in 8" :key="i">
+              <span class="h-2.5 w-2.5 rounded-full bg-stone-300 shadow-inner ring-1 ring-stone-400/60"></span>
+            </template>
           </div>
-        </template>
+
+          <div class="pl-8 pr-3 py-4 sm:pl-10 sm:pr-6">
+
+            <!-- A–Z index tabs -->
+            <nav class="mb-4 flex flex-wrap gap-1 border-b border-amber-900/20 pb-3" aria-label="Jump to letter section">
+              <template x-for="letter in usedLetters" :key="letter">
+                <button @click="scrollToLetter(letter)"
+                        class="relative h-8 w-8 rounded-t-md border border-b-0 border-amber-900/40 bg-gradient-to-b from-amber-100 to-amber-200 text-xs font-bold text-amber-900 shadow-sm transition hover:-translate-y-0.5 hover:from-amber-50"
+                        :aria-label="'Jump to notes starting with ' + letter"
+                        x-text="letter"></button>
+              </template>
+              <span x-show="usedLetters.length === 0" class="text-xs italic text-stone-400">No letters yet…</span>
+            </nav>
+
+            <!-- letter sections -->
+            <template x-for="group in groupedNotes" :key="group.letter">
+              <div class="mb-6" :id="'letter-' + group.letter">
+                <!-- divider page -->
+                <div class="mb-3 flex items-center gap-3" role="separator" :aria-label="'Section ' + group.letter">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-lg leather font-display text-xl font-bold text-amber-100 shadow ring-1 ring-amber-950/50" x-text="group.letter"></span>
+                  <span class="h-px flex-1 bg-gradient-to-r from-amber-900/40 to-transparent"></span>
+                  <span class="text-[10px] font-semibold uppercase tracking-widest text-amber-800/70" x-text="group.notes.length + ' sheet(s)'"></span>
+                </div>
+
+                <!-- sheets -->
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+                  <template x-for="(n, ni) in group.notes" :key="n.id">
+                    <div class="group relative" role="listitem">
+                      <!-- bookmark ribbon -->
+                      <span class="absolute -top-1.5 right-4 z-10 h-8 w-4 shadow-sm"
+                            :class="ribbonClass(n.title)"
+                            :style="'clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%)'"
+                            aria-hidden="true"></span>
+
+                      <!-- sheet -->
+                      <div class="relative rounded-md border border-amber-900/25 bg-[#fef7ed] parchment sheet-shadow transition-transform duration-200 group-hover:-translate-y-1"
+                           :class="(ni % 2 === 0) ? 'rotate-[0.6deg]' : '-rotate-[0.6deg]'">
+
+                        <!-- punched holes on sheet -->
+                        <div class="absolute inset-y-0 left-0 flex w-5 flex-col justify-around pl-1" aria-hidden="true">
+                          <span class="h-2 w-2 rounded-full bg-stone-300 ring-1 ring-stone-400/50"></span>
+                          <span class="h-2 w-2 rounded-full bg-stone-300 ring-1 ring-stone-400/50"></span>
+                          <span class="h-2 w-2 rounded-full bg-stone-300 ring-1 ring-stone-400/50"></span>
+                        </div>
+
+                        <button @click="openNote(n.id)" class="block w-full cursor-pointer p-4 pl-7 text-left"
+                                :aria-label="'Open sheet ' + n.title">
+                          <h3 class="font-display text-lg font-bold leading-snug text-stone-900" x-text="n.title"></h3>
+                          <p class="mt-1 text-[11px] text-amber-900/60">
+                            <span x-text="new Date(n.updatedAt).toLocaleDateString()"></span> ·
+                            <span x-text="wordCount(n.content) + ' words'"></span>
+                          </p>
+                          <p class="mt-2 line-clamp-2 border-t border-dashed border-amber-900/20 pt-2 text-xs italic text-stone-500" x-text="(n.content || '').replace(/[#*`>\[\]]/g, '').slice(0, 110) || 'Blank sheet — start dictating or typing.'"></p>
+                        </button>
+
+                        <!-- sheet footer actions -->
+                        <div class="flex items-center justify-between border-t border-amber-900/15 px-3 py-1.5 pl-7">
+                          <div class="flex gap-1">
+                            <button @click="exportNote(globalIndex(n.id), 'md')" class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-stone-400 transition hover:bg-amber-100 hover:text-amber-900" aria-label="Export as Markdown">.md</button>
+                            <button @click="exportNote(globalIndex(n.id), 'txt')" class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-stone-400 transition hover:bg-amber-100 hover:text-amber-900" aria-label="Export as text">.txt</button>
+                            <button @click="exportNote(globalIndex(n.id), 'pdf')" class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-stone-400 transition hover:bg-amber-100 hover:text-amber-900" aria-label="Export as PDF">.pdf</button>
+                          </div>
+                          <button @click="removeNote(globalIndex(n.id))" class="rounded px-1.5 py-0.5 text-[10px] font-semibold text-stone-400 transition hover:bg-red-100 hover:text-red-700" :aria-label="'Remove sheet ' + n.title">✕ remove</button>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ══════════════════ EDITOR VIEW ══════════════════ -->
-    <section x-show="view === 'edit' && note" aria-label="Note editor">
+    <!-- ══════════════════ EDITOR: DICTATION STUDIO ══════════════════ -->
+    <section x-show="view === 'edit' && note" aria-label="Dictation studio">
       <template x-if="note">
         <div class="mx-auto flex max-w-4xl flex-col gap-4">
 
           <!-- top bar -->
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <button @click="view = 'library'" class="self-start rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100">← All notes</button>
+          <div class="flex items-center justify-between">
+            <button @click="backToLibrary()" class="rounded-md border border-amber-900/30 bg-[#fef7ed] px-3 py-1.5 text-sm text-stone-600 hover:bg-amber-50">← Library</button>
             <div class="flex flex-wrap items-center gap-2">
-              <button @click="exportNote(currentIndex, 'md')" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100" aria-label="Export note as Markdown">⬇ .md</button>
-              <button @click="exportNote(currentIndex, 'txt')" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100" aria-label="Export note as text">⬇ .txt</button>
-              <button @click="exportNote(currentIndex, 'pdf')" class="rounded-md border border-teal-700/40 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-100" aria-label="Export note as PDF">⬇ .pdf</button>
+              <button @click="exportNote(currentIndex, 'md')" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100" aria-label="Export sheet as Markdown">⬇ .md</button>
+              <button @click="exportNote(currentIndex, 'txt')" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100" aria-label="Export sheet as text">⬇ .txt</button>
+              <button @click="exportNote(currentIndex, 'pdf')" class="rounded-md border border-amber-900/40 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100" aria-label="Export sheet as PDF">⬇ .pdf</button>
             </div>
           </div>
 
-          <!-- dictation panel -->
-          <div class="rounded-xl border border-teal-200 bg-white p-4 shadow-sm" role="region" aria-label="Voice dictation">
-            <div class="flex flex-col items-center gap-3 sm:flex-row">
-              <button @click="toggleDictation()" :disabled="!speechSupported"
-                      :class="listening ? 'listening bg-red-600 hover:bg-red-500' : 'bg-teal-700 hover:bg-teal-600'"
-                      class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl text-white shadow-md transition disabled:opacity-40 disabled:cursor-not-allowed"
-                      :aria-pressed="listening ? 'true' : 'false'"
-                      :aria-label="listening ? 'Stop dictation' : 'Start dictation'"
-                      :title="listening ? 'Stop dictation' : 'Start dictation'">
-                <span x-show="!listening" aria-hidden="true">🎙️</span>
-                <span x-show="listening" aria-hidden="true">⏹</span>
-              </button>
-              <div class="min-w-0 flex-1 text-center sm:text-left">
-                <p class="text-sm font-bold text-stone-800">
-                  <span x-show="!listening">Dictate your note</span>
-                  <span x-show="listening" class="text-red-600">Listening… speak freely</span>
-                  <span x-show="!speechSupported" class="font-normal text-stone-400"> (not supported in this browser — try Chrome or Edge)</span>
-                </p>
-                <p class="mt-0.5 line-clamp-2 min-h-[2.5rem] text-xs italic text-stone-500" aria-live="polite" aria-atomic="true">
-                  <span x-text="interim || (listening ? '…' : 'Your words appear here as you speak, then land in the editor.')"></span>
-                </p>
-              </div>
-              <label class="flex items-center gap-2 text-xs text-stone-500">
-                <input type="checkbox" x-model="autoPunctuate" class="h-4 w-4 rounded border-stone-300 text-teal-700 focus:ring-teal-600">
-                Auto punctuation
-              </label>
-            </div>
-          </div>
+          <!-- ── HERO: the microphone stage ── -->
+          <div class="relative overflow-hidden rounded-xl border border-amber-950/30 leather p-6 shadow-lg sm:p-8" role="region" aria-label="Dictation controls">
 
-          <!-- editor -->
-          <div class="rounded-xl border border-stone-200 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center gap-2 border-b border-stone-200 px-4 py-3">
-              <input x-model.trim="note.title" @input="saveApp()" maxlength="80" placeholder="Note title"
-                     class="min-w-0 flex-1 rounded-md border border-transparent px-1 text-lg font-bold focus:border-stone-300 focus:outline-none" aria-label="Note title">
-              <div class="flex items-center gap-1" role="toolbar" aria-label="Markdown formatting">
-                <button @click="wrapSel('**')" class="h-8 w-8 rounded-md border border-stone-200 text-sm font-bold hover:bg-stone-100" title="Bold" aria-label="Bold">B</button>
-                <button @click="wrapSel('_')" class="h-8 w-8 rounded-md border border-stone-200 text-sm italic hover:bg-stone-100" title="Italic" aria-label="Italic">I</button>
-                <button @click="linePrefix('# ')" class="h-8 w-8 rounded-md border border-stone-200 text-xs font-bold hover:bg-stone-100" title="Heading 1" aria-label="Heading 1">H1</button>
-                <button @click="linePrefix('## ')" class="h-8 w-8 rounded-md border border-stone-200 text-xs font-bold hover:bg-stone-100" title="Heading 2" aria-label="Heading 2">H2</button>
-                <button @click="linePrefix('- ')" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Bullet list" aria-label="Bullet list">•</button>
-                <button @click="wrapSel('`')" class="h-8 w-8 rounded-md border border-stone-200 font-mono text-xs hover:bg-stone-100" title="Inline code" aria-label="Inline code">&lt;/&gt;</button>
-                <button @click="linePrefix('> ')" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Quote" aria-label="Quote">❝</button>
-                <button @click="insertLink()" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Link" aria-label="Insert link">🔗</button>
-              </div>
-            </div>
+            <!-- spotlight glow -->
+            <div class="pointer-events-none absolute inset-0" aria-hidden="true"
+                 style="background: radial-gradient(circle at 50% 35%, rgba(251,191,36,0.18) 0%, transparent 55%);"></div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2">
-              <div class="border-b border-stone-200 p-4 lg:border-b-0 lg:border-r">
-                <label class="sr-only" for="md-editor">Note content in Markdown</label>
-                <textarea id="md-editor" x-model="note.content" @input="saveApp()" x-ref="editor" rows="16" spellcheck="true"
-                          placeholder="Write or dictate your note in Markdown…"
-                          class="h-full min-h-[16rem] w-full resize-y rounded-md border border-stone-300 bg-stone-50 p-3 font-mono text-sm leading-relaxed focus:border-teal-600 focus:outline-none"></textarea>
-                <div class="mt-2 flex items-center justify-between text-xs text-stone-400">
-                  <span x-text="wordCount(note.content) + ' words · ' + (note.content || '').length + ' characters'"></span>
-                  <button @click="appendInterim()" x-show="interim" class="rounded-md border border-stone-200 px-2 py-1 text-teal-700 hover:bg-teal-50" aria-label="Append pending speech to note">+ Append pending speech</button>
+            <div class="relative flex flex-col items-center gap-4 text-center">
+
+              <!-- the big microphone -->
+              <div class="relative">
+                <button @click="toggleDictation()" :disabled="!speechSupported"
+                        x-ref="micBtn"
+                        :class="listening ? 'rec-pulse bg-red-600 hover:bg-red-500' : 'brass hover:brightness-110'"
+                        class="relative z-10 flex h-24 w-24 items-center justify-center rounded-full text-4xl text-amber-950 shadow-xl ring-4 ring-amber-950/40 transition sm:h-28 sm:w-28 disabled:cursor-not-allowed disabled:opacity-40"
+                        :aria-pressed="listening ? 'true' : 'false'"
+                        :aria-label="listening ? 'Stop dictation' : 'Start dictation'"
+                        :title="listening ? 'Stop dictation' : 'Start dictation'">
+                  <span x-show="!listening" aria-hidden="true">🎙️</span>
+                  <span x-show="listening" class="text-white" aria-hidden="true">⏹</span>
+                </button>
+
+                <!-- equalizer bars while listening -->
+                <div x-show="listening" class="pointer-events-none absolute -bottom-1 left-1/2 flex h-8 -translate-x-1/2 items-end gap-1" aria-hidden="true">
+                  <template x-for="i in 5" :key="i">
+                    <span class="eq-bar w-1.5 rounded-t bg-amber-400/90" :style="'height: ' + (8 + (i % 3) * 8) + 'px; animation-delay: ' + (i * 0.12) + 's'"></span>
+                  </template>
                 </div>
               </div>
-              <div class="paper-texture p-4" aria-label="Markdown preview">
-                <p class="mb-2 text-[10px] font-bold uppercase tracking-widest text-stone-400">Preview</p>
-                <div class="md-body max-h-[26rem] overflow-y-auto text-sm text-stone-800" x-html="rendered(note.content)"></div>
+
+              <!-- call to action -->
+              <div>
+                <p x-show="!listening" class="text-lg font-bold text-amber-100">
+                  Tap the microphone to start dictating
+                </p>
+                <p x-show="listening" class="text-lg font-bold text-red-300" aria-live="polite">
+                  Listening — tap again to stop
+                </p>
+                <p x-show="!listening && !speechSupported" class="mt-1 text-xs text-amber-200/70">
+                  Speech recognition isn't available in this browser — try Chrome or Edge.
+                </p>
+                <p x-show="!listening && speechSupported" class="mt-1 text-xs text-amber-200/70">
+                  Your voice becomes text in real time — no typing needed. Shortcut: <kbd class="rounded border border-amber-200/40 px-1 font-mono text-[10px]">D</kbd>
+                </p>
+                <p x-show="listening" class="mt-1 font-mono text-sm text-amber-200/90" aria-live="off" x-text="recTime"></p>
+              </div>
+
+              <!-- onboarding hint -->
+              <div x-show="showHint" class="hint-nudge rounded-lg border border-amber-200/40 bg-amber-950/60 px-4 py-2 text-xs text-amber-100 shadow">
+                <span aria-hidden="true">👆</span> New here? The big brass button above is your microphone — one tap and you're dictating.
               </div>
             </div>
           </div>
+
+          <!-- ── SLIM LIVE BAR (while recording) ── -->
+          <div x-show="listening" class="sticky top-16 z-30 flex items-center gap-3 rounded-lg border border-red-900/30 bg-red-50/95 px-4 py-2 shadow backdrop-blur" role="status" aria-live="polite">
+            <span class="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-red-600" aria-hidden="true"></span>
+            <span class="shrink-0 text-xs font-bold uppercase tracking-wider text-red-800">Live</span>
+            <span class="min-w-0 flex-1 truncate text-xs italic text-red-900/70" x-text="interim || '…'"></span>
+            <button @click="appendInterim()" x-show="interim" class="shrink-0 rounded-md border border-red-800/40 bg-white px-2 py-1 text-[10px] font-semibold text-red-800 hover:bg-red-100" aria-label="Append pending speech to note">+ Pin</button>
+            <button @click="stopDictation()" class="shrink-0 rounded-md bg-red-600 px-3 py-1 text-[10px] font-bold text-white hover:bg-red-500" aria-label="Stop dictation">Stop</button>
+          </div>
+
+          <!-- ── OPTIONS BAR -->
+          <div class="flex items-center gap-3 rounded-lg border border-red-900/30 bg-red-50/95 px-4 py-2 shadow backdrop-blur" role="option">
+            <label><input
+              type="checkbox"
+              x-model="autoPunctuate"
+              disabled
+              class="h-4 w-4 rounded border-stone-300 text-teal-700 focus:ring-teal-600"
+            > Auto punctuation</label>
+            <label><input
+              type="checkbox"
+              x-model="useTasksList"
+              class="h-4 w-4 rounded border-stone-300 text-teal-700 focus:ring-teal-600"
+            > Listing tasks</label>
+            <label><input
+              type="checkbox"
+              x-model="useCommaSeparated"
+              class="h-4 w-4 rounded border-stone-300 text-teal-700 focus:ring-teal-600"
+            > Separate by comma</label>
+          </div>
+
+          <!-- ── THE SHEET: title + editor ── -->
+          <div class="relative rounded-md border border-amber-900/30 bg-[#fef7ed] parchment sheet-shadow">
+            <!-- punched holes -->
+            <div class="absolute inset-y-0 left-0 flex w-6 flex-col justify-around pl-1.5" aria-hidden="true">
+              <template x-for="i in 6" :key="i">
+                <span class="h-2.5 w-2.5 rounded-full bg-stone-300 shadow-inner ring-1 ring-stone-400/60"></span>
+              </template>
+            </div>
+
+            <div class="pl-8 pr-4 py-4 sm:pl-10">
+              <!-- title -->
+              <label class="sr-only" for="note-title">Sheet title</label>
+              <input id="note-title" x-model.trim="note.title" @input="saveApp()" maxlength="80" placeholder="Untitled sheet…"
+                     class="w-full border-b border-dashed border-amber-900/30 bg-transparent pb-2 font-display text-2xl font-bold text-stone-900 placeholder:text-stone-400 focus:border-amber-700 focus:outline-none">
+
+              <!-- toolbar row: write/preview toggle + markdown toolbar -->
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <div class="flex rounded-md border border-amber-900/30 bg-stone-100 p-0.5" role="tablist" aria-label="Editor mode">
+                  <button @click="editorMode = 'write'" :aria-selected="(editorMode === 'write').toString()" role="tab"
+                          :class="editorMode === 'write' ? 'bg-white shadow text-amber-900' : 'text-stone-500'"
+                          class="rounded px-3 py-1 text-xs font-bold transition" aria-label="Write mode">✍️ Write</button>
+                  <button @click="editorMode = 'preview'" :aria-selected="(editorMode === 'preview').toString()" role="tab"
+                          :class="editorMode === 'preview' ? 'bg-white shadow text-amber-900' : 'text-stone-500'"
+                          class="rounded px-3 py-1 text-xs font-bold transition" aria-label="Preview mode">👁 Preview</button>
+                </div>
+
+                <div x-show="editorMode === 'write'" class="flex items-center gap-1" role="toolbar" aria-label="Markdown formatting">
+                  <button @click="wrapSel('**')" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white text-sm font-bold hover:bg-amber-50" title="Bold" aria-label="Bold">B</button>
+                  <button @click="wrapSel('_')" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white text-sm italic hover:bg-amber-50" title="Italic" aria-label="Italic">I</button>
+                  <button @click="linePrefix('# ')" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white text-xs font-bold hover:bg-amber-50" title="Heading 1" aria-label="Heading 1">H1</button>
+                  <button @click="linePrefix('## ')" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white text-xs font-bold hover:bg-amber-50" title="Heading 2" aria-label="Heading 2">H2</button>
+                  <button @click="linePrefix('- ')" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white text-sm hover:bg-amber-50" title="Bullet list" aria-label="Bullet list">•</button>
+                  <button @click="wrapSel('`')" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white font-mono text-xs hover:bg-amber-50" title="Inline code" aria-label="Inline code">&lt;/&gt;</button>
+                  <button @click="linePrefix('> ')" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white text-sm hover:bg-amber-50" title="Quote" aria-label="Quote">❝</button>
+                  <button @click="insertLink()" class="h-8 w-8 rounded-md border border-amber-900/25 bg-white text-sm hover:bg-amber-50" title="Link" aria-label="Insert link">🔗</button>
+                </div>
+
+                <span class="ml-auto text-xs text-stone-400" x-text="wordCount(note.content) + ' words'"></span>
+              </div>
+
+              <!-- write mode -->
+              <div x-show="editorMode === 'write'" class="mt-3">
+                <label class="sr-only" for="md-editor">Sheet content in Markdown</label>
+                <textarea id="md-editor" x-model="note.content" @input="saveApp()" x-ref="editor" rows="14" spellcheck="true"
+                          placeholder="Write or dictate your sheet in Markdown…"
+                          class="min-h-[16rem] w-full resize-y rounded-md border border-amber-900/20 bg-white/60 p-3 font-mono text-sm leading-relaxed text-stone-800 focus:border-amber-700 focus:outline-none"></textarea>
+
+                <!-- ghost interim text preview under the editor -->
+                <div x-show="listening && interim" class="mt-2 rounded-md border border-dashed border-red-400/50 bg-red-50/60 px-3 py-2" aria-live="polite">
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-red-700/70">Being spoken…</p>
+                  <p class="mt-0.5 text-sm italic text-red-900/80" x-text="interim"></p>
+                </div>
+              </div>
+
+              <!-- preview mode -->
+              <div x-show="editorMode === 'preview'" class="mt-3">
+                <div class="md-body min-h-[16rem] rounded-md border border-amber-900/20 bg-white/60 p-4 text-sm text-stone-800" x-html="rendered(note.content)"></div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </template>
     </section>
 
-    <p x-show="message" x-text="message" class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-stone-900 px-4 py-2 text-sm text-teal-100 shadow-lg" role="status" aria-live="polite"></p>
+    <p x-show="message" x-text="message" class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-stone-900 px-4 py-2 text-sm text-amber-100 shadow-lg" role="status" aria-live="polite"></p>
   </main>
 
   <footer class="mt-10 pb-6 pt-4 text-center text-xs text-slate-600">
@@ -293,8 +500,8 @@
   /**
    * Alpine.js Steno Component for eVias Playhouse
    *
-   * Voice notes & markdown authoring: WebSpeech dictation + Markdown editor
-   * + library exports (PDF / Markdown / text / ZIP).
+   * Vintage binder of voice notes: WebSpeech dictation + Markdown editor
+   * + exports (PDF / Markdown / text / ZIP).
    * - x-data="steno"
    **/
   const STENO_KEY = 'evias/playhouse/steno/v1';
@@ -305,11 +512,13 @@
       EMPTY: {
         notes: [],
         lastAt: null,
+        hinted: false,   // onboarding hint dismissed after first dictation
       },
       app: Object.assign({}, this.EMPTY),
 
       view: 'library',      // 'library' | 'edit'
       noteId: null,
+      editorMode: 'write',  // 'write' | 'preview'
 
       newNoteTitle: '',
       message: '',
@@ -318,6 +527,10 @@
       listening: false,
       interim: '',
       autoPunctuate: true,
+      useTasksList: false,
+      useCommaSeparated: false,
+      recSeconds: 0,
+      recTimer: null,
 
       // ── WebSpeech ─────────────────────────────────────────
       recognition: null,
@@ -328,6 +541,33 @@
       // ── getters ───────────────────────────────────────────
       get note() { return this.app.notes.find(n => n.id === this.noteId) || null; },
       get currentIndex() { return this.app.notes.findIndex(n => n.id === this.noteId); },
+
+      get showHint() {
+        return !this.app.hinted && !this.listening && this.speechSupported && !!this.note && !(this.note.content || '').trim();
+      },
+
+      // alphabetical grouping for the binder
+      get sortedNotes() {
+        return [...this.app.notes].sort((a, b) => (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' }));
+      },
+
+      get groupedNotes() {
+        const groups = [];
+        for (const n of this.sortedNotes) {
+          const letter = ((n.title || '#').trim().charAt(0).toUpperCase().match(/[A-Z]/) || ['#'])[0];
+          let g = groups.find(g => g.letter === letter);
+          if (!g) { g = { letter, notes: [] }; groups.push(g); }
+          g.notes.push(n);
+        }
+        return groups;
+      },
+
+      get usedLetters() { return this.groupedNotes.map(g => g.letter); },
+
+      get recTime() {
+        const m = Math.floor(this.recSeconds / 60), s = this.recSeconds % 60;
+        return m + ':' + String(s).padStart(2, '0');
+      },
 
       // ── init / persistence ────────────────────────────────
       init() {
@@ -354,6 +594,7 @@
         if (!app.lastAt) {
           app.lastAt = new Date().valueOf();
           app.notes = [];
+          app.hinted = false;
           this.saveApp(app);
         }
 
@@ -389,6 +630,23 @@
         return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
       },
 
+      // ── binder helpers ────────────────────────────────────
+      globalIndex(id) {
+        return this.app.notes.findIndex(n => n.id === id);
+      },
+
+      scrollToLetter(letter) {
+        const el = document.getElementById('letter-' + letter);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
+
+      ribbonClass(title) {
+        const palette = ['bg-red-700', 'bg-amber-600', 'bg-emerald-700', 'bg-sky-700', 'bg-violet-700', 'bg-rose-600'];
+        const letter = ((title || '#').trim().charAt(0).toUpperCase() || '#');
+        const code = letter.charCodeAt(0);
+        return palette[code % palette.length];
+      },
+
       // ── notes ─────────────────────────────────────────────
       createNote() {
         if (!this.newNoteTitle) return;
@@ -403,17 +661,25 @@
         this.newNoteTitle = '';
         this.saveApp();
         this.openNote(note.id);
-        this.notify('Note created — happy noting!');
+        this.notify('Sheet added to your binder — happy noting!');
       },
 
       openNote(id) {
         this.noteId = id;
         this.view = 'edit';
+        this.editorMode = 'write';
         this.interim = '';
+        this.recSeconds = 0;
+      },
+
+      backToLibrary() {
+        this.stopDictation();
+        this.view = 'library';
+        this.noteId = null;
       },
 
       removeNote(ni) {
-        if (!confirm('Delete this note permanently?')) return;
+        if (!confirm('Remove this sheet from your binder permanently?')) return;
         this.app.notes.splice(ni, 1);
         if (this.noteId === this.app.notes[ni]?.id) { this.noteId = null; this.view = 'library'; }
         this.saveApp();
@@ -449,6 +715,7 @@
           if (e.error === 'not-allowed') this.notify('Microphone permission denied.');
           else if (e.error !== 'no-speech') this.notify('Speech error: ' + e.error);
           this.listening = false;
+          this.stopRecTimer();
         };
 
         rec.onend = () => {
@@ -468,13 +735,30 @@
         if (!this.speechSupported) { this.notify('Speech recognition is not supported in this browser.'); return; }
         if (!this.note) return;
         this.listening = true;
+        this.editorMode = 'write'; // focus the live stream while dictating
+
+        // dismiss onboarding hint on first use
+        if (!this.app.hinted) { this.app.hinted = true; this.saveApp(); }
+
+        this.startRecTimer();
         try { this.recognition.start(); } catch(e) { /* already started */ }
       },
 
       stopDictation() {
         this.listening = false;
+        this.stopRecTimer();
         if (this.recognition) { try { this.recognition.stop(); } catch(e) {} }
         this.appendInterim();
+      },
+
+      startRecTimer() {
+        this.recSeconds = 0;
+        this.stopRecTimer();
+        this.recTimer = setInterval(() => this.recSeconds++, 1000);
+      },
+
+      stopRecTimer() {
+        if (this.recTimer) { clearInterval(this.recTimer); this.recTimer = null; }
       },
 
       appendInterim() {
@@ -490,6 +774,15 @@
           chunk = chunk.charAt(0).toUpperCase() + chunk.slice(1);
           // no trailing punctuation? add a period.
           if (!/[.!?,:;]$/.test(chunk)) chunk += '.';
+        }
+        if (this.useTasksList) {
+          // capitalize first letter of the chunk
+          chunk = chunk.charAt(0).toUpperCase() + chunk.slice(1);
+          chunk = `- [ ] ${chunk}\n`;
+        }
+        if (this.useCommaSeparated) {
+          // prepend comma for all chunks after first
+          chunk = this.note.content?.length > 0 ? `, ${chunk}` : chunk;
         }
 
         const c = this.note.content || '';
@@ -532,7 +825,7 @@
 
       // ── tiny markdown renderer (safe: escapes HTML first) ─
       rendered(md) {
-        if (!md) return '<p class="text-stone-400 italic">This note is still blank… time to speak or write!</p>';
+        if (!md) return '<p class="text-stone-400 italic">This sheet is still blank… time to speak or write!</p>';
         const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         const inline = s => s
           .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -632,7 +925,7 @@
           name: this.slug(n.title) + '.md',
           data: new TextEncoder().encode('# ' + n.title + '\n\n' + (n.content || '')),
         }));
-        this.download(new Blob([this.makeZip(files)], { type: 'application/zip' }), 'steno-library.zip');
+        this.download(new Blob([this.makeZip(files)], { type: 'application/zip' }), 'steno-binder.zip');
         this.notify('Library exported as ZIP (' + files.length + ' markdown files).');
       },
 
