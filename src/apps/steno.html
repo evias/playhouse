@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steno - Voice Notes &amp; Markdown Authoring</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library. Start noting today!">
+  <meta name="keywords" content="voice notes, speech to text, markdown editor, note taking app, dictation, authoring studio, export notes pdf">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Steno">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/steno">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Steno - Voice Notes &amp; Markdown Authoring">
+  <meta property="og:title" content="Steno - Voice Notes &amp; Markdown Authoring">
+  <meta property="og:description" content="Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.">
+  <meta property="og:url" content="https://play.evi.as/app/steno">
+  <meta property="og:image" content="https://play.evi.as/assets/images/steno-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Steno - Voice Notes &amp; Markdown Authoring">
+  <meta name="twitter:description" content="Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/steno-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Steno - Voice Notes & Markdown Authoring",
+    "url": "https://play.evi.as/app/steno",
+    "description": "Steno is a simple note taking and authoring studio: dictate with live speech recognition, edit in Markdown and export your notes as PDF, Markdown, text or a ZIP library.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    .paper-texture { background-image: radial-gradient(circle at 15% 25%, rgba(15,118,110,0.04) 0%, transparent 50%), radial-gradient(circle at 85% 75%, rgba(13,148,136,0.05) 0%, transparent 50%); }
+    .md-body h1 { font-size: 1.6rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #134e4a; }
+    .md-body h2 { font-size: 1.3rem; font-weight: 700; margin: 0.8em 0 0.4em; color: #0f766e; }
+    .md-body h3 { font-size: 1.1rem; font-weight: 600; margin: 0.7em 0 0.3em; color: #0f766e; }
+    .md-body p { margin: 0.6em 0; line-height: 1.7; }
+    .md-body ul, .md-body ol { margin: 0.6em 0 0.6em 1.4em; }
+    .md-body ul { list-style: disc; }
+    .md-body ol { list-style: decimal; }
+    .md-body li { margin: 0.2em 0; }
+    .md-body a { color: #0f766e; text-decoration: underline; }
+    .md-body blockquote { border-left: 3px solid #99f6e4; padding-left: 0.8em; color: #475569; font-style: italic; margin: 0.6em 0; }
+    .md-body code { background: #f0fdfa; border-radius: 3px; padding: 0.1em 0.35em; font-size: 0.9em; }
+    .md-body hr { border-color: #ccfbf1; margin: 1em 0; }
+    @keyframes steno-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .listening { animation: steno-pulse 1.4s ease-in-out infinite; }
+  </style>
+</head>
+<body
+  x-data="steno()"
+  x-cloak
+  class="flex min-h-screen flex-col bg-stone-100 font-sans text-stone-800 antialiased paper-texture"
+>
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header class="sticky top-0 z-40 flex items-center justify-between border-b border-teal-900/15 bg-stone-50/90 px-4 py-3 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-teal-500 to-emerald-700 text-lg shadow-md" aria-hidden="true">🎙️</div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-stone-900">Steno<span class="text-teal-700">.</span></h1>
+        <p class="-mt-0.5 text-[11px] text-stone-500">Voice notes &amp; markdown authoring</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="text-sm text-stone-500">
+        <a href="/" class="px-2 transition hover:-translate-y-1 inline-block">← Back to PlayHouse</a>
+      </div>
+      <div class="hidden items-center gap-2 rounded-full border border-teal-700/30 bg-stone-100 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+        <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse-slow" aria-hidden="true"></span>
+        <span class="font-mono text-xs text-teal-800!" x-text="'ID: ' + $store.guest.userId"></span>
+        <button @click="resetApp()" class="rounded-md border border-stone-400/40 bg-stone-200 px-3 py-1.5 text-xs text-stone-700 transition hover:bg-stone-300">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+
+    <!-- ══════════════════ LIBRARY VIEW ══════════════════ -->
+    <section x-show="view === 'library'" aria-label="Your notes library">
+      <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="font-display text-2xl font-extrabold text-stone-900">Your notes</h2>
+          <p class="text-sm text-stone-500" x-text="app.notes.length + ' note(s) · ' + totalWords() + ' words captured'" aria-live="polite"></p>
+        </div>
+        <div class="flex flex-col gap-2 sm:flex-row">
+          <form @submit.prevent="createNote()" class="flex gap-2">
+            <label class="sr-only" for="new-note-title">New note title</label>
+            <input id="new-note-title" x-model.trim="newNoteTitle" type="text" required maxlength="80" placeholder="Title of your new note…"
+                   class="w-56 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-stone-400 focus:border-teal-600 focus:outline-none">
+            <button type="submit" class="rounded-md bg-teal-700 px-4 py-2 text-sm font-bold text-teal-50 shadow transition hover:bg-teal-600">+ New note</button>
+          </form>
+          <button @click="exportLibrary()" class="rounded-md border border-teal-700/40 bg-white px-4 py-2 text-sm font-bold text-teal-700 shadow-sm transition hover:bg-teal-50"
+                  :disabled="app.notes.length === 0" aria-label="Export library as ZIP">📦 Export library (ZIP)</button>
+        </div>
+      </div>
+
+      <p x-show="app.notes.length === 0" class="rounded-xl border border-dashed border-stone-300 bg-white/60 p-10 text-center text-stone-500">
+        Your library is empty. Create a note above, then hit the microphone and start dictating. 🎙️
+      </p>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
+        <template x-for="(n, ni) in app.notes" :key="n.id">
+          <div class="group relative flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md" role="listitem">
+            <button @click="openNote(n.id)" class="flex flex-1 cursor-pointer flex-col items-start p-5 text-left"
+                    :aria-label="'Open note ' + n.title">
+              <div class="mb-3 h-28 w-full rounded-md bg-gradient-to-br from-teal-200 via-teal-100 to-emerald-100 p-3" aria-hidden="true">
+                <span class="font-display text-lg font-bold leading-snug text-teal-900 line-clamp-3" x-text="n.title"></span>
+              </div>
+              <h3 class="font-bold text-stone-900" x-text="n.title"></h3>
+              <p class="mt-1 text-xs text-stone-500">
+                <span x-text="new Date(n.updatedAt).toLocaleDateString()"></span> ·
+                <span x-text="wordCount(n.content) + ' words'"></span>
+              </p>
+              <p class="mt-2 line-clamp-2 text-xs italic text-stone-400" x-text="(n.content || '').slice(0, 120) || 'Blank note — start dictating or typing.'"></p>
+            </button>
+            <div class="absolute right-2 top-2 flex gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+              <button @click="exportNote(ni, 'md')" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-teal-700" title="Export as Markdown" aria-label="Export as Markdown">.md</button>
+              <button @click="exportNote(ni, 'txt')" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-teal-700" title="Export as text" aria-label="Export as text">.txt</button>
+              <button @click="exportNote(ni, 'pdf')" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-teal-700" title="Export as PDF" aria-label="Export as PDF">.pdf</button>
+              <button @click="removeNote(ni)" class="rounded-md bg-white/90 px-2 py-1 text-xs text-stone-400 transition hover:text-red-600" :aria-label="'Delete note ' + n.title">✕</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- ══════════════════ EDITOR VIEW ══════════════════ -->
+    <section x-show="view === 'edit' && note" aria-label="Note editor">
+      <template x-if="note">
+        <div class="mx-auto flex max-w-4xl flex-col gap-4">
+
+          <!-- top bar -->
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <button @click="view = 'library'" class="self-start rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-600 hover:bg-stone-100">← All notes</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button @click="exportNote(currentIndex, 'md')" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100" aria-label="Export note as Markdown">⬇ .md</button>
+              <button @click="exportNote(currentIndex, 'txt')" class="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100" aria-label="Export note as text">⬇ .txt</button>
+              <button @click="exportNote(currentIndex, 'pdf')" class="rounded-md border border-teal-700/40 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-100" aria-label="Export note as PDF">⬇ .pdf</button>
+            </div>
+          </div>
+
+          <!-- dictation panel -->
+          <div class="rounded-xl border border-teal-200 bg-white p-4 shadow-sm" role="region" aria-label="Voice dictation">
+            <div class="flex flex-col items-center gap-3 sm:flex-row">
+              <button @click="toggleDictation()" :disabled="!speechSupported"
+                      :class="listening ? 'listening bg-red-600 hover:bg-red-500' : 'bg-teal-700 hover:bg-teal-600'"
+                      class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl text-white shadow-md transition disabled:opacity-40 disabled:cursor-not-allowed"
+                      :aria-pressed="listening ? 'true' : 'false'"
+                      :aria-label="listening ? 'Stop dictation' : 'Start dictation'"
+                      :title="listening ? 'Stop dictation' : 'Start dictation'">
+                <span x-show="!listening" aria-hidden="true">🎙️</span>
+                <span x-show="listening" aria-hidden="true">⏹</span>
+              </button>
+              <div class="min-w-0 flex-1 text-center sm:text-left">
+                <p class="text-sm font-bold text-stone-800">
+                  <span x-show="!listening">Dictate your note</span>
+                  <span x-show="listening" class="text-red-600">Listening… speak freely</span>
+                  <span x-show="!speechSupported" class="font-normal text-stone-400"> (not supported in this browser — try Chrome or Edge)</span>
+                </p>
+                <p class="mt-0.5 line-clamp-2 min-h-[2.5rem] text-xs italic text-stone-500" aria-live="polite" aria-atomic="true">
+                  <span x-text="interim || (listening ? '…' : 'Your words appear here as you speak, then land in the editor.')"></span>
+                </p>
+              </div>
+              <label class="flex items-center gap-2 text-xs text-stone-500">
+                <input type="checkbox" x-model="autoPunctuate" class="h-4 w-4 rounded border-stone-300 text-teal-700 focus:ring-teal-600">
+                Auto punctuation
+              </label>
+            </div>
+          </div>
+
+          <!-- editor -->
+          <div class="rounded-xl border border-stone-200 bg-white shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 border-b border-stone-200 px-4 py-3">
+              <input x-model.trim="note.title" @input="saveApp()" maxlength="80" placeholder="Note title"
+                     class="min-w-0 flex-1 rounded-md border border-transparent px-1 text-lg font-bold focus:border-stone-300 focus:outline-none" aria-label="Note title">
+              <div class="flex items-center gap-1" role="toolbar" aria-label="Markdown formatting">
+                <button @click="wrapSel('**')" class="h-8 w-8 rounded-md border border-stone-200 text-sm font-bold hover:bg-stone-100" title="Bold" aria-label="Bold">B</button>
+                <button @click="wrapSel('_')" class="h-8 w-8 rounded-md border border-stone-200 text-sm italic hover:bg-stone-100" title="Italic" aria-label="Italic">I</button>
+                <button @click="linePrefix('# ')" class="h-8 w-8 rounded-md border border-stone-200 text-xs font-bold hover:bg-stone-100" title="Heading 1" aria-label="Heading 1">H1</button>
+                <button @click="linePrefix('## ')" class="h-8 w-8 rounded-md border border-stone-200 text-xs font-bold hover:bg-stone-100" title="Heading 2" aria-label="Heading 2">H2</button>
+                <button @click="linePrefix('- ')" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Bullet list" aria-label="Bullet list">•</button>
+                <button @click="wrapSel('`')" class="h-8 w-8 rounded-md border border-stone-200 font-mono text-xs hover:bg-stone-100" title="Inline code" aria-label="Inline code">&lt;/&gt;</button>
+                <button @click="linePrefix('> ')" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Quote" aria-label="Quote">❝</button>
+                <button @click="insertLink()" class="h-8 w-8 rounded-md border border-stone-200 text-sm hover:bg-stone-100" title="Link" aria-label="Insert link">🔗</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2">
+              <div class="border-b border-stone-200 p-4 lg:border-b-0 lg:border-r">
+                <label class="sr-only" for="md-editor">Note content in Markdown</label>
+                <textarea id="md-editor" x-model="note.content" @input="saveApp()" x-ref="editor" rows="16" spellcheck="true"
+                          placeholder="Write or dictate your note in Markdown…"
+                          class="h-full min-h-[16rem] w-full resize-y rounded-md border border-stone-300 bg-stone-50 p-3 font-mono text-sm leading-relaxed focus:border-teal-600 focus:outline-none"></textarea>
+                <div class="mt-2 flex items-center justify-between text-xs text-stone-400">
+                  <span x-text="wordCount(note.content) + ' words · ' + (note.content || '').length + ' characters'"></span>
+                  <button @click="appendInterim()" x-show="interim" class="rounded-md border border-stone-200 px-2 py-1 text-teal-700 hover:bg-teal-50" aria-label="Append pending speech to note">+ Append pending speech</button>
+                </div>
+              </div>
+              <div class="paper-texture p-4" aria-label="Markdown preview">
+                <p class="mb-2 text-[10px] font-bold uppercase tracking-widest text-stone-400">Preview</p>
+                <div class="md-body max-h-[26rem] overflow-y-auto text-sm text-stone-800" x-html="rendered(note.content)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <p x-show="message" x-text="message" class="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-stone-900 px-4 py-2 text-sm text-teal-100 shadow-lg" role="status" aria-live="polite"></p>
+  </main>
+
+  <footer class="mt-10 pb-6 pt-4 text-center text-xs text-slate-600">
+    <p>
+      Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+    </p>
+    <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+  </footer>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js Steno Component for eVias Playhouse
+   *
+   * Voice notes & markdown authoring: WebSpeech dictation + Markdown editor
+   * + library exports (PDF / Markdown / text / ZIP).
+   * - x-data="steno"
+   **/
+  const STENO_KEY = 'evias/playhouse/steno/v1';
+  document.addEventListener('alpine:init', () => {
+
+    Alpine.data('steno', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        notes: [],
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+
+      view: 'library',      // 'library' | 'edit'
+      noteId: null,
+
+      newNoteTitle: '',
+      message: '',
+
+      // dictation state (not persisted)
+      listening: false,
+      interim: '',
+      autoPunctuate: true,
+
+      // ── WebSpeech ─────────────────────────────────────────
+      recognition: null,
+      get speechSupported() {
+        return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      },
+
+      // ── getters ───────────────────────────────────────────
+      get note() { return this.app.notes.find(n => n.id === this.noteId) || null; },
+      get currentIndex() { return this.app.notes.findIndex(n => n.id === this.noteId); },
+
+      // ── init / persistence ────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+
+        if (this.speechSupported) this.initSpeech();
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(STENO_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.notes = [];
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(STENO_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.stopDictation();
+        this.app = Object.assign({}, this.EMPTY);
+        this.view = 'library';
+        this.noteId = null;
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.notify('App state cleared.');
+      },
+
+      notify(msg) {
+        this.message = msg;
+        setTimeout(() => this.message = '', 4000);
+      },
+
+      uid() {
+        const b = new Uint8Array(4); crypto.getRandomValues(b);
+        return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+      },
+
+      // ── notes ─────────────────────────────────────────────
+      createNote() {
+        if (!this.newNoteTitle) return;
+        const note = {
+          id: this.uid(),
+          title: this.newNoteTitle,
+          content: '',
+          createdAt: new Date().valueOf(),
+          updatedAt: new Date().valueOf(),
+        };
+        this.app.notes.unshift(note);
+        this.newNoteTitle = '';
+        this.saveApp();
+        this.openNote(note.id);
+        this.notify('Note created — happy noting!');
+      },
+
+      openNote(id) {
+        this.noteId = id;
+        this.view = 'edit';
+        this.interim = '';
+      },
+
+      removeNote(ni) {
+        if (!confirm('Delete this note permanently?')) return;
+        this.app.notes.splice(ni, 1);
+        if (this.noteId === this.app.notes[ni]?.id) { this.noteId = null; this.view = 'library'; }
+        this.saveApp();
+      },
+
+      wordCount(text) {
+        return ((text || '').trim().match(/\S+/g) || []).length;
+      },
+
+      totalWords() {
+        return this.app.notes.reduce((a, n) => a + this.wordCount(n.content), 0);
+      },
+
+      // ── dictation (WebSpeech API) ─────────────────────────
+      initSpeech() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const rec = new SR();
+        rec.lang = navigator.language || 'en-US';
+        rec.continuous = true;
+        rec.interimResults = true;
+
+        rec.onresult = (e) => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const chunk = e.results[i][0].transcript;
+            if (e.results[i].isFinal) this.appendChunk(chunk);
+            else interim += chunk;
+          }
+          this.interim = interim;
+        };
+
+        rec.onerror = (e) => {
+          if (e.error === 'not-allowed') this.notify('Microphone permission denied.');
+          else if (e.error !== 'no-speech') this.notify('Speech error: ' + e.error);
+          this.listening = false;
+        };
+
+        rec.onend = () => {
+          // auto-restart while the user wants to keep dictating
+          if (this.listening) { try { rec.start(); } catch(e) {} }
+          else this.interim = '';
+        };
+
+        this.recognition = rec;
+      },
+
+      toggleDictation() {
+        this.listening ? this.stopDictation() : this.startDictation();
+      },
+
+      startDictation() {
+        if (!this.speechSupported) { this.notify('Speech recognition is not supported in this browser.'); return; }
+        if (!this.note) return;
+        this.listening = true;
+        try { this.recognition.start(); } catch(e) { /* already started */ }
+      },
+
+      stopDictation() {
+        this.listening = false;
+        if (this.recognition) { try { this.recognition.stop(); } catch(e) {} }
+        this.appendInterim();
+      },
+
+      appendInterim() {
+        if (this.interim) { this.appendChunk(this.interim); this.interim = ''; }
+      },
+
+      appendChunk(text) {
+        if (!this.note || !text || !text.trim()) return;
+
+        let chunk = text.trim();
+        if (this.autoPunctuate) {
+          // capitalize first letter of the chunk
+          chunk = chunk.charAt(0).toUpperCase() + chunk.slice(1);
+          // no trailing punctuation? add a period.
+          if (!/[.!?,:;]$/.test(chunk)) chunk += '.';
+        }
+
+        const c = this.note.content || '';
+        this.note.content = c + (c && !c.endsWith('\n') && !c.endsWith(' ') ? ' ' : '') + chunk + ' ';
+        this.note.updatedAt = new Date().valueOf();
+        this.saveApp();
+      },
+
+      // ── markdown editor toolbar ───────────────────────────
+      wrapSel(marker) {
+        const el = this.$refs.editor;
+        if (!el || !this.note) return;
+        const { selectionStart: s, selectionEnd: e } = el;
+        const sel = this.note.content.slice(s, e) || 'text';
+        this.note.content = this.note.content.slice(0, s) + marker + sel + marker + this.note.content.slice(e);
+        this.saveApp();
+        this.$nextTick(() => { el.focus(); el.setSelectionRange(s + marker.length, e + marker.length); });
+      },
+
+      linePrefix(prefix) {
+        const el = this.$refs.editor;
+        if (!el || !this.note) return;
+        const s = el.selectionStart;
+        const lineStart = this.note.content.lastIndexOf('\n', s - 1) + 1;
+        this.note.content = this.note.content.slice(0, lineStart) + prefix + this.note.content.slice(lineStart);
+        this.saveApp();
+        this.$nextTick(() => { el.focus(); el.setSelectionRange(s + prefix.length, s + prefix.length); });
+      },
+
+      insertLink() {
+        const el = this.$refs.editor;
+        if (!el || !this.note) return;
+        const { selectionStart: s, selectionEnd: e } = el;
+        const sel = this.note.content.slice(s, e) || 'link text';
+        const md = '[' + sel + '](https://)';
+        this.note.content = this.note.content.slice(0, s) + md + this.note.content.slice(e);
+        this.saveApp();
+        this.$nextTick(() => { el.focus(); el.setSelectionRange(s + md.length - 9, s + md.length - 1); });
+      },
+
+      // ── tiny markdown renderer (safe: escapes HTML first) ─
+      rendered(md) {
+        if (!md) return '<p class="text-stone-400 italic">This note is still blank… time to speak or write!</p>';
+        const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const inline = s => s
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/__(.+?)__/g, '<strong>$1</strong>')
+          .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>')
+          .replace(/_([^_]+)_/g, '<em>$1</em>')
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+        const lines = esc(md).split('\n');
+        const out = [];
+        let list = null; // 'ul' | 'ol'
+        const closeList = () => { if (list) { out.push('</' + list + '>'); list = null; } };
+
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) { closeList(); continue; }
+          let m;
+          if ((m = t.match(/^(#{1,3})\s+(.*)/))) {
+            closeList();
+            out.push('<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>');
+          }
+          else if ((m = t.match(/^[-*]\s+(.*)/))) {
+            if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; }
+            out.push('<li>' + inline(m[1]) + '</li>');
+          }
+          else if ((m = t.match(/^\d+\.\s+(.*)/))) {
+            if (list !== 'ol') { closeList(); out.push('<ol>'); list = 'ol'; }
+            out.push('<li>' + inline(m[1]) + '</li>');
+          }
+          else if (t.startsWith('> ')) {
+            closeList();
+            out.push('<blockquote>' + inline(t.slice(2)) + '</blockquote>');
+          }
+          else if (t === '---' || t === '***') {
+            closeList();
+            out.push('<hr>');
+          }
+          else {
+            closeList();
+            out.push('<p>' + inline(t) + '</p>');
+          }
+        }
+        closeList();
+        return out.join('');
+      },
+
+      // ── exports ───────────────────────────────────────────
+      slug(s) {
+        return (s || 'note').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'note';
+      },
+
+      download(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      },
+
+      exportNote(index, format) {
+        const n = this.app.notes[index];
+        if (!n) return;
+        const base = this.slug(n.title);
+
+        if (format === 'md') {
+          this.download(new Blob([n.content || ''], { type: 'text/markdown' }), base + '.md');
+          this.notify('Exported as Markdown.');
+        }
+        else if (format === 'txt') {
+          // strip markdown markers for plain text
+          const txt = (n.content || '')
+            .replace(/^#{1,3}\s+/gm, '')
+            .replace(/\*\*(.+?)\*\*/g, '$1')
+            .replace(/__(.+?)__/g, '$1')
+            .replace(/\*(.+?)\*/g, '$1')
+            .replace(/_([^_]+)_/g, '$1')
+            .replace(/`([^`]+)`/g, '$1')
+            .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+            .replace(/^[-*]\s+/gm, '• ')
+            .replace(/^>\s+/gm, '');
+          this.download(new Blob([txt], { type: 'text/plain' }), base + '.txt');
+          this.notify('Exported as text.');
+        }
+        else if (format === 'pdf') {
+          this.download(new Blob([this.makePdf(n.title, n.content || '')], { type: 'application/pdf' }), base + '.pdf');
+          this.notify('Exported as PDF.');
+        }
+      },
+
+      exportLibrary() {
+        if (!this.app.notes.length) return;
+        const files = this.app.notes.map(n => ({
+          name: this.slug(n.title) + '.md',
+          data: new TextEncoder().encode('# ' + n.title + '\n\n' + (n.content || '')),
+        }));
+        this.download(new Blob([this.makeZip(files)], { type: 'application/zip' }), 'steno-library.zip');
+        this.notify('Library exported as ZIP (' + files.length + ' markdown files).');
+      },
+
+      // minimal PDF writer (Helvetica, uncompressed content streams)
+      makePdf(title, markdown) {
+        const esc = s => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+        // strip markdown to plain lines, wrap at ~90 chars
+        const plain = markdown
+          .replace(/^#{1,3}\s+/gm, '')
+          .replace(/\*\*(.+?)\*\*/g, '$1')
+          .replace(/\*(.+?)\*/g, '$1')
+          .replace(/`([^`]+)`/g, '$1')
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+          .replace(/^[-*]\s+/gm, '- ')
+          .replace(/^>\s+/gm, '');
+        const wrap = s => {
+          const out = [];
+          for (const raw of s.split('\n')) {
+            let line = '';
+            for (const word of raw.split(' ')) {
+              if ((line + ' ' + word).trim().length > 90) { out.push(line.trim()); line = word; }
+              else line += ' ' + word;
+            }
+            out.push(line.trim());
+          }
+          return out;
+        };
+        const lines = [esc(title), ...wrap(plain).map(esc)];
+
+        const pageH = 792, margin = 56, leading = 16;
+        const maxLines = Math.floor((pageH - margin * 2) / leading);
+        const pages = [];
+        for (let i = 0; i < lines.length; i += maxLines) {
+          let s = 'BT\n/F1 16 Tf\n14 TL\n' + margin + ' ' + (pageH - margin) + ' Td\n';
+          const chunk = lines.slice(i, i + maxLines);
+          chunk.forEach((l, li) => {
+            if (li === 0) s += '(' + l + ') Tj\n';
+            else s += 'T*\n(' + l + ') Tj\n';
+          });
+          s += 'ET';
+          pages.push(s);
+        }
+        if (!pages.length) pages.push('BT /F1 16 Tf 14 TL ' + margin + ' ' + (pageH - margin) + ' Td ( ) Tj ET');
+
+        const objs = [];
+        const nPages = pages.length;
+        const kids = pages.map((_, i) => (4 + i * 2) + ' 0 R').join(' ');
+        objs.push('<< /Type /Catalog /Pages 2 0 R >>');                                    // 1
+        objs.push('<< /Type /Pages /Kids [' + kids + '] /Count ' + nPages + ' >>');        // 2
+        objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');               // 3
+        pages.forEach((content, i) => {
+          objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 ' + pageH + '] ' +
+                    '/Resources << /Font << /F1 3 0 R >> >> /Contents ' + (5 + i * 2) + ' 0 R >>'); // 4,6,8...
+          objs.push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');     // 5,7,9...
+        });
+
+        let pdf = '%PDF-1.4\n';
+        const offsets = [];
+        objs.forEach((o, i) => {
+          offsets.push(pdf.length);
+          pdf += (i + 1) + ' 0 obj\n' + o + '\nendobj\n';
+        });
+        const xref = pdf.length;
+        pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+        offsets.forEach(off => pdf += String(off).padStart(10, '0') + ' 00000 n \n');
+        pdf += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+        return pdf;
+      },
+
+      // minimal ZIP writer (store method, no compression)
+      makeZip(files) {
+        const crcTable = (() => {
+          const t = new Uint32Array(256);
+          for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            t[n] = c >>> 0;
+          }
+          return t;
+        })();
+        const crc32 = data => {
+          let c = 0xFFFFFFFF;
+          for (let i = 0; i < data.length; i++) c = crcTable[(c ^ data[i]) & 0xFF] ^ (c >>> 8);
+          return (c ^ 0xFFFFFFFF) >>> 0;
+        };
+        const u16 = v => [v & 0xFF, (v >> 8) & 0xFF];
+        const u32 = v => [v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >>> 24) & 0xFF];
+
+        const local = [], central = [];
+        let offset = 0;
+        const dosTime = 0, dosDate = ((new Date().getFullYear() - 1980) << 9) | (new Date().getMonth() + 1) << 5 | new Date().getDate();
+
+        for (const f of files) {
+          const nameBytes = new TextEncoder().encode(f.name);
+          const crc = crc32(f.data);
+          const size = f.data.length;
+
+          const lh = [
+            ...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0),
+            ...u16(dosTime), ...u16(dosDate), ...u32(crc),
+            ...u32(size), ...u32(size), ...u16(nameBytes.length), ...u16(0),
+          ];
+          local.push(new Uint8Array(lh), nameBytes, f.data);
+
+          const ch = [
+            ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(0),
+            ...u16(dosTime), ...u16(dosDate), ...u32(crc),
+            ...u32(size), ...u32(size), ...u16(nameBytes.length), ...u16(0),
+            ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset),
+          ];
+          central.push(new Uint8Array(ch), nameBytes);
+
+          offset += lh.length + nameBytes.length + size;
+        }
+
+        const centralSize = central.reduce((a, p) => a + p.length, 0);
+        const eocd = new Uint8Array([
+          ...u32(0x06054b50), ...u16(0), ...u16(0),
+          ...u16(files.length), ...u16(files.length),
+          ...u32(centralSize), ...u32(offset), ...u16(0),
+        ]);
+
+        return new Blob([...local, ...central, eocd], { type: 'application/zip' });
+      },
+    }));
+  });
+  </script>
+</body>
+</html>
