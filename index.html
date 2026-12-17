@@ -123,15 +123,16 @@
         <!-- ════════ GAME: Controls ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.gameLinkControls.click()"
           data-name="controls"
           data-tags="reflex puzzle timed game"
           data-type="game"
-          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-primary-400/10 hover:to-secondary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="Game">🎮</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">🎯</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/controls">Controls</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="gameLinkControls" href="/game/controls">Controls</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-secondary-300">Game</span>
           </div>
           <p class="text-xs text-slate-400">Pick the color the word is written in, not the color it names.</p>
@@ -145,15 +146,16 @@
         <!-- ════════ GAME: Reactive ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.gameLinkReactive.click()"
           data-name="reactive"
           data-tags="reflex arcade timed game"
           data-type="game"
-          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-primary-400/10 hover:to-secondary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="Game">🎮</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">🔥</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/reactive">Reactive</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="gameLinkReactive" href="/game/reactive">Reactive</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-secondary-300">Game</span>
           </div>
           <p class="text-xs text-slate-400">Test your reaction speed. One minute, multiple rounds.</p>
@@ -167,15 +169,16 @@
         <!-- ════════ GAME: Bart's Donuts' ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.gameLinkBartsBsss.click()"
           data-name="barts donuts"
           data-tags="arcade reflex timed game"
           data-type="game"
-          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-primary-400/10 hover:to-secondary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="Game">🎮</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">🍩</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/barts_bsss">Bart's Donuts'</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="gameLinkBartsBsss" href="/game/barts_bsss">Bart's Donuts'</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-secondary-300">Game</span>
           </div>
           <p class="text-xs text-slate-400">Grab donuts, dodge the hazards. 60 seconds. Go go go!</p>
@@ -189,15 +192,16 @@
         <!-- ════════ GAME: Jedi Battle ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.gameLinkJediBattle.click()"
           data-name="jedi battle"
           data-tags="arcade reflex game"
           data-type="game"
-          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-primary-400/10 hover:to-secondary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="Game">🎮</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">⚔️</span>
-            <div class="mt-1 font-bold text-white"><a href="/game/lego_jedi_battle">Jedi Battle</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="gameLinkJediBattle" href="/game/lego_jedi_battle">Jedi Battle</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-secondary-300">Game</span>
           </div>
           <p class="text-xs text-slate-400">Each bolt you deflect earns points — chain them for a combo.</p>
@@ -210,15 +214,16 @@
         <!-- ════════ APP: ShippingBox ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkShippingBox.click()"
           data-name="shippingbox"
           data-tags="productivity logistics tools app"
           data-type="app"
-          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">📦</span>
-            <div class="mt-1 font-bold text-white"><a href="/app/shippingbox">ShippingBox</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkShippingBox" href="/app/shippingbox">ShippingBox</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
           </div>
           <p class="text-xs text-slate-400">Cargo packer - manage your shipping items in cubes.</p>
@@ -232,15 +237,16 @@
         <!-- ════════ APP: OrgaClientes ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkOrgaClientes.click()"
           data-name="orgaclientes"
           data-tags="productivity agenda tools app"
           data-type="app"
-          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">📆</span>
-            <div class="mt-1 font-bold text-white"><a href="/app/orgaclientes">OrgaClientes</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkOrgaClientes" href="/app/orgaclientes">OrgaClientes</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
           </div>
           <p class="text-xs text-slate-400">Own your agenda - Customer &amp; agenda management.</p>
@@ -254,15 +260,16 @@
         <!-- ════════ APP: Pencils ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkPencils.click()"
           data-name="pencils"
           data-tags="writing notes productivity app"
           data-type="app"
-          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">✏️</span>
-            <div class="mt-1 font-bold text-white"><a href="/app/pencils">Pencils</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkPencils" href="/app/pencils">Pencils</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
           </div>
           <p class="text-xs text-slate-400">Book authoring studio — write in Markdown, read in a two-page spread.</p>
@@ -276,15 +283,16 @@
         <!-- ════════ APP: YouPostIt ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkYouPostIt.click()"
           data-name="youpostit"
           data-tags="notes productivity tasks app"
           data-type="app"
-          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">📝</span>
-            <div class="mt-1 font-bold text-white"><a href="/app/youpostit">YouPostIt</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkYouPostIt" href="/app/youpostit">YouPostIt</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
           </div>
           <p class="text-xs text-slate-400">PostIt Task Manager - Sticky notes for your tasks.</p>
@@ -298,15 +306,16 @@
         <!-- ════════ APP: Steno ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkSteno.click()"
           data-name="steno"
           data-tags="writing notes productivity app"
           data-type="app"
-          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">🎙️</span>
-            <div class="mt-1 font-bold text-white"><a href="/app/steno">Steno</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkSteno" href="/app/steno">Steno</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
           </div>
           <p class="text-xs text-slate-400">Voice notes studio — dictate with live speech, edit in Markdown, export anywhere.</p>
@@ -320,15 +329,16 @@
         <!-- ════════ APP: Nevera ════════ -->
         <div
           x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkNevera.click()"
           data-name="nevera"
           data-tags="fridge inventory food ai productivity app"
           data-type="app"
-          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
         >
           <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
           <div class="flex flex-row gap-2">
             <span class="text-2xl">🧊</span>
-            <div class="mt-1 font-bold text-white"><a href="/app/nevera">Nevera</a></div>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkNevera" href="/app/nevera">Nevera</a></div>
             <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
           </div>
           <p class="text-xs text-slate-400">Fridge Inventory with AI - detect products, track best-before dates.</p>
