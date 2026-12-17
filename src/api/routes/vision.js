@@ -201,6 +201,8 @@ router.post('/annotate', upload.single('image'), async (req, res) => {
       headers: {
         'Authorization': 'Bearer ' + config.openrouter.apiKey,
         'Content-Type': 'application/json',
+        'HTTP-Referer': "https://play.evi.as",
+        'X-Title': "eVias Playhouse",
       },
       body: JSON.stringify({
         model,
@@ -319,6 +321,8 @@ router.post('/extract', async (req, res) => {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + config.openrouter.apiKey,
+        'HTTP-Referer': "https://play.evi.as",
+        'X-Title': "eVias Playhouse",
       },
       body: JSON.stringify({
         model,
