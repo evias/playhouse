@@ -356,13 +356,192 @@
       <p class="mt-3 text-center text-xs text-slate-500" x-text="'Playing as ' + $store.guest.userId + ' — your scores are saved on this device.'"></p>
     </section>
 
+    <!-- XXX showDonateContext higher CPA value -->
+
+    <div
+      x-show="$store.donations.showDonationGeneric"
+      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    >
+      <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
+        <button type="button" 
+          aria-label="Close"
+          x-show="$store.donations.showCloseMsg"
+          @click="$store.donations.denyDonation()"
+          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
+          <!-- x-mark -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <div class="px-6 py-8 sm:px-8">
+          <div class="mx-auto mb-4">
+            <img
+              class="mx-auto h-[92px] w-[92px] rounded-full"
+              src="/assets/images/evias-donations.png"
+            />
+          </div>
+          <h2 class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Support us, please!
+          </h2>
+          <p class="min-h-[80px] mt-2 text-center text-sm leading-relaxed text-slate-500">
+            No sponsors, no investors, no ad networks.<br />
+            <span class="font-bold">We. need. you. </span>
+            <span x-ref="donationThinking1" x-show="$store.donations.showThinking1" class="font-mono bg-gray-200 text-black-500! animate-pulse">Thinking...</span>
+            <span x-ref="donationThinking2" x-show="$store.donations.showThinking2" class="font-mono text-black-500!">Thought for 4s ✓</span><br />
+            <span x-show="$store.donations.showDonateMsg">Please, consider making a small donation.</span>
+          </p>
+          <div class="mt-6 space-y-4 text-center">
+            <a
+              href="https://www.buymeacoffee.com/evias"
+              target="_blank"
+              class="w-full"
+            >
+              <img
+                class="mx-auto"
+                src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+              />
+            </a>
+            <em class="min-h-[20px] text-xs">
+              <span
+                x-show="$store.donations.showThinking3"
+                x-ref="donationThinking3"
+                class="font-mono animate-pulse">Thinking...</span>
+              <span
+                x-show="$store.donations.showCloseMsg"
+                class="hover:cursor-not-allowed!"
+              >Thought for 4s ✓</span>
+            </em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      x-show="$store.donations.showThankYou" 
+      @click.self="showThankYou = false"
+      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    >
+      <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
+        <button type="button" aria-label="Close"
+          @click="showThankYou = false"
+          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
+          <!-- x-mark -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <div class="px-6 py-8 sm:px-8">
+          <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sky-100">
+            <!-- check-badge -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+            </svg>
+          </div>
+          <!-- Heading -->
+          <h2 class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Thank you for your donation!
+          </h2>
+          <p class="mt-2 text-center text-sm leading-relaxed text-slate-500">
+            Donation received — thank you! Every cent goes to infrastructure: the AI behind the mini-apps, the servers, the uptime.
+            You just bought the platform a little more life, and a coffee ☕ for me!
+          </p>
+        </div>
+      </div>
+    </div>
+
     <footer class="mt-10 pb-6 text-center text-xs text-slate-600">
+      <p>
+        Running this alone has real costs: servers, APIs, and AI inference that isn't free for me to operate.<br />
+        If the platform is part of your routine, please consider supporting it — even the price of a coffee makes a difference.
+      </p>
       <p>
         Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
       </p>
       <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
     </footer>
   </main>
+
+  <script>
+  /**
+   * Alpine.js Donations Component for eVias Playhouse
+   *
+   * - $store("donations")
+   **/
+  const DONATIONS_KEY = 'evias/playhouse/donations/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('donations', {
+      // ── state ──────────────────────────────────────────
+      clicked: false,
+      donated: false,
+      lastAt: null,
+
+      // ── ui state ──────────────────────────────────────────
+      showDonationGeneric: false,
+      showDonationContext: false,
+      showThankYou: false,
+
+      showThinking1: false,
+      showDonateMsg: false,
+      showThinking2: false,
+      showCloseMsg: false,
+
+      reset: function() {
+        Alpine.store('donations').clicked = false;
+        Alpine.store('donations').donated = false;
+        this.save({});
+      },
+
+      load: function() {
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(DONATIONS_KEY) || '{}');
+        } catch(e) {}
+
+        if (!data.lastAt) {
+          data.donated = false;
+          data.lastAt = new Date().valueOf();
+          this.save(data);
+        }
+
+        Alpine.store('donations').donated = data.donated;
+        Alpine.store('donations').lastAt = data.lastAt;
+
+        if (!data.donated) {
+          setTimeout(() => this.openDonations(), 2000);
+        }
+      },
+
+      save: function(data) {
+        localStorage.setItem(DONATIONS_KEY, JSON.stringify(data || '{}'));
+      },
+
+      openDonations(app) {
+        if (!app) {
+          this.showDonationGeneric = true;
+        } else {
+          this.showDonationContext = true;
+        }
+
+        setTimeout(() => Alpine.store('donations').showThinking1 = true, 1000);
+        setTimeout(() => {
+          Alpine.store('donations').showThinking1 = false;
+          Alpine.store('donations').showThinking2 = true;
+          setTimeout(() => Alpine.store('donations').showDonateMsg = true, 1000);
+        }, 5000);
+        setTimeout(() => Alpine.store('donations').showThinking3 = true, 10000);
+        setTimeout(() => {
+          Alpine.store('donations').showCloseMsg = true;
+          Alpine.store('donations').showThinking3 = false;
+        }, 14000);
+      },
+
+      denyDonation() {
+        this.showDonationGeneric = false;
+        this.showDonationContext = false;
+      }
+    });
+  });
+  </script>
 
   <script>
   /**
@@ -464,6 +643,8 @@
       loadApp() {
         // use Guest component
         this.$store.guest.loadUser();
+        // use Donations component
+        this.$store.donations.load();
 
         // custom app state
         let app = this.EMPTY;
