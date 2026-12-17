@@ -31,7 +31,7 @@
   <meta property="og:title" content="eVias' Playhouse - Web Games & Apps Library">
   <meta property="og:description" content="A curated library of instant-play browser games and apps. No downloads, no installs — just click and play.">
   <meta property="og:url" content="https://play.evi.as/">
-  <meta property="og:image" content="https://play.evi.as/assets/playhouse-cover.png">
+  <meta property="og:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="1024">
   <meta property="og:locale" content="en_US">
@@ -39,7 +39,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="eVias' Playhouse - Web Games & Apps Library">
   <meta name="twitter:description" content="A curated library of instant-play browser games and apps. No downloads, no installs — just click and play.">
-  <meta name="twitter:image" content="https://play.evi.as/assets/playhouse-cover.png">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
 
   <!-- Structured data: WebSite -->
   <script type="application/ld+json">
@@ -314,6 +314,28 @@
             <button @click="tag = 'writing'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">writing</button>
             <button @click="tag = 'notes'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">notes</button>
             <button @click="tag = 'productivity'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">productivity</button>
+          </div>
+        </div>
+
+        <!-- ════════ APP: Nevera ════════ -->
+        <div
+          x-show="matches($el)"
+          data-name="nevera"
+          data-tags="fridge inventory food ai productivity app"
+          data-type="app"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-space-800/90"
+        >
+          <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">🧊</span>
+            <div class="mt-1 font-bold text-white"><a href="/app/nevera">Nevera</a></div>
+            <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
+          </div>
+          <p class="text-xs text-slate-400">Fridge Inventory with AI - detect products, track best-before dates.</p>
+          <div class="mt-2 flex flex-wrap gap-1">
+            <button @click="tag = 'fridge'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">fridge</button>
+            <button @click="tag = 'inventory'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">inventory</button>
+            <button @click="tag = 'ai'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">ai</button>
           </div>
         </div>
       </div>

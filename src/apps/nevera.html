@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nevera - Fridge Inventory with AI</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#d65fa8">
+  <meta name="description" content="Nevera keeps your fridge smart: snap a picture, let AI detect every product and never miss a best-before date again. Track your fridge inventory with AI — try it today!">
+  <meta name="keywords" content="fridge inventory, food tracker, best before dates, AI food detection, kitchen app, grocery tracker, food waste reducer">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nevera">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/nevera">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nevera - Fridge Inventory with AI">
+  <meta property="og:title" content="Nevera - Fridge Inventory with AI">
+  <meta property="og:description" content="Snap a picture of your fridge, let AI detect every product and never miss a best-before date again.">
+  <meta property="og:url" content="https://play.evi.as/app/nevera">
+  <meta property="og:image" content="https://play.evi.as/assets/images/playhouse-logo.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nevera - Fridge Inventory with AI">
+  <meta name="twitter:description" content="Snap a picture of your fridge, let AI detect every product and never miss a best-before date again.">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/playhouse-logo.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Nevera - Fridge Inventory with AI",
+    "url": "https://play.evi.as/app/nevera",
+    "description": "Nevera keeps your fridge smart: snap a picture, let AI detect every product and never miss a best-before date again.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#c8a88255;border-radius:4px}
+    .frost-glow { box-shadow: 0 0 24px rgba(125, 211, 252, .25); }
+    @keyframes frostpulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+    .animate-frost { animation: frostpulse 2.4s ease-in-out infinite; }
+  </style>
+</head>
+<body
+  x-data="nevera()"
+  x-cloak
+  class="bg-space-950 text-slate-200 font-sans antialiased starfield"
+>
+  <div class="flex min-h-screen flex-col">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-primary-500 text-lg shadow-glow-pink">🧊</div>
+          <div>
+            <h1 class="font-display text-lg font-bold tracking-tight text-white">Never<span class="text-sky-300">a</span></h1>
+            <p class="text-xs text-primary-300">Fridge Inventory with AI</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden text-sm text-slate-500 sm:block">
+            <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+          </div>
+          <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+            <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+            <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800! hover:bg-ink-800/60! hover:cursor-pointer border border-sand-400/15! text-sand-300! transition">Reset</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <!-- ══════════════════ STEP INDICATOR ══════════════════ -->
+      <nav aria-label="Progress" class="mx-auto mb-8 flex max-w-2xl items-center justify-between">
+        <template x-for="(s, i) in steps" :key="i">
+          <div class="flex flex-1 items-center" :class="i < steps.length - 1 ? '' : 'flex-none'">
+            <button
+              @click="gotoStep(i)"
+              :disabled="!stepReachable(i)"
+              :aria-current="step === i ? 'step' : false"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-sky-400/60"
+              :class="step >= i ? 'border-sky-400 bg-sky-500/20 text-sky-200 frost-glow' : 'border-space-700 bg-space-800 text-slate-500'"
+              :aria-label="'Step ' + (i+1) + ': ' + s"
+            >
+              <span x-text="step > i ? '✓' : (i+1)"></span>
+            </button>
+            <span class="ml-2 hidden text-xs sm:block" :class="step >= i ? 'text-sky-200' : 'text-slate-500'" x-text="s"></span>
+            <div x-show="i < steps.length - 1" class="mx-2 h-px flex-1" :class="step > i ? 'bg-sky-400/60' : 'bg-space-700'"></div>
+          </div>
+        </template>
+      </nav>
+
+      <!-- ══════════════════ STEP 1: SNAP ══════════════════ -->
+      <section x-show="step === 0" x-transition class="rounded-2xl border border-sky-500/20! bg-space-900/70 p-6 shadow-card sm:p-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="mb-4 flex justify-center gap-3 text-4xl">
+            <span class="animate-float" style="animation-delay:0s">🥶</span>
+            <span class="animate-float" style="animation-delay:.6s">🥕</span>
+            <span class="animate-float" style="animation-delay:1.2s">🥛</span>
+          </div>
+          <h2 class="font-display text-2xl font-bold text-white">What's inside your fridge?</h2>
+          <p class="mt-2 text-sm text-slate-400">Snap or upload a picture of your fridge shelves — or of the items you're about to store. Nevera's AI will spot every product for you.</p>
+        </div>
+
+        <!-- upload zone -->
+        <label
+          for="nevera-file"
+          class="mx-auto mt-6 flex max-w-xl cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-sky-500/40 bg-space-800/50 px-6 py-10 text-center transition hover:border-sky-400 hover:bg-space-800/90 focus-within:ring-2 focus-within:ring-sky-400/60"
+          @dragover.prevent="$refs.dropzone.classList.add('border-sky-400')"
+          @dragleave.prevent="$refs.dropzone.classList.remove('border-sky-400')"
+          @drop.prevent="onDrop($event); $refs.dropzone.classList.remove('border-sky-400')"
+          x-ref="dropzone"
+          tabindex="0"
+          role="button"
+          aria-label="Upload a picture of your fridge or groceries"
+          @keydown.enter.prevent="$refs.fileInput.click()"
+        >
+          <span class="text-4xl" aria-hidden="true">📷</span>
+          <span class="text-sm font-semibold text-sky-200">Tap to take a photo or choose an image</span>
+          <span class="text-xs text-slate-500">JPG or PNG · your picture never leaves this device except to your own AI endpoint</span>
+          <input
+            id="nevera-file"
+            type="file"
+            accept="image/*"
+            class="sr-only"
+            x-ref="fileInput"
+            @change="onFilePicked($event)"
+          />
+        </label>
+
+        <!-- preview + api settings -->
+        <div x-show="app.sourceImage" x-transition class="mx-auto mt-6 max-w-xl">
+          <div class="overflow-hidden rounded-xl border border-sky-500/30 frost-glow">
+            <img :src="app.sourceImage" alt="Preview of the picture you uploaded" class="max-h-72 w-full object-contain bg-space-950" />
+          </div>
+          <button
+            @click="annotate()"
+            :disabled="busy"
+            class="mt-4 w-full rounded-lg bg-gradient-to-r from-sky-500 to-primary-500 py-3 font-bold text-white transition hover:from-sky-400 hover:to-primary-400 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-sky-400/60"
+          >
+            <span x-show="!busy">🔍 Detect products with AI</span>
+            <span x-show="busy" class="animate-frost">❄️ Freezing… analysing your fridge</span>
+          </button>
+        </div>
+
+        <!-- api settings (collapsed by default) -->
+        <details class="mx-auto mt-6 max-w-xl rounded-xl border border-space-700 bg-space-800/40 p-4">
+          <summary class="cursor-pointer text-sm font-semibold text-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400/60">⚙️ AI connection settings</summary>
+          <div class="mt-4 space-y-3">
+            <div>
+              <label for="img-model" class="text-xs text-slate-400">Image generation model (Image API)</label>
+              <input
+                id="img-model"
+                x-model.debounce.500ms="app.imageModel"
+                type="text"
+                list="img-models"
+                placeholder="e.g. google/gemini-2.5-flash-image"
+                class="mt-1 w-full rounded-md border border-space-700 bg-space-900 px-3 py-2 text-sm text-slate-200 placeholder-slate-600 outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400/40" />
+              <datalist id="img-models">
+                <option value="google/gemini-2.5-flash-image"></option>
+                <option value="google/gemini-3.1-flash-image-preview"></option>
+                <option value="google/gemini-3.1-flash-lite-image"></option>
+                <option value="black-forest-labs/flux-3-image-klein"></option>
+                <option value="microsoft/mai-image-2.7-flash"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="vlm-model" class="text-xs text-slate-400">Vision model (Vision API)</label>
+              <input
+                id="vlm-model"
+                x-model.debounce.500ms="app.visionModel"
+                type="text"
+                list="vlm-models"
+                placeholder="~openai/gpt-mini-latest"
+                     class="mt-1 w-full rounded-md border border-space-700 bg-space-900 px-3 py-2 text-sm text-slate-200 placeholder-slate-600 outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400/40" />
+              <datalist id="vlm-models">
+                <option value="google/gemini-3.5-flash-lite"></option>
+                <option value="google/gemini-3.1-flash-lite"></option>
+                <option value="~openai/gpt-mini-latest"></option>
+                <option value="~openai/gpt-4o-mini"></option>
+                <option value="qwen.qwen3.5-flash-02-23"></option>
+                <option value="black-forest-labs/flux-3-image-klein"></option>
+              </datalist>
+            </div>
+            <p class="text-[11px] text-slate-500">Uploaded files are never stored.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- ══════════════════ STEP 2: ANNOTATED IMAGE ══════════════════ -->
+      <section x-show="step === 1" x-transition class="rounded-2xl border border-sky-500/20! bg-space-900/70 p-6 shadow-card sm:p-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="font-display text-2xl font-bold text-white">Products detected 🎯</h2>
+          <p class="mt-2 text-sm text-slate-400">The AI drew a colored box around each product. Check the result, then extract the inventory.</p>
+        </div>
+
+        <div x-show="busy" class="mx-auto mt-8 max-w-md text-center text-sm text-sky-300 animate-frost" role="status" aria-live="polite">
+          ❄️ Painting colored boxes on your products…
+        </div>
+
+        <div x-show="app.annotatedImage && !busy" x-transition class="mx-auto mt-6 max-w-xl">
+          <div class="overflow-hidden rounded-xl border border-sky-500/30 frost-glow">
+            <img :src="app.annotatedImage" alt="AI-annotated picture with a colored box around each detected product" class="max-h-80 w-full object-contain bg-space-950" />
+          </div>
+          <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+            <button
+              @click="extractItems()"
+              :disabled="busy"
+              class="flex-1 rounded-lg bg-gradient-to-r from-sky-500 to-primary-500 py-3 font-bold text-white transition hover:from-sky-400 hover:to-primary-400 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-sky-400/60"
+            >
+              <span x-show="!busy">📋 Build my inventory</span>
+              <span x-show="busy" class="animate-frost">❄️ Reading the boxes…</span>
+            </button>
+            <button @click="gotoStep(0)" class="rounded-lg border border-space-700 bg-space-800 px-4 py-3 text-sm text-slate-300 transition hover:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/60">↺ Different picture</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════ STEP 3: BEST-BEFORE FORM ══════════════════ -->
+      <section x-show="step === 2" x-transition class="rounded-2xl border border-sky-500/20! bg-space-900/70 p-6 shadow-card sm:p-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="font-display text-2xl font-bold text-white">Set your best-before dates 🗓️</h2>
+          <p class="mt-2 text-sm text-slate-400">One row per detected product. Fill the dates so Nevera can warn you before anything goes bad.</p>
+        </div>
+
+        <form @submit.prevent="saveInventory()" class="mx-auto mt-6 max-w-2xl">
+          <div class="overflow-hidden rounded-xl border border-space-700">
+            <table class="w-full text-left text-sm">
+              <caption class="sr-only">Detected fridge products with their box color and best-before date inputs</caption>
+              <thead class="bg-space-800 text-xs uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th scope="col" class="px-3 py-2">Product</th>
+                  <th scope="col" class="px-3 py-2">Color</th>
+                  <th scope="col" class="px-3 py-2">Best before</th>
+                  <th scope="col" class="px-3 py-2"><span class="sr-only">Remove</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(item, idx) in app.items" :key="idx">
+                  <tr class="border-t border-space-700 bg-space-900/60">
+                    <td class="px-3 py-2">
+                      <label class="sr-only" :for="'item-name-' + idx">Product name</label>
+                      <input :id="'item-name-' + idx" x-model="item.name" type="text"
+                             class="w-full rounded-md border border-space-700 bg-space-800 px-2 py-1.5 text-sm outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400/40" />
+                    </td>
+                    <td class="px-3 py-2">
+                      <span class="inline-flex items-center gap-1.5">
+                        <span class="h-4 w-4 rounded border border-black/30" :style="'background:' + item.color" aria-hidden="true"></span>
+                        <span class="text-xs text-slate-400" x-text="item.colorName || ''"></span>
+                      </span>
+                    </td>
+                    <td class="px-3 py-2">
+                      <label class="sr-only" :for="'item-date-' + idx" x-text="'Best before date for ' + (item.name || 'product')"></label>
+                      <input :id="'item-date-' + idx" x-model="item.bestBefore" type="date"
+                             :aria-label="'Best before date for ' + (item.name || 'product')"
+                             class="w-full rounded-md border border-space-700 bg-space-800 px-2 py-1.5 text-sm outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400/40" />
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      <button type="button" @click="removeItem(idx)" :aria-label="'Remove ' + (item.name || 'product')"
+                              class="rounded px-2 py-1 text-slate-500 transition hover:text-red-400 focus:outline-none focus:ring-2 focus:ring-red-400/50">×</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <button type="submit"
+                  class="mt-4 w-full rounded-lg bg-gradient-to-r from-sky-500 to-primary-500 py-3 font-bold text-white transition hover:from-sky-400 hover:to-primary-400 focus:outline-none focus:ring-2 focus:ring-sky-400/60">
+            ❄️ Save to my fridge
+          </button>
+        </form>
+      </section>
+
+      <!-- ══════════════════ INVENTORY (always visible once saved) ══════════════════ -->
+      <section x-show="app.items.length > 0" x-transition class="mt-8 rounded-2xl border border-sky-500/20! bg-space-900/70 p-6 shadow-card sm:p-8" aria-labelledby="inv-title">
+        <div class="flex items-center justify-between">
+          <h2 id="inv-title" class="font-display text-xl font-bold text-white">🧊 My fridge <span class="text-sm font-normal text-slate-400" x-text="'(' + app.items.length + ' items)'""></span></h2>
+        </div>
+        <ul class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <template x-for="(item, idx) in sortedItems" :key="idx">
+            <li class="flex items-center gap-3 rounded-xl border bg-space-800/50 p-3"
+                :class="expiryClass(item)">
+              <span class="h-3.5 w-3.5 shrink-0 rounded border border-black/30" :style="'background:' + item.color" aria-hidden="true"></span>
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-semibold text-white" x-text="item.name || 'Unnamed product'"></p>
+                <p class="text-xs" x-text="expiryLabel(item)"></p>
+              </div>
+              <span class="text-lg" aria-hidden="true" x-text="expiryEmoji(item)"></span>
+            </li>
+          </template>
+        </ul>
+      </section>
+
+      <!-- status message -->
+      <p x-show="message" x-text="message" x-cloak role="status" aria-live="polite"
+         class="mx-auto mt-6 max-w-2xl rounded-md px-4 py-2 text-center text-xs"
+         :class="messageType === 'error' ? 'bg-red-900/30 text-red-300' : 'bg-sky-900/30 text-sky-300'"></p>
+
+      <footer class="mt-10 pb-6 text-center text-xs text-slate-600">
+        <p>Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.</p>
+        <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js Nevera Component for eVias Playhouse
+   * Fridge Inventory with AI
+   *
+   * - x-data="nevera"
+   **/
+  const NEVERA_KEY = 'evias/playhouse/nevera/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('nevera', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        items: [],
+        sourceImage: null,   // data URL of uploaded picture
+        annotatedImage: null,// data URL of AI-annotated picture
+        imageModel: 'google/gemini-2.5-flash-image',
+        visionModel: '~openai/gpt-mini-latest',
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+
+      step: 0,
+      busy: false,
+      message: '',
+      messageType: 'ok',
+
+      steps: ['Snap', 'Detect', 'Dates'],
+
+      // ── getters ───────────────────────────────────────────
+      // soonest expiry first, empty dates last
+      get sortedItems() {
+        return [...this.app.items].sort((a, b) => {
+          if (!a.bestBefore) return 1;
+          if (!b.bestBefore) return -1;
+          return a.bestBefore.localeCompare(b.bestBefore);
+        });
+      },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+
+        // resume where the user left off
+        if (this.app.annotatedImage && this.app.items.length === 0) this.step = 1;
+        else if (this.app.items.length > 0) this.step = 2;
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        // custom app state
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(NEVERA_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(NEVERA_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+        this.step = 0;
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.notify('Fridge cleared. Fresh start!', 'ok');
+      },
+
+      notify(msg, type, delay) {
+        this.message = msg;
+        this.messageType = type || 'ok';
+        setTimeout(() => this.message = '', delay || 7000);
+      },
+
+      // ── step navigation ───────────────────────────────────
+      stepReachable(i) {
+        if (i === 0) return true;
+        if (i === 1) return !!this.app.annotatedImage;
+        if (i === 2) return this.app.items.length > 0;
+        return false;
+      },
+
+      gotoStep(i) {
+        if (!this.stepReachable(i)) return;
+        this.step = i;
+        this.$nextTick(() => {
+          const el = document.querySelector('[aria-current="step"]');
+          if (el) el.focus();
+        });
+      },
+
+      // ── file upload ───────────────────────────────────────
+      onFilePicked(e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) this.readFile(file);
+      },
+
+      onDrop(e) {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) this.readFile(file);
+      },
+
+      readFile(file) {
+        if (!file.type.startsWith('image/')) {
+          this.notify('That is not an image. Try a JPG or PNG picture.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          this.app.sourceImage = reader.result;
+          this.app.annotatedImage = null;
+          this.saveApp();
+          this.notify('Picture loaded. Hit "Detect products with AI".', 'ok');
+        };
+        reader.readAsDataURL(file);
+      },
+
+      // ── AI calls (OpenAI-compatible) ──────────────────────
+      requireSettings() {
+        if (!this.app.imageModel || !this.app.visionModel) {
+          this.notify('Missing models configuration — open ⚙️ AI connection settings.', 'error');
+          return false;
+        }
+        return true;
+      },
+
+      // Step 1 → 2: image edit annotating products with colored boxes
+      async annotate() {
+        if (!this.app.sourceImage) { this.notify('Upload a picture first.', 'error'); return; }
+        if (!this.requireSettings()) return;
+
+        this.busy = true;
+        try {
+          // convert data URL to Blob for multipart upload
+          const blob = await (await fetch(this.app.sourceImage)).blob();
+          const form = new FormData();
+          form.append('item', String('product'));
+          form.append('model', String(this.app.imageModel || 'google/gemini-2.5-flash-image'));
+          form.append('image', blob, 'fridge.png');
+
+          // automatic multipart/form-data through fetch()
+          const res = await fetch(`/api/v1/vision/annotate`, {
+            method: 'POST',
+            body: form,
+          });
+
+          if (!res.ok) {
+            throw new Error('Image API error ' + res.status + ': ' + (await res.text()).slice(0, 300));
+          }
+
+          const data = await res.json();
+          this.app.annotatedImage = data.image; // URL or base64 with data prefix: "data:image/png;base64,..."
+
+          this.saveApp();
+          this.gotoStep(1);
+        }
+        catch (e) {
+          this.notify('Detection failed: ' + e.message, 'error', 10000);
+        }
+        finally { this.busy = false; }
+      },
+
+      // Step 2 → 3: vision LLM extracts JSON of items + colors
+      async extractItems() {
+        if (!this.app.annotatedImage) { this.notify('No annotated image to analyse.', 'error'); return; }
+        if (!this.requireSettings()) return;
+
+        this.busy = true;
+        try {
+          // convert data URL to Blob for multipart upload
+          // const blob = await (await fetch(this.app.annotatedImage)).blob();
+          // const form = new FormData();
+          // form.append('model', this.app.visionModel || '~openai/gpt-mini-latest');
+          // form.append('image', blob, 'fridge-annotated.png');
+
+          const res = await fetch(`/api/v1/vision/extract`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: this.app.visionModel || '~openai/gpt-mini-latest',
+              image: this.app.annotatedImage,
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error('Vision API error ' + res.status + ': ' + (await res.text()).slice(0, 300));
+          }
+
+          const data = await res.json();
+          const extracted = data.objects;
+
+          this.app.items = extracted.map((p, i) => ({
+            name: p.name || p.item || 'Product ' + (i + 1),
+            color: p.color || this.fallbackColor(i),
+            colorName: p.colorName || '',
+            bestBefore: '',
+          }));
+
+          this.saveApp();
+          this.gotoStep(2);
+          this.notify(this.app.items.length + ' products detected. Fill in the best-before dates!', 'ok');
+        }
+        catch (e) {
+          this.notify('Extraction failed: ' + e.message, 'error', 10000);
+        }
+        finally { this.busy = false; }
+      },
+
+      fallbackColor(i) {
+        const hues = [200, 160, 280, 40, 320, 100, 240, 10];
+        return 'hsl(' + hues[i % 8] + ', 70%, 60%)';
+      },
+
+      // ── inventory helpers ─────────────────────────────────
+      removeItem(idx) {
+        this.app.items.splice(idx, 1);
+        this.saveApp();
+      },
+
+      saveInventory() {
+        this.saveApp();
+        this.notify('Fridge saved on this device. ❄️ Stay fresh!', 'ok');
+        this.gotoStep(2);
+      },
+
+      daysLeft(item) {
+        if (!item.bestBefore) return null;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const d = new Date(item.bestBefore + 'T00:00:00');
+        return Math.round((d - today) / 86400000);
+      },
+
+      expiryLabel(item) {
+        const d = this.daysLeft(item);
+        if (d === null) return 'No date set';
+        if (d < 0) return 'Expired ' + Math.abs(d) + ' day' + (Math.abs(d) === 1 ? '' : 's') + ' ago';
+        if (d === 0) return 'Expires today';
+        return d + ' day' + (d === 1 ? '' : 's') + ' left';
+      },
+
+      expiryEmoji(item) {
+        const d = this.daysLeft(item);
+        if (d === null) return '❓';
+        if (d < 0) return '🗑️';
+        if (d <= 2) return '⚠️';
+        return '✅';
+      },
+
+      expiryClass(item) {
+        const d = this.daysLeft(item);
+        if (d === null) return 'border-space-700';
+        if (d < 0) return 'border-red-500/50 bg-red-900/20';
+        if (d <= 2) return 'border-amber-500/50 bg-amber-900/20';
+        return 'border-emerald-500/40';
+      },
+    }));
+  });
+  </script>
+</body>
+</html>

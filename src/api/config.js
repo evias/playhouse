@@ -10,6 +10,8 @@ module.exports = {
     buildType: process.env.APP_BUILD || 'development',
     bindHost: process.env.APP_BIND_HOST || 'localhost',
     bindPort: parseInt(process.env.APP_BIND_PORT || '3000', 10),
+
+    maxUploadSize: 10 * 1024 * 1024, // 10 Mb
   },
 
   web: {
@@ -34,5 +36,15 @@ module.exports = {
       /^(www\.)?(ebay\.(com|es))/,
       /^(www\.)?(alibaba\.com)/,
     ]
+  },
+
+  openrouter: {
+    apiUrl: (process.env.OPENAI_API_URL || '').replace(/\/*$/, ''),
+    apiKey: process.env.OPENAI_API_KEY || '',
+  },
+
+  prompts: {
+    annotate: process.env.PROMPT_ANNOTATE || '',
+    extract: process.env.PROMPT_EXTRACT || '',
   }
 };

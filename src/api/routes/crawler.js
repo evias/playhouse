@@ -137,8 +137,6 @@ async function crawlUrl(url) {
  *                   type: string
  *       400:
  *         $ref: '#/components/schemas/Error'
- *       401:
- *         $ref: '#/components/schemas/Error'
  *       500:
  *         $ref: '#/components/schemas/Error'
  */

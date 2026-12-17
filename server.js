@@ -18,7 +18,7 @@ const bindPort = config.server.bindPort;
 const buildType = config.server.buildType || 'development';
 const log = createLogger('http');
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "10mb" })); // upload size limit
 
 // Serve landing page.
 app.get('/', (req, res) => {
@@ -76,9 +76,13 @@ app.use('/api/v1/logs', logsApi);
 const systemApi = require('./src/api/routes/system');
 app.use('/api/v1/system', systemApi);
 
-// Cralwer API routes
+// Crawler API routes
 const crawlerApi = require('./src/api/routes/crawler');
 app.use('/api/v1/crawler', crawlerApi);
+
+// Vision API routes
+const visionApi = require('./src/api/routes/vision');
+app.use('/api/v1/vision', visionApi);
 
 app.listen(bindPort, bindHost, async () => {
   log.info(`
