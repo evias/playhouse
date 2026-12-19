@@ -356,6 +356,7 @@
       <p class="mt-3 text-center text-xs text-slate-500" x-text="'Playing as ' + $store.guest.userId + ' — your scores are saved on this device.'"></p>
     </section>
 
+    <!-- donations modal box -->
     <div
       x-show="$store.donations.showDonations"
       class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
@@ -363,7 +364,7 @@
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
         <button type="button" 
           aria-label="Close"
-          x-show="$store.donations.showCloseMsg"
+          x-show="$store.donations.showThoughtToClose"
           @click="$store.donations.denyDonation()"
           class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
           <!-- x-mark -->
@@ -389,7 +390,7 @@
             <span x-show="$store.donations.showDonateMsg">Please, consider making a small donation.<br /></span>
             <span x-show="$store.donations.showPopupMsg" class="font-bold text-red-400">Your ad-blocker prevented us from opening the donations page, please disable it, then try again!</span>
           </p>
-          <div class="mt-6 space-y-4 text-center">
+          <div class="mt-6 space-y-4 sm:mt-2 text-center">
             <!-- donate with crypto -->
             <div
               @click.outside="$store.donations.openDropdown = false"
@@ -485,7 +486,7 @@
             <div class="group inline-flex gap-2 items-center">
               <em
                 class="text-xs text-black/50"
-                x-text="$store.donations.recipientAddressFormat"
+                x-text="'Address: ' + $store.donations.recipientAddressFormat"
                 :title="$store.donations.recipientAddress"></em>
 
               <button
@@ -520,21 +521,35 @@
                 src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
               />
             </a>
-            <em class="min-h-[20px] text-xs">
+            <em class="min-h-[34px] text-xs text-black/50">
+              <span
+                x-show="
+                  !$store.donations.showThinkingClose &&
+                  !$store.donations.showThoughtToClose &&
+                  !$store.donations.showCloseMsg
+                "
+              >&nbsp;<br /></span>
               <span
                 x-show="$store.donations.showThinkingClose"
                 x-ref="donationThinkingClose"
                 class="font-mono animate-pulse">Thinking...</span>
               <span
-                x-show="$store.donations.showCloseMsg"
+                x-show="$store.donations.showThoughtToClose"
                 class="hover:cursor-not-allowed!"
               >Thought for 5s ✓</span>
+              <span
+                x-show="$store.donations.showCloseMsg"
+                x-text="$store.donations.getRandomCloseMsg() + ' ✗'"
+                @click="$store.donations.denyDonation()"
+                class="block hover:text-red-400 hover:cursor-not-allowed!"
+              ></span>
             </em>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- post-donation modal box -->
     <div
       x-show="$store.donations.showThankYou" 
       @click.self="$store.donations.showThankYou = false"
@@ -569,7 +584,7 @@
     </div>
 
     <footer class="mt-10 pb-6 text-center text-xs text-slate-600">
-      <p>
+      <p class="mb-2">
         Running this alone has real costs: servers, APIs, and AI inference that isn't free for me to operate.<br />
         If the platform is part of your routine, please consider supporting it — even the price of a coffee makes a difference.
       </p>
@@ -630,6 +645,7 @@
       showThinkingMsg: false,
       showDonateMsg: false,
       showThoughtsMsg: false,
+      showThoughtToClose: false,
       showCloseMsg: false,
       showPopupMsg: false,
       showClipboardMsg: false,
@@ -682,7 +698,9 @@
         Alpine.store('donations').lastAt = data.lastAt;
 
         if (!data.donated) {
-          setTimeout(() => this.openDonations(), 2000);
+          const after = Math.floor(Math.random() * 10001) + 20000;
+          console.log("showing donations after: ", after);
+          setTimeout(() => this.openDonations(), after);
         }
       },
 
@@ -702,9 +720,12 @@
         }, 7000);
         setTimeout(() => Alpine.store('donations').showThinkingClose = true, 20000);
         setTimeout(() => {
-          Alpine.store('donations').showCloseMsg = true;
+          Alpine.store('donations').showThoughtToClose = true;
           Alpine.store('donations').showThinkingClose = false;
         }, 25000);
+        setTimeout(() => {
+          Alpine.store('donations').showCloseMsg = true;
+        }, 25500);
       },
 
       denyDonation() {
@@ -750,6 +771,18 @@
         finally {
           setTimeout(() => this.showClipboardMsg = false, 3000);
         }
+      },
+
+      getRandomCloseMsg: function() {
+        const msgs = [
+          `I'll donate "next week"`,
+          `Submit: zero dollars`,
+          `Not now - open source will survive... probably`,
+          `Maybe later™`,
+          `Close, regret later`,
+        ];
+        const r = Math.floor(Math.random() * msgs.length);
+        return msgs[r] || msgs[0];
       }
     });
   });
