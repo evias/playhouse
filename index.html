@@ -537,7 +537,7 @@
 
     <div
       x-show="$store.donations.showThankYou" 
-      @click.self="showThankYou = false"
+      @click.self="$store.donations.showThankYou = false"
       class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
     >
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
