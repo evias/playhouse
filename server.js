@@ -34,7 +34,7 @@ app.get('/game/:game([a-zA-Z0-9-_]+)', (req, res) => {
     return res.redirect("/");
   } 
 
-  res.sendFile(gamePath);
+  res.status(200).sendFile(gamePath);
 });
 
 // Serve individual apps (SPA).
@@ -46,7 +46,7 @@ app.get('/app/:app([a-zA-Z0-9-_]+)', (req, res) => {
     return res.redirect("/");
   } 
 
-  res.sendFile(appPath);
+  res.status(200).sendFile(appPath);
 });
 
 // Serve cacheable public assets.
@@ -55,7 +55,6 @@ app.use('/assets', express.static(path.join(__dirname, 'public', 'assets')));
 // Serve SEO/Crawler files from public/
 const publicRoutes = [
   'robots.txt',
-  'sitemap.xml',
   'manifest.webmanifest',
   'sw.js',
 ];
@@ -67,6 +66,77 @@ for (const fname of publicRoutes) {
     res.sendFile(path.join(__dirname, 'public', filename));
   });
 }
+
+let siteMapCache = { xml: null, expires: 0 };
+app.get('/sitemap.xml', async (req, res) => {
+  res.set('Content-Type', 'application/xml');
+
+  if (siteMapCache.xml && Date.now() < siteMapCache.expires) {
+    return res.send(siteMapCache.xml);
+  }
+
+  const APPS_DIR = path.join(__dirname, 'src', 'apps');
+  const GAME_DIR = path.join(__dirname, 'src', 'games');
+  const SITE_URL = config.web.baseUrl;
+
+  const apps = fs.readdirSync(APPS_DIR);
+  const games = fs.readdirSync(GAME_DIR);
+
+  // build sitemap entries
+  const base = fs.statSync(path.join(__dirname, 'index.html'));
+  const urls = [
+    // landing page
+    { loc: `${SITE_URL}/`, lastmod: base.mtime.toISOString(), priority: '1.0' },
+    // per-app pages
+    ...apps
+      .filter((f) => f.length && f.endsWith('.html'))
+      .map((f) => {
+        const stat = fs.statSync(path.join(APPS_DIR, f));
+        return {
+          // calculator.html → /app/calculator
+          loc: `${SITE_URL}/app/${f.replace(/\.html$/, '')}`,
+          lastmod: stat.mtime.toISOString(),
+          priority: '0.8',
+        };
+      }),
+    // per-game pages
+    ...games
+      .filter((f) => f.length && f.endsWith('.html'))
+      .map((f) => {
+        const stat = fs.statSync(path.join(GAME_DIR, f));
+        return {
+          // calculator.html → /game/calculator
+          loc: `${SITE_URL}/game/${f.replace(/\.html$/, '')}`,
+          lastmod: stat.mtime.toISOString(),
+          priority: '0.8',
+        };
+      })
+  ];
+
+  // helper for xml escapes
+  const escapeXml = (s) => {
+    return s.replace(/[<>&'"]/g, (c) =>
+      ({'<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c])
+    );
+  };
+
+  const entries = urls
+    .map((u) => `
+  <url>
+    <loc>${escapeXml(u.loc)}</loc>
+    <lastmod>${u.lastmod}</lastmod>
+    <priority>${u.priority}</priority>
+  </url>
+`).join('\n');
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries}
+</urlset>`;
+
+  siteMapCache = { xml, expires: Date.now() + config.web.siteMapTTL };
+  res.status(200).send(xml);
+});
 
 // Logs API routes
 const logsApi = require('./src/api/routes/logs');
