@@ -12,8 +12,9 @@ const SHELL = [
   "/manifest.webmanifest",
   "/assets/main.min.css",
   // JavaScript
-  "/assets/alpinejs.min.js",
   "/assets/logger.js",
+  "/assets/alpinejs.min.js",
+  "/assets/threejs.min.js",
   // Fonts
   "/assets/fonts/Inter.css",
   "/assets/fonts/Inter_18pt-Bold.ttf",
@@ -29,7 +30,9 @@ const SHELL = [
   "/assets/images/apple-touch-icon.png",
   "/assets/images/favicon-32.png",
   "/assets/images/playhouse-logo.png",
-  "/assets/images/playhouse-cover.png"
+  "/assets/images/playhouse-cover.png",
+  "/assets/images/evias-donations.png",
+  "/assets/images/evias-thankyou.png"
 ];
 
 self.addEventListener("install", (event) => {

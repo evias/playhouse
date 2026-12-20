@@ -120,6 +120,29 @@
       </div>
 
       <div class="mt-6 grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
+        <!-- ════════ GAME: MiniSki ════════ -->
+        <div
+          x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.gameLinkMiniSki.click()"
+          data-name="miniski"
+          data-tags="reflex puzzle timed game"
+          data-type="game"
+          class="relative rounded-xl border border-secondary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-primary-400/10 hover:to-secondary-300/10"
+        >
+          <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="Game">🎮</span>
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">⛷️</span>
+            <div class="mt-1 font-bold text-white"><a x-ref="gameLinkMiniSki" href="/game/miniski">MiniSki</a></div>
+            <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-secondary-300">Game</span>
+          </div>
+          <p class="text-xs text-slate-400">Carve the slopes in Slalom and Short-Track Races.</p>
+          <div class="mt-2 flex flex-wrap gap-1">
+            <button @click="tag = 'reflex'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">reflex</button>
+            <button @click="tag = 'puzzle'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">puzzle</button>
+            <button @click="tag = 'timed'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">timed</button>
+          </div>
+        </div>
+
         <!-- ════════ GAME: Controls ════════ -->
         <div
           x-show="matches($el)"
@@ -699,7 +722,6 @@
 
         if (!data.donated) {
           const after = Math.floor(Math.random() * 10001) + 20000;
-          console.log("showing donations after: ", after);
           setTimeout(() => this.openDonations(), after);
         }
       },

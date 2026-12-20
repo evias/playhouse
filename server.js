@@ -69,9 +69,10 @@ for (const fname of publicRoutes) {
 
 let siteMapCache = { xml: null, expires: 0 };
 app.get('/sitemap.xml', async (req, res) => {
-  res.set('Content-Type', 'application/xml');
+  const { force } = req.query;
 
-  if (siteMapCache.xml && Date.now() < siteMapCache.expires) {
+  res.set('Content-Type', 'application/xml');
+  if (!!force && siteMapCache.xml && Date.now() < siteMapCache.expires) {
     return res.send(siteMapCache.xml);
   }
 

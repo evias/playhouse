@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiniSki - Winter Ski &amp; Snowboard Racing</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#38bdf8">
+  <meta name="description" content="MiniSki is a winter racing game — carve the slopes in Slalom, Giant Slalom and Short-Track races. Customize your rider, beat your best times, race the mountain!">
+  <meta name="keywords" content="ski game, snowboard game, slalom, giant slalom, short track, winter sports, racing game, browser game">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MiniSki">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/game/miniski">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script src="/assets/threejs.min.js"></script>
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MiniSki - Winter Ski &amp; Snowboard Racing">
+  <meta property="og:title" content="MiniSki - Winter Ski &amp; Snowboard Racing">
+  <meta property="og:description" content="Carve the slopes in Slalom, Giant Slalom and Short-Track races. Customize your rider and beat your best times!">
+  <meta property="og:url" content="https://play.evi.as/game/miniski">
+  <meta property="og:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MiniSki - Winter Ski &amp; Snowboard Racing">
+  <meta name="twitter:description" content="Carve the slopes in Slalom, Giant Slalom and Short-Track races. Customize your rider and beat your best times!">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "MiniSki - Winter Ski & Snowboard Racing",
+    "url": "https://play.evi.as/game/miniski",
+    "description": "MiniSki is a winter racing game — carve the slopes in Slalom, Giant Slalom and Short-Track races.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+  canvas{touch-action:none}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#7dd3fc55;border-radius:4px}
+  </style>
+</head>
+<body
+  x-data="miniSki()"
+  x-cloak
+  class="flex flex-col h-screen bg-ink-950 text-slate-100 font-sans antialiased"
+>
+  <div class="flex flex-col h-screen">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="flex items-center justify-between px-4 sm:px-6 py-3 bg-ink-900 border-b border-sky-400/15!">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br! from-sky-400! to-cyan-600! text-lg">⛷️</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Mini<span class="text-sky-400">Ski</span></h1>
+          <p class="text-[11px] text-sky-200/50 -mt-0.5">winter race down the mountain</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-slate-500">
+          <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-sky-500/30 bg-ink-800 px-3 py-1.5" title="Your assigned player ID">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          <span class="font-mono text-xs text-sky-200!" x-text="'ID: ' + $store.guest.userId"></span>
+          <button @click="resetApp()" aria-label="Reset MiniSki progress and player ID"
+                  class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sky-400/15! text-sky-100! transition">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex flex-1 min-h-0 flex-col lg:flex-row">
+      <!-- ══════════════════ MAIN : 3D VIEWPORT ══════════════════ -->
+      <main class="relative flex-1 min-w-0 min-h-[60vh] lg:min-h-0" aria-label="Ski race 3D view">
+        <div id="viewport" class="absolute inset-0" role="img" aria-label="Third person 3D view of a snowy mountain race course"></div>
+
+        <!-- HUD : race status -->
+        <div class="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+          <div class="rounded-lg bg-ink-900/85 border border-sky-400/20 px-3 py-2 text-xs backdrop-blur" aria-live="polite">
+            <div>
+              <span class="text-sky-300/70">Discipline:</span>
+              <span class="font-bold text-sky-200" x-text="discipline ? discipline.label : '—'"></span>
+            </div>
+            <div>
+              <span class="text-sky-300/70">Time:</span>
+              <span class="font-mono font-bold text-white" x-text="clock"></span>
+              <span class="text-rose-300/80 ml-1" x-show="penalties > 0"
+                    x-text="'+' + penalties + 's penalty'"></span>
+            </div>
+            <div>
+              <span class="text-sky-300/70">Gates:</span>
+              <span class="font-bold text-emerald-300" x-text="gatesPassed + '/' + (discipline ? discipline.gates : 0)"></span>
+            </div>
+          </div>
+          <div class="rounded-lg bg-ink-900/85 border border-sky-400/20 px-3 py-2 text-xs backdrop-blur text-right">
+            <div class="text-sky-300/70">Best <span x-text="discipline ? discipline.label : ''"></span></div>
+            <div class="font-mono font-bold text-amber-300" x-text="bestTime(discipline ? discipline.id : null) || '—'"></div>
+          </div>
+        </div>
+
+        <!-- countdown / status overlay -->
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div x-show="status === 'countdown'" class="text-center">
+            <div class="animate-pop text-8xl font-black text-white drop-shadow-[0_4px_24px_rgba(56,189,248,0.8)]"
+                 x-text="countdown" aria-live="assertive"></div>
+          </div>
+          <div x-show="status === 'finished'" class="rounded-2xl border border-amber-300/40 bg-ink-900/90 px-8 py-6 text-center backdrop-blur" role="status">
+            <div class="text-5xl">🏁</div>
+            <div class="mt-2 text-2xl font-black text-amber-300" x-text="clock"></div>
+            <div class="mt-1 text-xs text-sky-200/70">
+              <span x-text="penalties + ' missed gate' + (penalties === 1 ? '' : 's')"></span>
+              <span x-show="isNewBest()">· 🏆 new personal best!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- touch / focus controls -->
+        <div class="absolute bottom-3 left-3 flex gap-2" aria-label="Steering controls">
+          <button @pointerdown.prevent="steer(-1)" @pointerup="steer(0)" @pointerleave="steer(0)"
+                  aria-label="Steer left" tabindex="0"
+                  class="h-14 w-14 rounded-xl bg-ink-900/90! border border-sky-400/30! text-2xl text-sky-200 transition active:bg-sky-500/30! focus:outline-none focus:ring-2 focus:ring-sky-400">◀</button>
+          <button @pointerdown.prevent="steer(1)" @pointerup="steer(0)" @pointerleave="steer(0)"
+                  aria-label="Steer right" tabindex="0"
+                  class="h-14 w-14 rounded-xl bg-ink-900/90! border border-sky-400/30! text-2xl text-sky-200 transition active:bg-sky-500/30! focus:outline-none focus:ring-2 focus:ring-sky-400">▶</button>
+        </div>
+        <div class="absolute bottom-3 right-3 flex items-center gap-2">
+          <button x-show="status === 'idle' || status === 'finished'" @click="startRace()"
+                  aria-label="Start race" tabindex="0"
+                  class="rounded-xl bg-sky-500! px-5 py-3 font-bold text-ink-950! shadow-lg transition hover:bg-sky-400! focus:outline-none focus:ring-2 focus:ring-sky-300">
+            ⛷️ Race!
+          </button>
+          <span class="hidden sm:inline rounded-md bg-ink-900/70 border border-sky-400/10 px-3 py-1.5 text-[11px] text-sky-200/60">
+            ← → or A/D to steer
+          </span>
+        </div>
+      </main>
+
+      <!-- ══════════════════ SIDEBAR : lodge ══════════════════ -->
+      <aside class="w-full lg:w-96 shrink-0 overflow-y-auto border-t lg:border-t-0 lg:border-l border-sky-400/10 bg-ink-900/60 p-4 flex flex-col gap-4">
+
+        <!-- ════════ RIDER customization ════════ -->
+        <section class="rounded-xl border border-sky-400/20 bg-ink-800/60 p-4" aria-labelledby="rider-title">
+          <h2 id="rider-title" class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-sky-300">
+            <span class="text-lg">🧑‍🦯</span> Your rider
+          </h2>
+          <div class="mt-3 flex items-center gap-3">
+            <div class="flex h-16 w-16 items-center justify-center rounded-2xl border-2 text-3xl transition"
+                 :style="'background:' + app.avatar.suit + '22; border-color:' + app.avatar.suit"
+                 role="img" :aria-label="'Rider avatar ' + app.avatar.emoji"
+                 x-text="app.avatar.emoji"></div>
+            <div class="text-xs text-sky-200/60">
+              <div>Suit <span class="font-mono text-sky-200" x-text="app.avatar.suit"></span></div>
+              <div>Gear <span class="font-mono text-sky-200" x-text="app.avatar.gear"></span></div>
+            </div>
+          </div>
+
+          <fieldset class="mt-3">
+            <legend class="text-[11px] uppercase tracking-wider text-sky-300/70">Character</legend>
+            <div class="mt-1 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Choose rider character">
+              <template x-for="e in EMOJIS" :key="e">
+                <button @click="app.avatar.emoji = e; saveApp()" role="radio"
+                        :aria-checked="app.avatar.emoji === e" tabindex="0"
+                        :class="app.avatar.emoji === e ? 'border-sky-400! bg-sky-500/20!' : 'border-sky-400/15! hover:border-sky-400/40!'"
+                        class="h-9 w-9 rounded-lg border bg-ink-900 text-lg transition focus:outline-none focus:ring-2 focus:ring-sky-400"
+                        x-text="e"></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <fieldset class="mt-3">
+            <legend class="text-[11px] uppercase tracking-wider text-sky-300/70">Suit color</legend>
+            <div class="mt-1 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Choose suit color">
+              <template x-for="c in SUITS" :key="c">
+                <button @click="app.avatar.suit = c; saveApp(); paintRider()" role="radio"
+                        :aria-checked="app.avatar.suit === c" tabindex="0"
+                        :aria-label="'Suit color ' + c"
+                        :class="app.avatar.suit === c ? 'ring-2 ring-white scale-110' : ''"
+                        :style="'background:' + c"
+                        class="h-7 w-7 rounded-full border border-white/20 transition focus:outline-none focus:ring-2 focus:ring-sky-400"></button>
+              </template>
+            </div>
+          </fieldset>
+
+          <fieldset class="mt-3">
+            <legend class="text-[11px] uppercase tracking-wider text-sky-300/70">Gear color</legend>
+            <div class="mt-1 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Choose gear color">
+              <template x-for="c in GEARS" :key="c">
+                <button @click="app.avatar.gear = c; saveApp(); paintRider()" role="radio"
+                        :aria-checked="app.avatar.gear === c" tabindex="0"
+                        :aria-label="'Gear color ' + c"
+                        :class="app.avatar.gear === c ? 'ring-2 ring-white scale-110' : ''"
+                        :style="'background:' + c"
+                        class="h-7 w-7 rounded-full border border-white/20 transition focus:outline-none focus:ring-2 focus:ring-sky-400"></button>
+              </template>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- ════════ Disciplines ════════ -->
+        <section class="rounded-xl border border-sky-400/20 bg-ink-800/60 p-4" aria-labelledby="disc-title">
+          <h2 id="disc-title" class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-sky-300">
+            <span class="text-lg">🏔️</span> Disciplines
+          </h2>
+          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Choose race discipline">
+            <template x-for="d in DISCIPLINES" :key="d.id">
+              <button @click="selectDiscipline(d.id)" role="radio" tabindex="0"
+                      :aria-checked="app.disciplineId === d.id"
+                      :aria-label="d.label + ', ' + d.desc"
+                      :class="app.disciplineId === d.id
+                        ? 'border-sky-400! bg-gradient-to-br! from-sky-500/20! to-cyan-500/10!'
+                        : 'border-sky-400/15! hover:border-sky-400/40!'"
+                      class="rounded-lg border bg-ink-900/70 p-3 text-left transition focus:outline-none focus:ring-2 focus:ring-sky-400">
+                <div class="flex items-center gap-2">
+                  <span class="text-xl" x-text="d.emoji"></span>
+                  <span class="text-sm font-bold text-white" x-text="d.label"></span>
+                </div>
+                <div class="mt-0.5 text-[11px] text-sky-200/60" x-text="d.desc"></div>
+                <div class="mt-1 font-mono text-[10px] text-amber-300/90"
+                     x-text="'PB ' + (bestTime(d.id) || '--:--')"></div>
+              </button>
+            </template>
+          </div>
+        </section>
+
+        <!-- ════════ Results history ════════ -->
+        <section class="rounded-xl border border-sky-400/20 bg-ink-800/60 p-4" aria-labelledby="results-title" tabindex="-1" x-ref="resultsPanel">
+          <h2 id="results-title" class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-sky-300">
+            <span class="text-lg">🏆</span> Results history
+          </h2>
+          <p x-show="app.results.length === 0" class="mt-3 text-xs text-sky-200/50">
+            No races yet — pick a discipline and hit <span class="text-sky-300 font-bold">Race!</span> ⛷️
+          </p>
+          <table x-show="app.results.length > 0" class="mt-3 w-full text-left text-xs">
+            <caption class="sr-only">Your race results, most recent first</caption>
+            <thead>
+              <tr class="text-sky-300/60">
+                <th scope="col" class="py-1 font-medium">#</th>
+                <th scope="col" class="py-1 font-medium">Discipline</th>
+                <th scope="col" class="py-1 font-medium">Time</th>
+                <th scope="col" class="py-1 font-medium text-right">Missed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(r, i) in recentResults" :key="r.at">
+                <tr class="border-t border-sky-400/10" :class="isBest(r) ? 'text-amber-300' : 'text-sky-100/80'">
+                  <td class="py-1.5" x-text="isBest(r) ? '🏆' : (i + 1)"></td>
+                  <td class="py-1.5" x-text="disciplineLabel(r.discipline)"></td>
+                  <td class="py-1.5 font-mono" x-text="fmt(r.time)"></td>
+                  <td class="py-1.5 text-right" x-text="r.penalties"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </section>
+
+        <p class="mt-auto pb-2 text-center text-[11px] text-sky-200/40">
+          Made with ♥︎ by <a class="text-sky-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+          <br/>No cookies stored. We prefer to <a class="text-sky-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js MiniSki Component for eVias Playhouse
+   *
+   * A winter skiing & snowboard racing game.
+   * - 4 disciplines : Slalom (ski), Slalom (snowboard), Giant (ski), Short-Track (snowboard)
+   * - 3rd person 3D chase camera over a snowy mountain course
+   * - rider avatar customization + results history in localStorage
+   *
+   * - x-data="miniSki"
+   **/
+  const MINISKI_KEY = 'evias/playhouse/miniski/v1';
+  document.addEventListener('alpine:init', () => {
+
+    // NOTE: This structure is intentionally external to the x-data component,
+    // because it permits to reduce incompatibilities between 3js and alpine.
+    const T = {
+      renderer:null, scene:null, camera:null, clock:null,
+      rider:null, gates:[], trees:[], snow:null,
+      steer:0, speed:0, posZ:0, posX:0, elapsed:0, nextGate:0,
+      racing:false, lastFrame:0, courseLen:0,
+    };
+
+    const EMOJIS = ['⛷️','🏂','🐧','🐻‍❄️','🦌','🧙','🤖','👽'];
+    const SUITS  = ['#38bdf8','#f43f5e','#22c55e','#eab308','#a855f7','#f97316','#e2e8f0','#14b8a6'];
+    const GEARS  = ['#f43f5e','#38bdf8','#eab308','#22c55e','#a855f7','#f97316','#111827','#e2e8f0'];
+
+    const DISCIPLINES = [
+      { id:'slalom-ski',      label:'Slalom · Ski',       emoji:'⛷️', desc:'Tight gates, quick turns',  gates:18, spacing:26, width:9,  speed:26, amp:9,  board:false },
+      { id:'slalom-snowboard',label:'Slalom · Snowboard', emoji:'🏂', desc:'Carve the red & blue',      gates:16, spacing:28, width:10, speed:24, amp:10, board:true  },
+      { id:'giant-ski',       label:'Giant · Ski',        emoji:'🏔️', desc:'Wide arcs, high speed',     gates:14, spacing:36, width:13, speed:34, amp:14, board:false },
+      { id:'shorttrack-snowboard', label:'Short-Track · Snowboard', emoji:'🏁', desc:'Sprint & bank the turns', gates:12, spacing:22, width:11, speed:30, amp:12, board:true },
+    ];
+
+    Alpine.data('miniSki', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        avatar: { emoji:'⛷️', suit: SUITS[0], gear: GEARS[0] },
+        disciplineId: 'slalom-ski',
+        results: [],
+        lastAt: null,
+      },
+      lastRunAt: null,
+      app: null,
+
+      // non-persisted race state (mirrored from T for the HUD)
+      status: 'idle',        // idle | countdown | racing | finished
+      countdown: 3,
+      gatesPassed: 0,
+      penalties: 0,
+      elapsedMs: 0,
+      finishedTime: null,
+
+      EMOJIS, SUITS, GEARS, DISCIPLINES,
+
+      // ── getters ───────────────────────────────────────────
+      get discipline() {
+        return DISCIPLINES.find(d => d.id === this.app.disciplineId) || DISCIPLINES[0];
+      },
+      get recentResults() {
+        return [...this.app.results].sort((a,b) => b.at - a.at).slice(0, 10);
+      },
+      get clock() {
+        const ms = this.status === 'finished' ? this.finishedTime : this.elapsedMs;
+        return this.fmt(ms);
+      },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+
+        this.initScene3D();
+        this.buildCourse(this.discipline);
+        this.paintRider();
+
+        window.addEventListener('keydown', e => this.onKey(e, 1));
+        window.addEventListener('keyup',   e => this.onKey(e, 0));
+        window.addEventListener('resize', () => this.onResize());
+
+        const loop = (ts) => {
+          requestAnimationFrame(loop);
+          this.render(ts);
+        };
+        requestAnimationFrame(loop);
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        // custom app state (deep-ish clone : avatar must not be shared by reference)
+        let app = Object.assign({}, this.EMPTY, { avatar: Object.assign({}, this.EMPTY.avatar), results: [] });
+        try {
+          const saved = JSON.parse(localStorage.getItem(MINISKI_KEY) || '{}');
+          app = Object.assign(app, saved, { avatar: Object.assign({}, this.EMPTY.avatar, saved.avatar || {}) });
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.results = [];
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(MINISKI_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY, { avatar: Object.assign({}, this.EMPTY.avatar), results: [] });
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.paintRider();
+        this.resetRace();
+      },
+
+      // ── helpers ───────────────────────────────────────────
+      fmt(ms) {
+        if (ms == null) return '--:--';
+        const s = ms / 1000;
+        const m = Math.floor(s / 60);
+        return m + ':' + (s - m*60).toFixed(2).padStart(5, '0');
+      },
+
+      disciplineLabel(id) {
+        const d = DISCIPLINES.find(d => d.id === id);
+        return d ? d.label : id;
+      },
+
+      bestTime(disciplineId) {
+        if (!disciplineId) return null;
+        const times = this.app.results.filter(r => r.discipline === disciplineId).map(r => r.time);
+        return times.length ? this.fmt(Math.min(...times)) : null;
+      },
+
+      isBest(r) {
+        const times = this.app.results.filter(x => x.discipline === r.discipline).map(x => x.time);
+        return times.length && r.time === Math.min(...times);
+      },
+
+      isNewBest() {
+        if (this.finishedTime == null) return false;
+        const times = this.app.results
+          .filter(r => r.discipline === this.discipline.id && r.at !== this.lastRunAt)
+          .map(r => r.time);
+        return !times.length || this.finishedTime < Math.min(...times);
+      },
+
+      selectDiscipline(id) {
+        this.app.disciplineId = id;
+        this.saveApp();
+        this.resetRace();
+        this.buildCourse(this.discipline);
+      },
+
+      // ── race flow ─────────────────────────────────────────
+      startRace() {
+        this.resetRace();
+        this.buildCourse(this.discipline);
+        this.status = 'countdown';
+        this.countdown = 3;
+
+        const tick = () => {
+          if (this.countdown > 1) {
+            this.countdown--;
+            setTimeout(tick, 800);
+          } else {
+            setTimeout(() => {
+              this.status = 'racing';
+              T.racing = true;
+              T.lastFrame = performance.now();
+            }, 400);
+          }
+        };
+        setTimeout(tick, 800);
+      },
+
+      resetRace() {
+        this.status = 'idle';
+        this.countdown = 3;
+        this.gatesPassed = 0;
+        this.penalties = 0;
+        this.elapsedMs = 0;
+        this.finishedTime = null;
+        T.racing = false;
+        T.steer = 0;
+        T.speed = 0;
+        T.elapsed = 0;
+        T.nextGate = 0;
+        T.posZ = 0;
+        T.posX = 0;
+        if (T.rider) {
+          T.rider.position.set(0, 0, 0);
+          T.rider.rotation.set(0, 0, 0);
+        }
+      },
+
+      finishRace() {
+        T.racing = false;
+        this.status = 'finished';
+        this.finishedTime = Math.round(T.elapsed + this.penalties * 1000);
+
+        this.app.results.push({
+          discipline: this.discipline.id,
+          time: this.finishedTime,
+          penalties: this.penalties,
+          at: Date.now(),
+        });
+        this.lastRunAt = this.app.results[this.app.results.length-1].at;
+        this.saveApp();
+
+        // focus the results panel so the user's attention moves there
+        this.$nextTick(() => this.$refs.resultsPanel && this.$refs.resultsPanel.focus());
+      },
+
+      onKey(e, down) {
+        if (e.repeat) return;
+        const k = e.key.toLowerCase();
+        if (['arrowleft','a'].includes(k)) { T.steer = down ? -1 : (T.steer === -1 ? 0 : T.steer); e.preventDefault(); }
+        if (['arrowright','d'].includes(k)) { T.steer = down ? 1 : (T.steer === 1 ? 0 : T.steer); e.preventDefault(); }
+        if (down && k === 'enter' && (this.status === 'idle' || this.status === 'finished')) this.startRace();
+      },
+
+      steer(dir) { T.steer = dir; },
+
+      // ── 3D scene ──────────────────────────────────────────
+      initScene3D() {
+        const el = document.getElementById('viewport');
+        T.renderer = new THREE.WebGLRenderer({ antialias: true });
+        T.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        T.renderer.setSize(el.clientWidth, el.clientHeight);
+        el.appendChild(T.renderer.domElement);
+
+        T.scene = new THREE.Scene();
+        T.scene.background = new THREE.Color(0xa8d8ef); // winter sky
+        T.scene.fog = new THREE.Fog(0xa8d8ef, 60, 220);
+
+        T.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 500);
+
+        // lights : cold sun + soft sky fill
+        T.scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x3a4a5a, 0.9));
+        const sun = new THREE.DirectionalLight(0xfff4e0, 0.9);
+        sun.position.set(30, 60, 20);
+        T.scene.add(sun);
+
+        // snowy slope : long plane running towards -Z
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(140, 900, 40, 160),
+          new THREE.MeshLambertMaterial({ color: 0xf4f9fd })
+        );
+        ground.rotation.x = -Math.PI/2;
+        ground.position.z = -300;
+        // gentle powder bumps
+        const pos = ground.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          pos.setZ(i, Math.sin(pos.getX(i)*0.35) * Math.cos(pos.getY(i)*0.22) * 0.9 + Math.random()*0.3);
+        }
+        pos.needsUpdate = true;
+        ground.geometry.computeVertexNormals();
+        T.scene.add(ground);
+
+        // piste edges : darker side snow
+        const edgeMat = new THREE.MeshLambertMaterial({ color: 0xd7e9f5 });
+        for (const side of [-1, 1]) {
+          const edge = new THREE.Mesh(new THREE.BoxGeometry(26, 1.2, 900), edgeMat);
+          edge.position.set(side * 33, 0.4, -300);
+          T.scene.add(edge);
+        }
+
+        // pine trees along the piste
+        const trunkMat = new THREE.MeshLambertMaterial({ color: 0x5b3a1e });
+        const leafMat  = new THREE.MeshLambertMaterial({ color: 0x1f6b3a });
+        const snowMat  = new THREE.MeshLambertMaterial({ color: 0xffffff });
+        for (let i = 0; i < 90; i++) {
+          const tree = new THREE.Group();
+          const h = 4 + Math.random()*5;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 1.6, 6), trunkMat);
+          trunk.position.y = 0.8;
+          tree.add(trunk);
+          for (let c = 0; c < 3; c++) {
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(2.2 - c*0.55, 2.4, 7), c === 2 ? snowMat : leafMat);
+            cone.position.y = 1.8 + c*1.7;
+            tree.add(cone);
+          }
+          const side = Math.random() > 0.5 ? 1 : -1;
+          tree.position.set(side * (24 + Math.random()*26), 0, -(i*11 + Math.random()*8));
+          tree.scale.setScalar(0.8 + Math.random()*0.6);
+          T.scene.add(tree);
+          T.trees.push(tree);
+        }
+
+        // distant mountain silhouettes
+        const mtnMat = new THREE.MeshLambertMaterial({ color: 0xb9d4e8 });
+        for (let i = 0; i < 8; i++) {
+          const mtn = new THREE.Mesh(new THREE.ConeGeometry(26 + Math.random()*22, 34 + Math.random()*26, 5), mtnMat);
+          mtn.position.set(-140 + i*42 + Math.random()*14, 8, -480 - Math.random()*120);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(9, 9, 5), snowMat);
+          cap.position.y = mtn.geometry.parameters.height/2 - 4;
+          mtn.add(cap);
+          T.scene.add(mtn);
+        }
+
+        // rider : simple 3rd person figure
+        T.rider = new THREE.Group();
+        T.scene.add(T.rider);
+
+        // powder snow particles
+        const pGeo = new THREE.BufferGeometry();
+        const pCount = 400;
+        const pPos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          pPos[i*3]   = (Math.random()-0.5) * 60;
+          pPos[i*3+1] = Math.random() * 24;
+          pPos[i*3+2] = -Math.random() * 120;
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        T.snow = new THREE.Points(pGeo, new THREE.PointsMaterial({
+          color: 0xffffff, size: 0.35, transparent: true, opacity: 0.85,
+        }));
+        T.scene.add(T.snow);
+
+        // keep canvas sized with the viewport (x-cloak may hide body at init → 0x0 canvas)
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => this.onResize()).observe(el);
+        }
+        this.onResize();
+        requestAnimationFrame(() => this.onResize());
+      },
+
+      buildCourse(disc) {
+        // clear previous gates
+        for (const g of T.gates) T.scene.remove(g.group);
+        T.gates = [];
+
+        const poleMatA = new THREE.MeshLambertMaterial({ color: 0xe11d48 }); // red
+        const poleMatB = new THREE.MeshLambertMaterial({ color: 0x2563eb }); // blue
+        const flagMatA = new THREE.MeshLambertMaterial({ color: 0xe11d48, side: THREE.DoubleSide });
+        const flagMatB = new THREE.MeshLambertMaterial({ color: 0x2563eb, side: THREE.DoubleSide });
+
+        for (let i = 0; i < disc.gates; i++) {
+          const z = -(30 + i * disc.spacing);
+          const x = Math.sin(i * 0.9) * disc.amp;
+          const group = new THREE.Group();
+          group.position.set(x, 0, z);
+
+          const half = disc.width / 2;
+          const matP = i % 2 ? poleMatB : poleMatA;
+          const matF = i % 2 ? flagMatB : flagMatA;
+
+          for (const side of [-1, 1]) {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 8), matP);
+            pole.position.set(side * half, 1.2, 0);
+            group.add(pole);
+            const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.1), matF);
+            flag.position.set(side * half, 2.0, side * 0.15);
+            group.add(flag);
+          }
+
+          T.scene.add(group);
+          T.gates.push({ group, z, x, half, passed:false });
+        }
+
+        // finish line
+        T.courseLen = 30 + disc.gates * disc.spacing + 12;
+        const finish = new THREE.Group();
+        finish.position.set(0, 0.05, -T.courseLen);
+        const banner = new THREE.Mesh(
+          new THREE.PlaneGeometry(20, 2.4),
+          new THREE.MeshBasicMaterial({ color: 0x111827, side: THREE.DoubleSide })
+        );
+        banner.position.y = 3.4;
+        finish.add(banner);
+        for (let c = 0; c < 10; c++) {
+          const cell = new THREE.Mesh(
+            new THREE.PlaneGeometry(2, 0.8),
+            new THREE.MeshBasicMaterial({ color: c % 2 ? 0xffffff : 0x111827 })
+          );
+          cell.rotation.x = -Math.PI/2;
+          cell.position.set(-9 + c*2, 0.06, 0);
+          finish.add(cell);
+        }
+        T.scene.add(finish);
+        T.finish = finish;
+      },
+
+      paintRider() {
+        if (!T.rider) return;
+        // rebuild rider figure with current avatar colors
+        while (T.rider.children.length) T.rider.remove(T.rider.children[0]);
+
+        const suit = new THREE.MeshLambertMaterial({ color: new THREE.Color(this.app.avatar.suit) });
+        const gear = new THREE.MeshLambertMaterial({ color: new THREE.Color(this.app.avatar.gear) });
+        const skin = new THREE.MeshLambertMaterial({ color: 0xf1c9a5 });
+
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.46, 1.2, 8), suit);
+        body.position.y = 1.15;
+        T.rider.add(body);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), skin);
+        head.position.y = 2.05;
+        T.rider.add(head);
+
+        const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.37, 12, 12, 0, Math.PI*2, 0, Math.PI/2), gear);
+        helmet.position.y = 2.08;
+        T.rider.add(helmet);
+
+        // skis or snowboard
+        const gearGeo = this.discipline.board
+          ? new THREE.BoxGeometry(0.5, 0.08, 2.4)
+          : new THREE.BoxGeometry(0.18, 0.08, 2.2);
+        if (this.discipline.board) {
+          const board = new THREE.Mesh(gearGeo, gear);
+          board.position.y = 0.06;
+          T.rider.add(board);
+        } else {
+          for (const side of [-1, 1]) {
+            const ski = new THREE.Mesh(gearGeo, gear);
+            ski.position.set(side * 0.28, 0.06, 0);
+            T.rider.add(ski);
+          }
+        }
+
+        // poles for skiers
+        if (!this.discipline.board) {
+          const poleMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+          for (const side of [-1, 1]) {
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), poleMat);
+            pole.position.set(side * 0.55, 1.0, -0.25);
+            pole.rotation.x = 0.35;
+            T.rider.add(pole);
+          }
+        }
+      },
+
+      onResize() {
+        const el = document.getElementById('viewport');
+        if (!el || !T.renderer) return;
+        T.renderer.setSize(el.clientWidth, el.clientHeight);
+        T.camera.aspect = el.clientWidth / el.clientHeight;
+        T.camera.updateProjectionMatrix();
+      },
+
+      render(ts) {
+        if (!T.renderer) return;
+
+        // self-heal canvas size in case the viewport was hidden at init time
+        const el = document.getElementById('viewport');
+        if (el && el.clientWidth > 0) {
+          const size = T.renderer.getSize(new THREE.Vector2());
+          if (size.x !== el.clientWidth || size.y !== el.clientHeight) this.onResize();
+        }
+
+        const dt = Math.min(0.05, (ts - T.lastFrame) / 1000 || 0);
+        T.lastFrame = ts;
+
+        const disc = this.discipline;
+
+        if (T.racing) {
+          T.elapsed += dt * 1000;
+          this.elapsedMs = Math.round(T.elapsed);
+
+          // steering & carving feel
+          const lean = disc.board ? 1.25 : 1.0; // snowboarders carve wider
+          T.posX += T.steer * dt * disc.speed * 0.55 * lean;
+          T.posX = Math.max(-26, Math.min(26, T.posX));
+          T.posZ -= dt * disc.speed;
+
+          T.rider.position.set(T.posX, 0, T.posZ);
+          T.rider.rotation.z = -T.steer * 0.45;
+          T.rider.rotation.y = -T.steer * 0.25;
+
+          // gate pass / miss detection
+          while (T.nextGate < T.gates.length && T.posZ < T.gates[T.nextGate].z) {
+            const g = T.gates[T.nextGate];
+            if (!g.passed) {
+              g.passed = true;
+              if (Math.abs(T.posX - g.x) <= g.half + 0.6) {
+                this.gatesPassed++;
+              } else {
+                this.penalties++;
+              }
+            }
+            T.nextGate++;
+          }
+
+          // finish
+          if (T.posZ <= -T.courseLen) this.finishRace();
+        }
+
+        // idle drift preview : slow camera orbit around start gate
+        if (this.status === 'idle' && T.rider) {
+          T.rider.rotation.y = Math.sin(ts/1600) * 0.35;
+        }
+
+        // third-person chase camera
+        if (this.status === 'racing' || this.status === 'finished') {
+          const back = 13, up = 7.5;
+          T.camera.position.set(T.posX * 0.7, up, T.posZ + back);
+          T.camera.lookAt(T.posX, 1.2, T.posZ - 8);
+        } else {
+          const a = ts/4200;
+          T.camera.position.set(Math.sin(a)*16, 8.5, 14 + Math.cos(a)*6);
+          T.camera.lookAt(0, 1.5, -18);
+        }
+
+        // powder drift
+        if (T.snow) {
+          const p = T.snow.geometry.attributes.position;
+          for (let i = 0; i < p.count; i++) {
+            let y = p.getY(i) - dt * 3.2;
+            if (y < 0) y = 24;
+            p.setY(i, y);
+          }
+          p.needsUpdate = true;
+          T.snow.position.set(T.posX * 0.4, 0, T.posZ - 40);
+        }
+
+        T.renderer.render(T.scene, T.camera);
+      },
+    }));
+  });
+  </script>
+</body>
+</html>
