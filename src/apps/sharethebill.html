@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShareTheBill - Split Bills with Friends &amp; Colleagues</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#10b981">
+  <meta name="description" content="ShareTheBill helps friends and colleagues split restaurant bills and group payments fairly. Create a bill, pick who's in, send everyone their payment link — done in seconds!">
+  <meta name="keywords" content="bill sharing, split the bill, group payments, restaurant bill splitter, share expenses, friends, colleagues">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ShareTheBill">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/sharethebill">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ShareTheBill - Split Bills with Friends &amp; Colleagues">
+  <meta property="og:title" content="ShareTheBill - Split Bills with Friends &amp; Colleagues">
+  <meta property="og:description" content="ShareTheBill helps friends and colleagues split restaurant bills and group payments fairly. Create a bill, pick who's in, send everyone their payment link — done in seconds!">
+  <meta property="og:url" content="https://play.evi.as/app/sharethebill">
+  <meta property="og:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ShareTheBill - Split Bills with Friends &amp; Colleagues">
+  <meta name="twitter:description" content="ShareTheBill helps friends and colleagues split restaurant bills and group payments fairly. Create a bill, pick who's in, send everyone their payment link — done in seconds!">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "ShareTheBill - Split Bills with Friends & Colleagues",
+    "url": "https://play.evi.as/app/sharethebill",
+    "description": "ShareTheBill helps friends and colleagues split restaurant bills and group payments fairly. Create a bill, pick who's in, send everyone their payment link.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#10b98155;border-radius:4px}
+  .receipt{--notch:8px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--notch)),calc(100% - var(--notch)/1.6) 100%,calc(100% - var(--notch)/1.6) calc(100% - var(--notch)),calc(100% - var(--notch)) calc(100% - var(--notch)),calc(100% - var(--notch)) 100%,var(--notch) 100%,var(--notch) calc(100% - var(--notch)),0 calc(100% - var(--notch)))}
+  .perf{background-image:linear-gradient(to right,transparent 49%,#6b7280 49%,#6b7280 51%,transparent 51%);background-size:10px 2px;background-repeat:repeat-x}
+  .stamp{transform:rotate(-12deg);box-shadow:0 0 0 3px currentColor inset}
+  </style>
+</head>
+<body
+  x-data="shareTheBill()"
+  class="min-h-screen bg-space-950 font-sans text-slate-200 antialiased"
+>
+  <div class="flex min-h-screen flex-col">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-emerald-500/20! bg-space-900/80 px-4 py-3 backdrop-blur sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br! from-emerald-500! to-teal-400! text-lg shadow-glow-pink" aria-hidden="true">🧾</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">Share<span class="text-emerald-400">TheBill</span></h1>
+          <p class="text-[11px] text-emerald-300/70 -mt-0.5">Split fairly, stay friends</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-slate-500">
+          <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+        </div>
+        <div x-show="!isPayer" x-cloak class="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-space-800 px-3 py-1.5" title="Your assigned player ID">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          <span class="font-mono text-xs text-emerald-200!" x-text="'ID: ' + $store.guest.userId"></span>
+          <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════
+         PAYER MODE — opened from a payment link in an e-mail.
+         Self-contained: the bill travels inside the link itself.
+         ══════════════════════════════════════════════════════ -->
+    <main x-show="isPayer" x-cloak class="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-10">
+
+      <template x-if="payerBill">
+        <div class="w-full">
+          <!-- paper receipt for the payer -->
+          <article class="receipt relative rotate-[-1deg] bg-stone-100 text-stone-800 shadow-2xl" aria-label="Your share of the bill">
+            <!-- PAID stamp -->
+            <div x-show="payerBill.paid" x-transition class="stamp absolute right-4 top-16 z-10 select-none border-4 border-emerald-700 px-4 py-1 font-mono text-2xl font-black uppercase tracking-widest text-emerald-700" aria-label="Paid">Paid</div>
+
+            <div class="px-5 pb-3 pt-5 text-center">
+              <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-stone-400">ShareTheBill · Your share</p>
+              <h2 class="mt-1 font-display text-lg font-bold text-stone-900" x-text="payerBill.title"></h2>
+              <p class="font-mono text-[10px] text-stone-400" x-text="payerBill.date + '  ·  Nº ' + payerBill.id.toUpperCase()"></p>
+            </div>
+
+            <div class="perf mx-5" role="presentation"></div>
+
+            <div class="px-5 py-3 font-mono text-[11px] text-stone-700">
+              <div class="flex justify-between border-b border-dotted border-stone-300 py-1.5"><span>YOUR E-MAIL</span><span class="font-bold text-stone-900" x-text="payerBill.email"></span></div>
+              <div class="flex justify-between border-b border-dotted border-stone-300 py-1.5"><span>GROUP SIZE</span><span x-text="payerBill.count + ' people (incl. organizer)'"></span></div>
+              <div class="flex justify-between border-b border-dotted border-stone-300 py-1.5"><span>TOTAL BILL</span><span x-text="formatMoney(payerBill.total)"></span></div>
+              <div class="flex justify-between py-1.5 text-base font-bold text-stone-900"><span>YOU PAY</span><span class="text-emerald-700" x-text="formatMoney(payerBill.share)"></span></div>
+            </div>
+
+            <div class="perf mx-5" role="presentation"></div>
+
+            <!-- payment flow -->
+            <div class="px-5 py-4">
+              <template x-if="!payerBill.paid">
+                <div>
+                  <p class="mb-3 text-center font-mono text-[10px] text-stone-400">Choose how you want to settle your share:</p>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button @click="payShare('card')" class="rounded-lg bg-stone-900 py-2.5 text-xs font-bold text-stone-100 transition hover:bg-stone-700">💳 Card</button>
+                    <button @click="payShare('bank')" class="rounded-lg border-2 border-stone-900 py-2.5 text-xs font-bold text-stone-900 transition hover:bg-stone-200">🏦 Bank app</button>
+                  </div>
+                  <p x-show="payError" x-text="payError" role="alert" class="mt-2 rounded bg-red-100 px-2 py-1 text-center font-mono text-[10px] text-red-700"></p>
+                </div>
+              </template>
+
+              <template x-if="payerBill.paid">
+                <div class="text-center">
+                  <p class="font-mono text-xs text-emerald-700">✓ Settled via <span x-text="payerBill.method"></span> — thanks!</p>
+                  <a :href="paidMailto()" class="mt-3 inline-block rounded-lg bg-stone-900 px-4 py-2 text-xs font-bold text-stone-100 transition hover:bg-stone-700">✉ Notify the organizer</a>
+                  <button @click="leavePayer()" class="mt-3 block w-full font-mono text-[10px] text-stone-400 underline transition hover:text-stone-600">Open the ShareTheBill app instead</button>
+                </div>
+              </template>
+            </div>
+
+            <div class="flex items-center justify-center border-t border-dashed border-stone-300 px-5 py-2">
+              <p class="font-mono text-[9px] text-stone-400">THANK YOU · COME AGAIN!</p>
+            </div>
+          </article>
+
+          <p class="mt-4 text-center text-[11px] text-slate-500">You were invited to pay your share of this bill. No account needed.</p>
+        </div>
+      </template>
+
+      <!-- invalid / tampered link -->
+      <template x-if="!payerBill">
+        <div class="text-center">
+          <p class="text-4xl" aria-hidden="true">🤷</p>
+          <h2 class="mt-3 font-display text-lg font-bold text-white">This payment link looks torn…</h2>
+          <p class="mt-1 text-sm text-slate-400">The link is incomplete or invalid. Ask the person who sent it to resend it.</p>
+          <button @click="leavePayer()" class="mt-4 rounded-lg border border-emerald-400/60 bg-emerald-500/15 px-4 py-2 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/30">Open ShareTheBill</button>
+        </div>
+      </template>
+    </main>
+
+    <!-- ══════════════════════════════════════════════════════
+         ORGANIZER MODE — the regular app
+         ══════════════════════════════════════════════════════ -->
+    <main x-show="!isPayer" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <!-- ══════════════════ INTRO / HERO ══════════════════ -->
+      <section class="rounded-2xl border border-emerald-500/20! bg-space-900/70 p-6 shadow-card sm:p-8" aria-labelledby="hero-title">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="mb-4 flex justify-center gap-3 text-4xl" aria-hidden="true">
+            <span class="animate-float" style="animation-delay:0s">🍽️</span>
+            <span class="animate-float" style="animation-delay:0.4s">🧾</span>
+            <span class="animate-float" style="animation-delay:0.8s">💸</span>
+            <span class="animate-float" style="animation-delay:1.2s">🤝</span>
+          </div>
+          <h2 id="hero-title" class="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Dinner was great.<br class="hidden sm:block" /> The math doesn't have to hurt.</h2>
+          <p class="mt-2 text-sm text-slate-400">Create a bill, pick who's in, and send everyone their own payment link. No awkward calculator moments at the table.</p>
+        </div>
+
+        <!-- quick stats -->
+        <div class="mx-auto mt-6 grid max-w-2xl grid-cols-3 gap-3 text-center" role="group" aria-label="Summary statistics">
+          <div class="rounded-xl border border-emerald-500/20 bg-space-800/60 p-3">
+            <p class="text-2xl font-bold text-emerald-300" x-text="app.contacts.length" aria-live="polite">0</p>
+            <p class="text-[11px] uppercase tracking-wider text-slate-500">Contacts</p>
+          </div>
+          <div class="rounded-xl border border-emerald-500/20 bg-space-800/60 p-3">
+            <p class="text-2xl font-bold text-emerald-300" x-text="app.bills.length" aria-live="polite">0</p>
+            <p class="text-[11px] uppercase tracking-wider text-slate-500">Bills</p>
+          </div>
+          <div class="rounded-xl border border-emerald-500/20 bg-space-800/60 p-3">
+            <p class="text-2xl font-bold text-emerald-300" x-text="formatMoney(totalShared())" aria-live="polite">0.00</p>
+            <p class="text-[11px] uppercase tracking-wider text-slate-500">Total shared</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════ TWO-COLUMN WORKSPACE ══════════════════ -->
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+
+        <!-- ════════ LEFT: CREATE BILL ════════ -->
+        <section class="rounded-2xl border border-emerald-500/20! bg-space-900/70 p-5 shadow-card lg:col-span-3 sm:p-6" aria-labelledby="newbill-title">
+          <h2 id="newbill-title" class="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-emerald-300">
+            <span aria-hidden="true">➕</span> Create a new bill
+          </h2>
+
+          <form @submit.prevent="createBill()" class="space-y-4" aria-describedby="newbill-help">
+            <p id="newbill-help" class="text-xs text-slate-500">Enter the total amount, then tick everyone who was there — you are always counted too. The bill is split equally.</p>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="sm:col-span-2">
+                <label for="bill-title" class="text-xs text-slate-400">What's it for?</label>
+                <input id="bill-title" x-model.trim="app.form.title" type="text" required maxlength="60" placeholder="Pizza night 🍕"
+                       class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-space-800/70 px-3 py-2 text-sm text-slate-200 placeholder-slate-500 outline-none transition focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/40">
+              </div>
+              <div>
+                <label for="bill-amount" class="text-xs text-slate-400">Total amount (€)</label>
+                <input id="bill-amount" x-model.number="app.form.amount" type="number" min="0.01" step="0.01" required placeholder="84.50"
+                       class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-space-800/70 px-3 py-2 text-sm text-slate-200 placeholder-slate-500 outline-none transition focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/40">
+              </div>
+            </div>
+
+            <!-- participant picker -->
+            <fieldset class="rounded-xl border border-emerald-500/20 bg-space-800/40 p-3">
+              <legend class="px-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">Who's in?</legend>
+
+              <p x-show="app.contacts.length === 0" class="py-2 text-xs text-slate-500">
+                No contacts yet — add friends in the <a href="#contacts" class="text-emerald-300 underline hover:text-emerald-200">Contacts panel</a> first.
+              </p>
+
+              <div x-show="app.contacts.length > 0" class="flex flex-wrap gap-2">
+                <template x-for="c in app.contacts" :key="c.id">
+                  <button type="button"
+                          @click="toggleParticipant(c.id)"
+                          role="checkbox"
+                          :aria-checked="app.form.participants.includes(c.id)"
+                          :class="app.form.participants.includes(c.id)
+                            ? 'bg-emerald-500! text-space-950! border-emerald-400! font-bold'
+                            : 'bg-space-800 text-slate-300 border-emerald-500/20 hover:border-emerald-400/60'"
+                          class="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition">
+                    <span class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold"
+                          :class="app.form.participants.includes(c.id) ? 'bg-space-950/30 text-white' : 'bg-emerald-500/20 text-emerald-300'"
+                          x-text="initials(c.name)" aria-hidden="true"></span>
+                    <span x-text="c.name"></span>
+                    <span x-show="app.form.participants.includes(c.id)" aria-hidden="true">✓</span>
+                  </button>
+                </template>
+              </div>
+
+              <!-- live split preview -->
+              <div x-show="app.form.participants.length > 0 && app.form.amount > 0" x-transition class="mt-3 flex items-center justify-between rounded-lg bg-emerald-500/10 px-3 py-2 text-sm" aria-live="polite">
+                <span class="text-slate-300">
+                  <span class="font-bold text-emerald-300" x-text="app.form.participants.length + 1"></span> people (incl. you)
+                </span>
+                <span class="font-mono text-emerald-300">
+                  <span x-text="app.form.participants.length + 1"></span> × <span x-text="formatMoney(sharePerPerson())"></span>
+                </span>
+              </div>
+            </fieldset>
+
+            <button type="submit"
+                    :disabled="!(app.form.amount > 0)"
+                    class="w-full rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 py-2.5 font-bold text-space-950 text-sm transition hover:from-emerald-400 hover:to-teal-400 disabled:cursor-not-allowed disabled:opacity-40">
+              🧾 Print bill &amp; get payment links
+            </button>
+
+            <p x-show="message" x-text="message" role="status" class="rounded-md px-3 py-2 text-xs"
+               :class="messageType === 'error' ? 'bg-red-900/30 text-red-300' : 'bg-emerald-900/30 text-emerald-300'"></p>
+          </form>
+        </section>
+
+        <!-- ════════ RIGHT: CONTACTS ════════ -->
+        <section id="contacts" class="rounded-2xl border border-emerald-500/20! bg-space-900/70 p-5 shadow-card lg:col-span-2 sm:p-6" aria-labelledby="contacts-title">
+          <h2 id="contacts-title" class="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-emerald-300">
+            <span aria-hidden="true">👥</span> Your contacts
+          </h2>
+
+          <form @submit.prevent="addContact()" class="space-y-3">
+            <div>
+              <label for="contact-name" class="text-xs text-slate-400">Name</label>
+              <input id="contact-name" x-model.trim="app.contactForm.name" type="text" required maxlength="40" placeholder="Alice"
+                     class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-space-800/70 px-3 py-2 text-sm text-slate-200 placeholder-slate-500 outline-none transition focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/40">
+            </div>
+            <div>
+              <label for="contact-email" class="text-xs text-slate-400">E-mail <span class="text-slate-600">(only thing that matters)</span></label>
+              <input id="contact-email" x-model.trim="app.contactForm.email" type="email" required placeholder="alice@example.com"
+                     class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-space-800/70 px-3 py-2 text-sm text-slate-200 placeholder-slate-500 outline-none transition focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/40">
+            </div>
+            <button type="submit" class="w-full rounded-lg border border-emerald-400/60 bg-emerald-500/15 py-2 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/30">
+              Add contact
+            </button>
+          </form>
+
+          <ul class="mt-5 space-y-2" aria-label="List of contacts">
+            <template x-for="c in contactsSorted" :key="c.id">
+              <li class="flex items-center gap-2 rounded-lg bg-space-800/50 px-3 py-2 transition hover:bg-space-800">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500/40 to-teal-500/40 text-xs font-bold text-white" x-text="initials(c.name)" aria-hidden="true"></span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-slate-200" x-text="c.name"></p>
+                  <p class="truncate text-[11px] text-slate-500" x-text="c.email"></p>
+                </div>
+                <button @click="removeContact(c.id)" class="shrink-0 rounded p-1 text-slate-500 transition hover:text-red-400" :aria-label="'Remove contact ' + c.name" title="Remove">✕</button>
+              </li>
+            </template>
+          </ul>
+          <p x-show="app.contacts.length === 0" class="mt-3 text-center text-xs text-slate-500">Your table is empty — invite someone! 🪑</p>
+        </section>
+      </div>
+
+      <!-- ══════════════════ PAID RECEIPTS ══════════════════ -->
+      <section class="mt-8" aria-labelledby="paid-title" x-show="paidBills.length > 0" x-cloak>
+        <h2 id="paid-title" class="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-emerald-300">
+          <span aria-hidden="true">✅</span> Settled bills
+          <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300" x-text="paidBills.length"></span>
+        </h2>
+
+        <div class="columns-1 gap-6 md:columns-2 xl:columns-3">
+          <template x-for="paid in paidBills" :key="paid.id">
+            <article class="receipt mb-6 rotate-[0.5deg] break-inside-avoid bg-stone-100 text-stone-800 opacity-90 shadow-lg transition hover:rotate-0" :aria-label="'Paid receipt ' + paid.title">
+              <div class="relative px-5 pb-3 pt-5 text-center">
+                <div class="stamp absolute right-3 top-3 select-none border-4 border-emerald-700 px-3 py-0.5 font-mono text-xl font-black uppercase tracking-widest text-emerald-700" aria-label="Paid">Paid</div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-stone-400">ShareTheBill · Copy</p>
+                <h3 class="mt-1 font-display text-lg font-bold text-stone-900" x-text="paid.title"></h3>
+                <p class="font-mono text-[10px] text-stone-400" x-text="paid.date + '  ·  Nº ' + paid.id.toUpperCase()"></p>
+              </div>
+
+              <div class="perf mx-5" role="presentation"></div>
+
+              <div class="px-5 py-3 font-mono text-[11px] text-stone-700">
+                <div class="flex justify-between border-b border-dotted border-stone-300 py-1.5"><span>PAID BY</span><span class="truncate font-bold text-stone-900" x-text="paid.email"></span></div>
+                <div class="flex justify-between border-b border-dotted border-stone-300 py-1.5"><span>METHOD</span><span x-text="paid.method === 'card' ? '💳 Card' : '🏦 Bank app'"></span></div>
+                <div class="flex justify-between py-1.5 text-base font-bold text-stone-900"><span>AMOUNT</span><span class="text-emerald-700" x-text="formatMoney(paid.share)"></span></div>
+                <div class="flex justify-between font-mono text-[9px] text-stone-400"><span>PAID AT</span><span x-text="new Date(paid.paidAt).toLocaleString('en-GB')"></span></div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-dashed border-stone-300 px-5 py-2">
+                <p class="font-mono text-[9px] text-stone-400">THANK YOU · COME AGAIN!</p>
+                <button @click="removePaid(paid.id)" class="font-mono text-[9px] text-stone-400 transition hover:text-red-600" :aria-label="'Tear off and discard paid receipt ' + paid.title">TEAR OFF ✕</button>
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+
+      <!-- ══════════════════ PAPER RECEIPTS ══════════════════ -->
+      <section class="mt-8" aria-labelledby="receipts-title">
+        <h2 id="receipts-title" class="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-300">
+          <span aria-hidden="true">🖨️</span> Your printed bills
+        </h2>
+        <p x-show="app.bills.length === 0" class="text-xs text-slate-500">No bills printed yet. Your first split is one form away!</p>
+
+        <div class="columns-1 gap-6 md:columns-2 xl:columns-3">
+          <template x-for="bill in billsNewestFirst" :key="bill.id">
+            <article class="receipt mb-6 rotate-[-0.5deg] break-inside-avoid bg-stone-100 text-stone-800 shadow-lg transition hover:rotate-0" :aria-label="'Receipt ' + bill.title">
+              <!-- receipt header -->
+              <div class="px-5 pb-3 pt-5 text-center">
+                <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-stone-400">ShareTheBill · Original</p>
+                <h3 class="mt-1 font-display text-lg font-bold text-stone-900" x-text="bill.title"></h3>
+                <p class="font-mono text-[10px] text-stone-400" x-text="bill.date + '  ·  Nº ' + bill.id.toUpperCase()"></p>
+              </div>
+
+              <div class="perf mx-5" role="presentation"></div>
+
+              <!-- line items: one per participant -->
+              <ul class="px-5 py-3 font-mono text-[11px] text-stone-700" aria-label="Per-person shares">
+                <template x-for="p in bill.participants" :key="p.contactId">
+                  <li class="flex items-baseline justify-between gap-2 border-b border-dotted border-stone-300 py-1.5 last:border-0">
+                    <span class="truncate" x-text="emailOf(p.contactId)"></span>
+                    <span class="shrink-0 font-bold text-stone-900" x-text="formatMoney(bill.amount / (bill.participants.length + 1))"></span>
+                  </li>
+                </template>
+                <li class="flex items-baseline justify-between gap-2 py-1.5">
+                  <span class="truncate italic text-stone-500">you (organizer)</span>
+                  <span class="shrink-0 font-bold text-stone-900" x-text="formatMoney(bill.amount / (bill.participants.length + 1))"></span>
+                </li>
+              </ul>
+
+              <div class="perf mx-5" role="presentation"></div>
+
+              <!-- receipt totals -->
+              <div class="px-5 py-3 font-mono text-[11px]">
+                <div class="flex justify-between"><span>GUESTS</span><span x-text="bill.participants.length + 1"></span></div>
+                <div class="mt-1 flex justify-between text-base font-bold text-stone-900"><span>TOTAL</span><span x-text="formatMoney(bill.amount)"></span></div>
+                <div class="flex justify-between"><span>YOUR SHARE</span><span x-text="formatMoney(bill.amount / (bill.participants.length + 1))"></span></div>
+              </div>
+
+              <!-- barcode-ish footer -->
+              <div class="px-5 pb-4">
+                <div class="flex h-8 items-end justify-center gap-[2px]" aria-hidden="true">
+                  <template x-for="(b, i) in barHeights(bill.id)" :key="i">
+                    <span class="w-[3px] bg-stone-800" :style="'height:' + b + 'px'"></span>
+                  </template>
+                </div>
+                <div class="mt-2 space-y-1">
+                  <template x-for="p in bill.participants" :key="p.contactId">
+                    <div class="flex items-center gap-2">
+                      <button @click="copyLink(bill, p.contactId)" class="min-w-0 flex-1 truncate rounded bg-stone-200 px-2 py-1 text-left font-mono text-[10px] text-stone-600 transition hover:bg-stone-300" :aria-label="'Copy payment link for ' + nameOf(p.contactId)" title="Copy payment link">
+                        🔗 <span x-text="paymentLink(bill, p.contactId)"></span>
+                      </button>
+                      <a :href="mailtoLink(bill, p.contactId)" class="shrink-0 rounded bg-stone-800 px-2 py-1 text-[10px] font-bold text-stone-100 transition hover:bg-stone-700" :aria-label="'Send e-mail to ' + nameOf(p.contactId)">✉ Send</a>
+                    </div>
+                  </template>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-dashed border-stone-300 px-5 py-2">
+                <p class="font-mono text-[9px] text-stone-400">THANK YOU · COME AGAIN!</p>
+                <button @click="removeBill(bill.id)" class="font-mono text-[9px] text-stone-400 transition hover:text-red-600" :aria-label="'Tear off and discard receipt ' + bill.title">TEAR OFF ✕</button>
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+
+      <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
+        <p class="mb-2">
+          I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
+          If it's become part of your day, a coffee's worth of support keeps it alive. ☕
+        </p>
+        <p>
+          Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+        </p>
+        <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js ShareTheBill Component for eVias Playhouse
+   *
+   * - x-data="shareTheBill"
+   **/
+  const SHARETHEBILL_KEY = 'evias/playhouse/sharethebill/v1';
+  document.addEventListener('alpine:init', () => {
+
+    const BILL_FORM_EMPTY = { title: '', amount: null, participants: [] };
+    const CONTACT_FORM_EMPTY = { name: '', email: '' };
+
+    Alpine.data('shareTheBill', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        contacts: [],
+        bills: [],
+        form: Object.assign({}, BILL_FORM_EMPTY),
+        contactForm: Object.assign({}, CONTACT_FORM_EMPTY),
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+
+      // ── transient ui state (not persisted) ────────────────
+      message: '',
+      messageType: 'ok',
+
+      // ── payer mode (opened from a payment link) ───────────
+      isPayer: false,
+      payerBill: null,
+      payError: '',
+
+      get contactsSorted() {
+        return [...this.app.contacts].sort((a, b) => a.name.localeCompare(b.name));
+      },
+      get billsNewestFirst() {
+        return [...this.app.bills].sort((a, b) => b.createdAt - a.createdAt);
+      },
+      get paidBills() {
+        // settled receipts stored in this browser (sharethebill/v1/paid)
+        const paid = this.loadPaidBills();
+        return Object.entries(paid)
+          .map(([id, p]) => Object.assign({ id }, p))
+          .sort((a, b) => (b.paidAt || 0) - (a.paidAt || 0));
+      },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        // a payment link carries the whole bill inside the URL,
+        // so it works for anyone — no shared storage needed.
+        if (this.loadPayerBill()) {
+          this.isPayer = true;
+          return; // payer mode: no organizer state needed
+        }
+
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+      },
+
+      loadPayerBill() {
+        const q = new URLSearchParams(window.location.search);
+        if (!q.get('pay')) return false;
+
+        const total = parseFloat(q.get('total'));
+        const count = parseInt(q.get('count'), 10);
+        const share = parseFloat(q.get('share'));
+        if (!q.get('bill') || !q.get('title') || !(total > 0) || !(count > 0) || !(share > 0)) {
+          return false; // invalid / tampered link → payerBill stays null
+        }
+
+        // restore "paid" status from THIS browser's localStorage
+        const paid = this.loadPaidBills()[q.get('bill')] || null;
+
+        this.payerBill = {
+          id: q.get('bill'),
+          title: q.get('title'),
+          email: q.get('pay'),
+          total,
+          count,
+          share,
+          date: q.get('date') || '',
+          paid: !!paid,
+          method: paid ? paid.method : null,
+          paidAt: paid ? paid.paidAt : null,
+        };
+        return true;
+      },
+
+      loadPaidBills() {
+        try {
+          return JSON.parse(localStorage.getItem(SHARETHEBILL_KEY + '/paid') || '{}');
+        } catch(e) { return {}; }
+      },
+
+      leavePayer() {
+        this.isPayer = false;
+        this.app = this.loadApp();
+        window.location.href = window.location.origin + '/app/sharethebill';
+      },
+
+      // ── payment flow (simulated checkout) ─────────────────
+      payShare(method) {
+        this.payError = '';
+
+        // simulated checkout: confirm dialog stands in for a PSP redirect
+        const ok = window.confirm(
+          'Confirm payment of ' + this.formatMoney(this.payerBill.share) +
+          ' for "' + this.payerBill.title + '" via ' + (method === 'card' ? 'card' : 'bank app') + '?'
+        );
+        if (!ok) return;
+
+        this.payerBill.paid = true;
+        this.payerBill.method = method;
+        this.payerBill.paidAt = new Date().valueOf();
+
+        // remember in this browser so a re-opened link shows PAID
+        const paid = this.loadPaidBills();
+        paid[this.payerBill.id] = { method, paidAt: this.payerBill.paidAt, email: this.payerBill.email };
+        localStorage.setItem(SHARETHEBILL_KEY + '/paid', JSON.stringify(paid));
+      },
+
+      paidMailto() {
+        const b = this.payerBill;
+        const subject = encodeURIComponent('✓ Paid ' + this.formatMoney(b.share) + ' for "' + b.title + '"');
+        const body = encodeURIComponent(
+          'Hi!\n\nI just paid my share of "' + b.title + '": ' + this.formatMoney(b.share) +
+          ' via ' + b.method + '.\nReceipt Nº ' + b.id.toUpperCase() + '\n\nCheers!'
+        );
+        return 'mailto:?subject=' + subject + '&body=' + body;
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        // custom app state
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(SHARETHEBILL_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.contacts = [];
+          app.bills = [];
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(SHARETHEBILL_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.notify('App state cleared.', 'ok');
+      },
+
+      notify(msg, type, delay) {
+        this.message = msg;
+        this.messageType = type || 'ok';
+        setTimeout(() => this.message = '', delay || 6000);
+      },
+
+      // ── helpers ───────────────────────────────────────────
+      uid() {
+        const b = new Uint8Array(4); crypto.getRandomValues(b);
+        return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+      },
+
+      initials(name) {
+        return (name || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+      },
+
+      formatMoney(n) {
+        return (Math.round((n || 0) * 100) / 100).toFixed(2) + ' €';
+      },
+
+      nameOf(contactId) {
+        const c = this.app.contacts.find(c => c.id === contactId);
+        return c ? c.name : 'Unknown';
+      },
+
+      emailOf(contactId) {
+        const c = this.app.contacts.find(c => c.id === contactId);
+        return c ? c.email : 'unknown@receipt';
+      },
+
+      totalShared() {
+        return this.app.bills.reduce((a, b) => a + (b.amount || 0), 0);
+      },
+
+      sharePerPerson() {
+        const n = this.app.form.participants.length + 1; // +1 = you
+        return n > 0 ? this.app.form.amount / n : 0;
+      },
+
+      barHeights(id) {
+        // pseudo-random deterministic "barcode" from the bill id
+        return [...(id || '')].map(ch => 10 + (ch.charCodeAt(0) % 22));
+      },
+
+      // ── contacts ──────────────────────────────────────────
+      addContact() {
+        const { name, email } = this.app.contactForm;
+        if (!name || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          this.notify('Please provide a name and a valid e-mail address.', 'error');
+          return;
+        }
+        if (this.app.contacts.some(c => c.email.toLowerCase() === email.toLowerCase())) {
+          this.notify('This e-mail is already in your contacts.', 'error');
+          return;
+        }
+
+        this.app.contacts.push({ id: this.uid(), name, email });
+        this.app.contactForm = Object.assign({}, CONTACT_FORM_EMPTY);
+        this.saveApp();
+        this.notify(name + ' joined your table. 🪑', 'ok');
+      },
+
+      removeContact(contactId) {
+        // detach from any bill participants & open form selection
+        for (const bill of this.app.bills)
+          bill.participants = bill.participants.filter(p => p.contactId !== contactId);
+        this.app.bills = this.app.bills.filter(b => b.participants.length > 0);
+        this.app.form.participants = this.app.form.participants.filter(id => id !== contactId);
+        this.app.contacts = this.app.contacts.filter(c => c.id !== contactId);
+
+        this.saveApp();
+        this.notify('Contact removed.', 'ok');
+      },
+
+      // ── bills ─────────────────────────────────────────────
+      toggleParticipant(contactId) {
+        const i = this.app.form.participants.indexOf(contactId);
+        if (i >= 0) this.app.form.participants.splice(i, 1);
+        else this.app.form.participants.push(contactId);
+      },
+
+      createBill() {
+        const { title, amount, participants } = this.app.form;
+        if (!title || !(amount > 0)) {
+          this.notify('Add a title and an amount.', 'error');
+          return;
+        }
+
+        const bill = {
+          id: this.uid(),
+          title,
+          amount: Math.round(amount * 100) / 100,
+          participants: participants.map(id => ({ contactId: id })),
+          date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+          createdAt: new Date().valueOf(),
+        };
+
+        this.app.bills.push(bill);
+        this.app.form = Object.assign({}, BILL_FORM_EMPTY);
+        this.saveApp();
+
+        this.notify('Receipt printed! Send everyone their payment link below. 🔗', 'ok');
+        this.$nextTick(() => {
+          document.getElementById('receipts-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      },
+
+      removeBill(billId) {
+        this.app.bills = this.app.bills.filter(b => b.id !== billId);
+        this.saveApp();
+      },
+
+      removePaid(paidId) {
+        const paid = this.loadPaidBills();
+        delete paid[paidId];
+        localStorage.setItem(SHARETHEBILL_KEY + '/paid', JSON.stringify(paid));
+        this.notify('Paid receipt discarded.', 'ok', 3000);
+      },
+
+      // ── payment links ─────────────────────────────────────
+      // the bill travels INSIDE the link, so the payer's browser
+      // needs no access to the organizer's localStorage.
+      paymentLink(bill, contactId) {
+        const count = bill.participants.length + 1;
+        const share = bill.amount / count;
+        const email = (this.app.contacts.find(c => c.id === contactId) || {}).email || '';
+        const base = window.location.origin + '/app/sharethebill';
+        const q = new URLSearchParams({
+          bill: bill.id,
+          title: bill.title,
+          total: bill.amount.toFixed(2),
+          count: String(count),
+          share: share.toFixed(2),
+          date: bill.date,
+          pay: email,
+        });
+        return base + '?' + q.toString();
+      },
+
+      async copyLink(bill, contactId) {
+        const link = this.paymentLink(bill, contactId);
+        try {
+          await navigator.clipboard.writeText(link);
+          this.notify('Payment link copied for ' + this.nameOf(contactId) + '. 📋', 'ok', 3000);
+        }
+        catch (e) {
+          this.notify('Could not copy — please copy the link manually.', 'error');
+        }
+      },
+
+      mailtoLink(bill, contactId) {
+        const c = this.app.contacts.find(c => c.id === contactId) || {};
+        const share = bill.amount / (bill.participants.length + 1);
+        const subject = encodeURIComponent('Your share of "' + bill.title + '" — ' + this.formatMoney(share));
+        const body = encodeURIComponent(
+          'Hi ' + (c.name || 'there') + ',\n\n' +
+          'Here is your share of "' + bill.title + '": ' + this.formatMoney(share) + '\n' +
+          'Total bill: ' + this.formatMoney(bill.amount) + ' split between ' + (bill.participants.length + 1) + ' people (incl. the organizer).\n\n' +
+          'Pay your part here:\n' + this.paymentLink(bill, contactId) + '\n\n' +
+          'Sent with ShareTheBill 🧾'
+        );
+        return 'mailto:' + (c.email || '') + '?subject=' + subject + '&body=' + body;
+      },
+    }));
+  });
+  </script>
+</body>
+</html>

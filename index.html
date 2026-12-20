@@ -137,9 +137,9 @@
           </div>
           <p class="text-xs text-slate-400">Carve the slopes in Slalom and Short-Track Races.</p>
           <div class="mt-2 flex flex-wrap gap-1">
-            <button @click="tag = 'reflex'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">reflex</button>
-            <button @click="tag = 'puzzle'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">puzzle</button>
-            <button @click="tag = 'timed'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">timed</button>
+            <button @click="tag = 'races'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">reflex</button>
+            <button @click="tag = 'winter'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">puzzle</button>
+            <button @click="tag = 'ski'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">timed</button>
           </div>
         </div>
 
@@ -369,6 +369,29 @@
             <button @click="tag = 'fridge'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">fridge</button>
             <button @click="tag = 'inventory'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">inventory</button>
             <button @click="tag = 'ai'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">ai</button>
+          </div>
+        </div>
+
+        <!-- ════════ APP: ShareTheBill ════════ -->
+        <div
+          x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkShareTheBill.click()"
+          data-name="sharethebill"
+          data-tags="fridge inventory food ai productivity app"
+          data-type="app"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
+        >
+          <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">🧾</span>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkShareTheBill" href="/app/sharethebill">ShareTheBill</a></div>
+            <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
+          </div>
+          <p class="text-xs text-slate-400">Create a bill, pick who's in, send everyone their payment link.</p>
+          <div class="mt-2 flex flex-wrap gap-1">
+            <button @click="tag = 'bills'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">fridge</button>
+            <button @click="tag = 'payments'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">inventory</button>
+            <button @click="tag = 'friends'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">ai</button>
           </div>
         </div>
       </div>
@@ -608,7 +631,7 @@
 
     <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
       <p class="mb-2">
-        I build and run this on my own — late nights, small bills, and a lot of care.<br />
+        I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
         If it's become part of your day, a coffee's worth of support keeps it alive. ☕
       </p>
       <p>
