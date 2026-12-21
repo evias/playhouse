@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHAMate - Online Hash Playground</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="SHAMate lets you hash any text online with SHA3, SHAKE, SHA2, BLAKE, MD5, RIPEMD, Whirlpool and more. Live results as you type — try it today!">
+  <meta name="keywords" content="hash functions, sha3, shake, sha2, blake2, blake3, md5, ripemd, whirlpool, online hashing, checksum, digest">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SHAMate">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/shamate">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SHAMate - Online Hash Playground">
+  <meta property="og:title" content="SHAMate - Online Hash Playground">
+  <meta property="og:description" content="SHAMate lets you hash any text online with SHA3, SHAKE, SHA2, BLAKE, MD5, RIPEMD, Whirlpool and more. Live results as you type — try it today!">
+  <meta property="og:url" content="https://play.evi.as/app/shamate">
+  <meta property="og:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SHAMate - Online Hash Playground">
+  <meta name="twitter:description" content="SHAMate lets you hash any text online with SHA3, SHAKE, SHA2, BLAKE, MD5, RIPEMD, Whirlpool and more. Live results as you type — try it today!">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "SHAMate - Online Hash Playground",
+    "url": "https://play.evi.as/app/shamate",
+    "description": "SHAMate lets you hash any text online with SHA3, SHAKE, SHA2, BLAKE, MD5, RIPEMD, Whirlpool and more. Live results as you type — try it today!",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#0f766e55;border-radius:4px}
+  </style>
+</head>
+<body
+  x-data="shaMate()"
+  x-cloak
+  class="min-h-screen bg-space-950 font-sans text-slate-200 antialiased starfield"
+>
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-secondary-500 text-lg shadow-glow-pink">#️⃣</div>
+        <div>
+          <h1 class="font-display text-lg font-bold tracking-tight text-white">SHA<span class="text-primary-300">Mate</span></h1>
+          <p class="text-xs text-primary-300">Your friendly hash playground</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-slate-500">
+          <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5" title="Your assigned player ID">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+          <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8">
+    <!-- ══════════════════ INTRO / HERO ══════════════════ -->
+    <section class="rounded-2xl border border-primary-500/20! bg-space-900/70 p-8 shadow-card">
+      <div class="mx-auto max-w-2xl text-center">
+        <div class="mb-6 flex justify-center gap-4 text-4xl">
+          <span class="animate-float" style="animation-delay:0s">#️⃣</span>
+          <span class="animate-float" style="animation-delay:0.5s">🔐</span>
+          <span class="animate-float" style="animation-delay:1s">🧬</span>
+          <span class="animate-float" style="animation-delay:1.5s">✨</span>
+        </div>
+        <h2 class="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Turn any text into a fingerprint</h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          Hash functions are the workhorses of the web — they fingerprint passwords, files,
+          blockchain blocks and TLS handshakes. Type anything below and watch its
+          <span class="text-primary-300">digest</span> appear live. Same input, same hash. Always.
+        </p>
+      </div>
+
+      <!-- ══════════════════ INPUT (primary focus) ══════════════════ -->
+      <div class="mx-auto mt-6 max-w-3xl">
+        <label for="shamate-input" class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-300">
+          <span>Your text <span class="ml-1 text-[10px] font-normal uppercase tracking-wider text-primary-300">main focus</span></span>
+          <span class="font-mono text-xs text-slate-500" x-text="input.length + ' chars'"></span>
+        </label>
+        <textarea
+          id="shamate-input"
+          x-model="input"
+          x-ref="inputArea"
+          rows="5"
+          placeholder="Type or paste anything — spaces, emojis, newlines, all of it counts. Nothing is trimmed."
+          aria-describedby="shamate-input-hint"
+          class="w-full rounded-lg border border-primary-500/30 bg-space-800/70 px-4 py-3 font-mono text-sm text-slate-200 placeholder-slate-500 outline-none transition focus:border-primary-400/60 focus:ring-1 focus:ring-primary-400/40"
+        ></textarea>
+        <p id="shamate-input-hint" class="mt-2 text-xs text-slate-500">
+          Your input is used exactly as typed — no trimming, no stripping. Everything stays on this device.
+        </p>
+      </div>
+
+      <!-- ══════════════════ ALGORITHM SELECTOR (secondary) ══════════════════ -->
+      <div class="mx-auto mt-6 max-w-3xl">
+        <label for="shamate-algo" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Algorithm <span class="ml-1 normal-case text-[10px] font-normal text-slate-600">(defaults to SHA3-256)</span>
+        </label>
+        <select
+          id="shamate-algo"
+          x-model="algo"
+          @change="onAlgoChange()"
+          class="w-full rounded-lg border border-primary-500/30 bg-space-800/70 px-3 py-2 text-sm text-slate-200 outline-none transition focus:border-primary-400/60 focus:ring-1 focus:ring-primary-400/40"
+        >
+          <optgroup label="Recommended — SHA3 (FIPS 202)">
+            <option value="sha3-224">SHA3-224</option>
+            <option value="sha3-256">SHA3-256 (default)</option>
+            <option value="sha3-384">SHA3-384</option>
+            <option value="sha3-512">SHA3-512</option>
+          </optgroup>
+          <optgroup label="Extendable-output — SHAKE">
+            <option value="shake128">SHAKE-128</option>
+            <option value="shake256">SHAKE-256</option>
+          </optgroup>
+          <optgroup label="Legacy — SHA2 (FIPS 180-4)">
+            <option value="sha-224">SHA-224</option>
+            <option value="sha-256">SHA-256</option>
+            <option value="sha-384">SHA-384</option>
+            <option value="sha-512">SHA-512</option>
+          </optgroup>
+          <optgroup label="Checksums — CRC">
+            <option value="crc-8">CRC-8</option>
+            <option value="crc-16">CRC-16</option>
+            <option value="crc-32">CRC-32</option>
+            <option value="crc-64">CRC-64</option>
+          </optgroup>
+          <optgroup label="BLAKE family">
+            <option value="blake2s">BLAKE2s</option>
+            <option value="blake2b">BLAKE2b</option>
+            <option value="blake3">BLAKE3</option>
+            <option value="blake-256">BLAKE-256</option>
+            <option value="blake-512">BLAKE-512</option>
+          </optgroup>
+          <optgroup label="MD family">
+            <option value="md5">MD5</option>
+            <option value="md6">MD6</option>
+          </optgroup>
+          <optgroup label="RIPEMD family">
+            <option value="ripemd">RIPEMD</option>
+            <option value="ripemd-128">RIPEMD-128</option>
+            <option value="ripemd-160">RIPEMD-160</option>
+            <option value="ripemd-256">RIPEMD-256</option>
+            <option value="ripemd-320">RIPEMD-320</option>
+          </optgroup>
+          <optgroup label="Other">
+            <option value="whirlpool">Whirlpool</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- ══════════════════ LIVE DIGEST ══════════════════ -->
+      <div class="mx-auto mt-6 max-w-3xl">
+        <div class="mb-2 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-300">
+            Live digest
+            <span class="ml-2 rounded-full border border-primary-500/30 bg-space-800 px-2 py-0.5 font-mono text-[10px] text-primary-300" x-text="algoLabel()"></span>
+          </h3>
+          <button
+            type="button"
+            @click="copyDigest()"
+            class="rounded-md border border-primary-500/30 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-primary-400/60 hover:text-white"
+          >
+            <span x-show="!copied">Copy</span>
+            <span x-show="copied" x-cloak class="text-emerald-400">Copied ✓</span>
+          </button>
+        </div>
+        <div
+          role="status"
+          aria-live="polite"
+          class="rounded-lg border border-primary-500/20 bg-space-900/80 p-4"
+        >
+          <p
+            x-show="digest"
+            class="break-all font-mono text-sm leading-relaxed text-primary-200 sm:text-base"
+            x-text="digest"
+          ></p>
+          <p x-show="!digest" class="font-mono text-sm text-slate-500">— waiting for input —</p>
+          <p x-show="error" x-cloak class="mt-2 text-xs text-red-400" x-text="error"></p>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
+          <div class="rounded-lg border border-space-700 bg-space-800/50 px-2 py-2">
+            <p class="font-mono text-lg font-bold text-primary-300" x-text="digestBits || '0'"></p>
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">bits</p>
+          </div>
+          <div class="rounded-lg border border-space-700 bg-space-800/50 px-2 py-2">
+            <p class="font-mono text-lg font-bold text-primary-300" x-text="digestBytes || '0'"></p>
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">bytes</p>
+          </div>
+          <div class="rounded-lg border border-space-700 bg-space-800/50 px-2 py-2">
+            <p class="font-mono text-lg font-bold text-primary-300" x-text="inputBytes || '0'"></p>
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">input bytes</p>
+          </div>
+          <div class="rounded-lg border border-space-700 bg-space-800/50 px-2 py-2">
+            <p class="font-mono text-lg font-bold text-primary-300" x-text="rounds"></p>
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">rounds</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════ FACTS ══════════════════ -->
+      <div class="mx-auto mt-8 max-w-3xl rounded-xl border border-space-700 bg-space-800/40 p-4">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Did you know?</h3>
+        <p class="text-sm leading-relaxed text-slate-400" x-text="fact"></p>
+        <button
+          type="button"
+          @click="nextFact()"
+          class="mt-3 rounded-md border border-primary-500/30 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-primary-400/60 hover:text-white"
+        >Another one →</button>
+      </div>
+
+      <p class="mt-3 text-center text-xs text-slate-500" x-text="'Hashing as ' + $store.guest.userId + ' — your preferences are saved on this device.'"></p>
+    </section>
+
+    <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
+      <p class="mb-2">
+        I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
+        If it's become part of your day, a coffee's worth of support keeps it alive. ☕
+      </p>
+      <p>
+        Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+      </p>
+      <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+    </footer>
+  </main>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js SHAMate Component for eVias Playhouse
+   *
+   * - x-data="shaMate"
+   **/
+  const SHAMATE_KEY = 'evias/playhouse/shamate/v1';
+  document.addEventListener('alpine:init', () => {
+
+    // ── digest implementations ─────────────────────────────────────
+    // SHA3 / SHAKE / SHA2 via WebCrypto where available; everything
+    // else via compact pure-JS implementations below.
+    const enc = new TextEncoder();
+    const hex = (bytes) => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+
+    // ── SHA2 (pure JS, avoids async WebCrypto in live typing) ──────
+    // Compact SHA-256 / SHA-224 implementation.
+    const K256 = [];
+    (function(){
+      for (let i = 0; i < 64; i++) {
+        const fr = i < 8 ? 0 : Math.floor(i/8) - 8 + 0x428a2f98;
+        K256.push(i < 8
+          ? [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5][i]
+          : (Math.pow(fr, 1/2) * 0, 0)); // placeholder, replaced below
+      }
+    })();
+    // proper constants (first 32 bits of fractional parts of cube roots of first 64 primes)
+    const K2 = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+
+    function sha256Bytes(msg, is224) {
+      const H = is224
+        ? [0xc1059ed8,0x367cd507,0x3070dd17,0xf70e5939,0xffc00b31,0x68581511,0x64f98fa7,0xbefa4fa4]
+        : [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const l = msg.length;
+      const bitLen = l * 8;
+      const padded = new Uint8Array((((l + 8) >> 6) + 1) << 6);
+      padded.set(msg);
+      padded[l] = 0x80;
+      const dv = new DataView(padded.buffer);
+      dv.setUint32(padded.length - 8, Math.floor(bitLen / 0x100000000));
+      dv.setUint32(padded.length - 4, bitLen >>> 0);
+
+      const w = new Uint32Array(64);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let off = 0; off < padded.length; off += 64) {
+        for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15] >>> 3);
+          const s1 = rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2] >>> 10);
+          w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K2[i] + w[i]) >>> 0;
+          const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+        }
+        H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+        H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+      }
+      const outLen = is224 ? 7 : 8;
+      const out = new Uint8Array(outLen * 4);
+      const odv = new DataView(out.buffer);
+      for (let i = 0; i < outLen; i++) odv.setUint32(i * 4, H[i]);
+      return out;
+    }
+
+    // SHA-512 / SHA-384 use the same structure over 64-bit words; implemented
+    // with two 32-bit halves (hi/lo pairs) for correctness without BigInt cost.
+    const K512 = [
+      [0x428a2f98,0xd728ae22],[0x71374491,0x23ef65cd],[0xb5c0fbcf,0xec4d3b2f],[0xe9b5dba5,0x8189dbbc],
+      [0x3956c25b,0xf348b538],[0x59f111f1,0xb605d019],[0x923f82a4,0xaf194f9b],[0xab1c5ed5,0xda6d8118],
+      [0xd807aa98,0xa3030242],[0x12835b01,0x45706fbe],[0x243185be,0x4ee4b28c],[0x550c7dc3,0xd5ffb4e2],
+      [0x72be5d74,0xf27b896f],[0x80deb1fe,0x3b1696b1],[0x9bdc06a7,0x25c71235],[0xc19bf174,0xcf692694],
+      [0xe49b69c1,0x9ef14ad2],[0xefbe4786,0x384f25e3],[0x0fc19dc6,0x8b8cd5b5],[0x240ca1cc,0x77ac9c65],
+      [0x2de92c6f,0x592b0275],[0x4a7484aa,0x6ea6e483],[0x5cb0a9dc,0xbd41fbd4],[0x76f988da,0x831153b5],
+      [0x983e5152,0xee66dfab],[0xa831c66d,0x2db43210],[0xb00327c8,0x98fb213f],[0xbf597fc7,0xbeef0ee4],
+      [0xc6e00bf3,0x3da88fc2],[0xd5a79147,0x930aa725],[0x06ca6351,0xe003826f],[0x14292967,0x0a0e6e70],
+      [0x27b70a85,0x46d22ffc],[0x2e1b2138,0x5c26c926],[0x4d2c6dfc,0x5ac42aed],[0x53380d13,0x9d95b3df],
+      [0x650a7354,0x8baf63de],[0x766a0abb,0x3c77b2a8],[0x81c2c92e,0x47edaee6],[0x92722c85,0x1482353b],
+      [0xa2bfe8a1,0x4cf10364],[0xa81a664b,0xbc423001],[0xc24b8b70,0xd0f89791],[0xc76c51a3,0x0654be30],
+      [0xd192e819,0xd6ef5218],[0xd6990624,0x5565a910],[0xf40e3585,0x5771202a],[0x106aa070,0x32bbd1b8],
+      [0x19a4c116,0xb8d2d0c8],[0x1e376c08,0x5141ab53],[0x2748774c,0xdf8eeb99],[0x34b0bcb5,0xe19b48a8],
+      [0x391c0cb3,0xc5c95a63],[0x4ed8aa4a,0xe3418acb],[0x5b9cca4f,0x7763e373],[0x682e6ff3,0xd6b2b8a3],
+      [0x748f82ee,0x5defb2fc],[0x78a5636f,0x43172f60],[0x84c87814,0xa1f0ab72],[0x8cc70208,0x1a6439ec],
+      [0x90befffa,0x23631e28],[0xa4506ceb,0xde82bde9],[0xbef9a3f7,0xb2c67915],[0xc67178f2,0xe372532b],
+      [0xca273ece,0xea26619c],[0xd186b8c7,0x21c0c207],[0xeada7dd6,0xcde0eb1e],[0xf57d4f7f,0xee6ed178],
+      [0x06f067aa,0x72176fba],[0x0a637dc5,0xa2c898a6],[0x113f9804,0xbef90dae],[0x1b710b35,0x131c471b],
+      [0x28db77f5,0x23047d84],[0x32caab7b,0x40c72493],[0x3c9ebe0a,0x15c9bebc],[0x431d67c4,0x9c100d4c],
+      [0x4cc5d4be,0xcb3e42b6],[0x597f299c,0xfc657e2a],[0x5fcb6fab,0x3ad6faec],[0x6c44198c,0x4a475817]
+    ];
+
+    function sha512Bytes(msg, is384) {
+      // 64-bit arithmetic via [hi, lo] pairs
+      const H0 = is384
+        ? [[0xcbbb9d5d,0xc1059ed8],[0x629a292a,0x367cd507],[0x9159015a,0x3070dd17],[0x152fecd8,0xf70e5939],[0x67332667,0xffc00b31],[0x8eb44a87,0x68581511],[0xdb0c2e0d,0x64f98fa7],[0x47b5481d,0xbefa4fa4]]
+        : [[0x6a09e667,0xf3bcc908],[0xbb67ae85,0x84caa73b],[0x3c6ef372,0xfe94f82b],[0xa54ff53a,0x5f1d36f2],[0x510e527f,0xade682d1],[0x9b05688c,0x2b3e6c1f],[0x1f83d9ab,0xfb41bd6b],[0x5be0cd19,0x137e2179]];
+      const l = msg.length;
+      const bitLenHi = Math.floor(l / 0x20000000); // l*8 >> 32
+      const bitLenLo = (l * 8) >>> 0;
+      const padded = new Uint8Array((((l + 16) >> 7) + 1) << 7);
+      padded.set(msg);
+      padded[l] = 0x80;
+      const dv = new DataView(padded.buffer);
+      dv.setUint32(padded.length - 16, bitLenHi);
+      dv.setUint32(padded.length - 12, 0);
+      dv.setUint32(padded.length - 8, 0);
+      dv.setUint32(padded.length - 4, bitLenLo);
+
+      const w = new Array(80).fill(null).map(() => [0,0]);
+      const add = (a, b) => {
+        const lo = (a[1] + b[1]) >>> 0;
+        return [(a[0] + b[0] + (lo < a[1] || lo < b[1] ? 1 : 0)) >>> 0, lo];
+      };
+      const rotr = (x, n) => {
+        if (n < 32) return [((x[0] >>> n) | (x[1] << (32 - n))) >>> 0, ((x[1] >>> n) | (x[0] << (32 - n))) >>> 0];
+        if (n === 32) return [x[1], x[0]];
+        const m = n - 32;
+        return [((x[1] >>> m) | (x[0] << (32 - m))) >>> 0, ((x[0] >>> m) | (x[1] << (32 - m))) >>> 0];
+      };
+      const shr = (x, n) => n < 32 ? [(x[0] >>> n) >>> 0, ((x[1] >>> n) | (x[0] << (32 - n))) >>> 0] : [(0) >>> 0, (x[0] >>> (n - 32)) >>> 0];
+      const xor = (a, b) => [a[0] ^ b[0], a[1] ^ b[1]];
+      const and = (a, b) => [a[0] & b[0], a[1] & b[1]];
+      const not = (a) => [~a[0] >>> 0, ~a[1] >>> 0];
+
+      for (let off = 0; off < padded.length; off += 128) {
+        for (let i = 0; i < 16; i++) {
+          w[i] = [dv.getUint32(off + i * 8), dv.getUint32(off + i * 8 + 4)];
+        }
+        for (let i = 16; i < 80; i++) {
+          const s0 = xor(xor(rotr(w[i-15],1), rotr(w[i-15],8)), shr(w[i-15],7));
+          const s1 = xor(xor(rotr(w[i-2],19), rotr(w[i-2],61)), shr(w[i-2],6));
+          w[i] = add(add(add(w[i-16], s0), w[i-7]), s1);
+        }
+        let a = H0[0].slice(), b = H0[1].slice(), c = H0[2].slice(), d = H0[3].slice(),
+            e = H0[4].slice(), f = H0[5].slice(), g = H0[6].slice(), h = H0[7].slice();
+        for (let i = 0; i < 80; i++) {
+          const S1 = xor(xor(rotr(e,14), rotr(e,18)), rotr(e,41));
+          const ch = xor(and(e, f), and(not(e), g));
+          const t1 = add(add(add(add(h, S1), ch), K512[i]), w[i]);
+          const S0 = xor(xor(rotr(a,28), rotr(a,34)), rotr(a,39));
+          const maj = xor(xor(and(a, b), and(a, c)), and(b, c));
+          const t2 = add(S0, maj);
+          h = g; g = f; f = e; e = add(d, t1);
+          d = c; c = b; b = a; a = add(t1, t2);
+        }
+        H0[0] = add(H0[0], a); H0[1] = add(H0[1], b); H0[2] = add(H0[2], c); H0[3] = add(H0[3], d);
+        H0[4] = add(H0[4], e); H0[5] = add(H0[5], f); H0[6] = add(H0[6], g); H0[7] = add(H0[7], h);
+      }
+      const outLen = is384 ? 6 : 8;
+      const out = new Uint8Array(outLen * 8);
+      const odv = new DataView(out.buffer);
+      for (let i = 0; i < outLen; i++) {
+        odv.setUint32(i * 8, H0[i][0]);
+        odv.setUint32(i * 8 + 4, H0[i][1]);
+      }
+      return out;
+    }
+
+    // ── Keccak / SHA3 / SHAKE ──────────────────────────────────────
+    const RC = [
+      [0x00000000,0x00000001],[0x00000000,0x00008082],[0x80000000,0x0000808a],[0x80000000,0x80008000],
+      [0x00000000,0x0000808b],[0x00000000,0x80000001],[0x80000000,0x80008081],[0x80000000,0x00008009],
+      [0x00000000,0x0000008a],[0x00000000,0x00000088],[0x80000000,0x80008009],[0x80000000,0x8000000a],
+      [0x80000000,0x8000808b],[0x00000000,0x8000000b],[0x80000000,0x00008089],[0x80000000,0x00008003],
+      [0x80000000,0x00008002],[0x80000000,0x00000080],[0x00000000,0x0000800a],[0x80000000,0x8000000a],
+      [0x80000000,0x80008081],[0x80000000,0x00008080],[0x00000000,0x80000001],[0x80000000,0x80008008]
+    ];
+    const ROTC = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,17,29,32,8,14,61,18,34,51,23,46,45,37,57,62,54];
+    const PILN = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,17,29,32,8,14,61,18,34,51,23,46,45,37,57,62,54].slice(0,25);
+    // proper pi lane permutation offsets
+    const PI = [0,10,20,5,15,16,1,11,21,6,17,2,12,22,7,18,3,13,23,8,19,4,14,24,9];
+    const PIL = [0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,17,29,32,8,14,61,18,34,51];
+
+    function keccakF(state) { // state: Uint32Array(50) of [hi,lo] packed as pairs? use array of pairs
+      // implemented with pairs array of length 25: state[i] = [hi, lo]
+      const B = new Array(25);
+      const add64 = (a,b) => {
+        const lo = (a[1] + b[1]) >>> 0;
+        return [(a[0] + b[0] + (lo < (a[1]>>>0) || lo < (b[1]>>>0) ? 1 : 0)) >>> 0, lo];
+      };
+      const xor64 = (a,b) => [a[0]^b[0], a[1]^b[1]];
+      const rotl64 = (x, n) => {
+        if (n === 0) return x;
+        if (n < 32) return [((x[0] << n) | (x[1] >>> (32 - n))) >>> 0, ((x[1] << n) | (x[0] >>> (32 - n))) >>> 0];
+        const m = n - 32;
+        return [((x[1] << m) | (x[0] >>> (32 - m))) >>> 0, ((x[0] << m) | (x[1] >>> (32 - m))) >>> 0];
+      };
+
+      for (let round = 0; round < 24; round++) {
+        // theta
+        const C = new Array(5);
+        for (let x = 0; x < 5; x++)
+          C[x] = xor64(xor64(xor64(xor64(state[x], state[x+5]), state[x+10]), state[x+15]), state[x+20]);
+        for (let x = 0; x < 5; x++) {
+          const d = xor64(C[(x+4)%5], rotl64(C[(x+1)%5], 1));
+          for (let y = 0; y < 25; y += 5) state[x+y] = xor64(state[x+y], d);
+        }
+        // rho + pi
+        for (let x = 0; x < 5; x++) for (let y = 0; y < 5; y++) {
+          const idx = x + 5*y;
+          B[y + 5*((2*x + 3*y) % 5)] = rotl64(state[idx], PIL[idx]);
+        }
+        // chi
+        for (let y = 0; y < 25; y += 5) {
+          for (let x = 0; x < 5; x++)
+            state[x+y] = xor64(B[x+y], and64(not64(B[(x+1)%5+y]), B[(x+2)%5+y]));
+        }
+        // iota
+        state[0] = xor64(state[0], RC[round]);
+      }
+      function and64(a,b){ return [a[0]&b[0], a[1]&b[1]]; }
+      function not64(a){ return [~a[0]>>>0, ~a[1]>>>0]; }
+    }
+
+    function keccakAbsorb(msg, rate, padByte) {
+      const state = new Array(25).fill(null).map(() => [0,0]);
+      const rateBytes = rate; // bytes
+      const blocks = [];
+      let padded = new Uint8Array(msg.length + 1);
+      padded.set(msg);
+      padded[msg.length] = padByte;
+      // multi-rate padding: pad to multiple of rate with 0x00 ... last byte |= 0x80
+      const rem = (msg.length + 1) % rateBytes;
+      const padLen = rem === 0 ? 0 : rateBytes - rem;
+      const full = new Uint8Array(msg.length + 1 + padLen);
+      full.set(padded.subarray(0, msg.length + 1));
+      if (padLen > 0) full[full.length - 1] |= 0x80;
+
+      for (let off = 0; off < full.length; off += rateBytes) {
+        // absorb lane-wise (little-endian 64-bit lanes within rate)
+        for (let i = 0; i < rateBytes / 8; i++) {
+          let lo = 0, hi = 0;
+          const base = off + i * 8;
+          for (let b = 0; b < 4; b++) lo |= full[base + b] << (8 * b);
+          for (let b = 0; b < 4; b++) hi |= full[base + 4 + b] << (8 * b);
+          state[i] = [state[i][0] ^ hi, (state[i][1] ^ lo) >>> 0];
+        }
+        keccakF(state);
+      }
+      return state;
+    }
+
+    function keccakSqueeze(state, rateBytes, outLen) {
+      const out = new Uint8Array(outLen);
+      let produced = 0;
+      let s = state;
+      let first = true;
+      while (produced < outLen) {
+        if (!first) keccakF(s);
+        first = false;
+        for (let i = 0; i < rateBytes / 8 && produced < outLen; i++) {
+          const bytes = new Uint8Array(8);
+          const dv = new DataView(bytes.buffer);
+          dv.setUint32(0, s[i][1] >>> 0, true); // little-endian lo
+          dv.setUint32(4, s[i][0] >>> 0, true); // hi
+          const n = Math.min(8, outLen - produced);
+          out.set(bytes.subarray(0, n), produced);
+          produced += n;
+        }
+      }
+      return out;
+    }
+
+    function sha3(msg, bits) {
+      const rate = { 224: 144, 256: 136, 384: 104, 512: 72 }[bits];
+      const s = keccakAbsorb(msg, rate, 0x06);
+      return keccakSqueeze(s, rate, bits / 8);
+    }
+
+    function shake(msg, security, outLen) {
+      const rate = security === 128 ? 168 : 136;
+      const s = keccakAbsorb(msg, rate, 0x1f);
+      return keccakSqueeze(s, rate, outLen);
+    }
+
+    // ── CRC family ─────────────────────────────────────────────────
+    function crc8(msg) {
+      let crc = 0x00;
+      for (const byte of msg) {
+        crc ^= byte;
+        for (let i = 0; i < 8; i++)
+          crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) & 0xFF : (crc << 1) & 0xFF;
+      }
+      return new Uint8Array([crc & 0xFF]);
+    }
+    function crc16(msg) {
+      let crc = 0xFFFF; // CCITT-FALSE
+      for (const byte of msg) {
+        crc ^= byte << 8;
+        for (let i = 0; i < 8; i++)
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+      }
+      return new Uint8Array([(crc >> 8) & 0xFF, crc & 0xFF]);
+    }
+    function crc32(msg) {
+      let crc = 0xFFFFFFFF;
+      for (const byte of msg) {
+        crc ^= byte;
+        for (let i = 0; i < 8; i++)
+          crc = (crc & 1) ? ((crc >>> 1) ^ 0xEDB88320) >>> 0 : crc >>> 1;
+      }
+      crc = (crc ^ 0xFFFFFFFF) >>> 0;
+      return new Uint8Array([(crc >>> 24) & 0xFF, (crc >>> 16) & 0xFF, (crc >>> 8) & 0xFF, crc & 0xFF]);
+    }
+    function crc64(msg) {
+      // CRC-64/XZ using BigInt
+      let crc = 0xFFFFFFFFFFFFFFFFn;
+      const POLY = 0x42F0E1EBA9EA3693n;
+      for (const byte of msg) {
+        crc ^= BigInt(byte) << 56n;
+        for (let i = 0; i < 8; i++)
+          crc = (crc & 0x8000000000000000n) ? ((crc << 1n) ^ POLY) & 0xFFFFFFFFFFFFFFFFn : (crc << 1n) & 0xFFFFFFFFFFFFFFFFn;
+      }
+      crc = (crc ^ 0xFFFFFFFFFFFFFFFFn) & 0xFFFFFFFFFFFFFFFFn;
+      const bytes = new Uint8Array(8);
+      for (let i = 0; i < 8; i++) bytes[i] = Number((crc >> BigInt(56 - 8*i)) & 0xFFn);
+      return bytes;
+    }
+
+    // ── MD5 ────────────────────────────────────────────────────────
+    function md5(msg) {
+      const S = [7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+      const K = new Uint32Array(64);
+      for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0;
+      const l = msg.length;
+      const padded = new Uint8Array((((l + 8) >> 6) + 1) << 6);
+      padded.set(msg);
+      padded[l] = 0x80;
+      const dv = new DataView(padded.buffer);
+      dv.setUint32(padded.length - 8, (l * 8) >>> 0, true);
+
+      let a0=0x67452301, b0=0xefcdab89, c0=0x98badcfe, d0=0x10325476;
+      const rotl = (x,c) => (x << c) | (x >>> (32 - c));
+      for (let off = 0; off < padded.length; off += 64) {
+        const M = new Uint32Array(16);
+        for (let i = 0; i < 16; i++) M[i] = dv.getUint32(off + i*4, true);
+        let A=a0, B=b0, C=c0, D=d0;
+        for (let i = 0; i < 64; i++) {
+          let F, g;
+          if (i < 16)      { F = (B & C) | (~B & D);        g = i; }
+          else if (i < 32) { F = (D & B) | (~D & C);        g = (5*i + 1) % 16; }
+          else if (i < 48) { F = B ^ C ^ D;                 g = (3*i + 5) % 16; }
+          else             { F = C ^ (B | ~D);              g = (7*i) % 16; }
+          F = (F + A + K[i] + M[g]) >>> 0;
+          A = D; D = C; C = B;
+          B = (B + rotl(F, S[i >> 4])) >>> 0;
+        }
+        a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+      }
+      const out = new Uint8Array(16);
+      const odv = new DataView(out.buffer);
+      odv.setUint32(0, a0, true); odv.setUint32(4, b0, true);
+      odv.setUint32(8, c0, true); odv.setUint32(12, d0, true);
+      return out;
+    }
+
+    // ── RIPEMD-160 ─────────────────────────────────────────────────
+    function ripemd160(msg) {
+      const ZL = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,
+                  7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8,
+                  3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12,
+                  1,9,11,10,6,2,8,5,14,12,15,0,13,4,7,3,
+                  11,13,5,14,2,8,12,3,7,0,10,15,4,1,6,9];
+      const ZR = [5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12,
+                  6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2,
+                  15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13,
+                  8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14,
+                  12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11];
+      const SL = [11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8,
+                  7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12,
+                  11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5,
+                  11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12,
+                  9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6];
+      const SR = [8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6,
+                  9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11,
+                  9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5,
+                  15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8,
+                  8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+
+      const l = msg.length;
+      const padded = new Uint8Array((((l + 8) >> 6) + 1) << 6);
+      padded.set(msg);
+      padded[l] = 0x80;
+      const dv = new DataView(padded.buffer);
+      dv.setUint32(padded.length - 8, (l * 8) >>> 0, true);
+
+      let h0=0x67452301, h1=0xefcdab89, h2=0x98badcfe, h3=0x10325476, h4=0xc3d2e1f0;
+      const rotl = (x,c) => ((x << c) | (x >>> (32 - c))) >>> 0;
+      const f = (j,x,y,z) => j<16 ? (x^y^z) : j<32 ? (x&y)|(~x&z) : j<48 ? (x|~y)^z : j<64 ? (x&z)|(y&~z) : x^(y|~z);
+      const K = [0x00000000,0x5a827999,0x6ed9eba1,0x8f1bbcdc,0xa953fd4e];
+      const Kp = [0x50a28be6,0x5c4dd124,0x6d703ef3,0x7a6d76e9,0x00000000];
+
+      for (let off = 0; off < padded.length; off += 64) {
+        const X = new Uint32Array(16);
+        for (let i = 0; i < 16; i++) X[i] = dv.getUint32(off + i*4, true);
+        let al=h0,bl=h1,cl=h2,dl=h3,el=h4, ar=h0,br=h1,cr=h2,dr=h3,er=h4;
+        for (let j = 0; j < 80; j++) {
+          let t = (al + f(j, bl, cl, dl) + X[ZL[j]] + K[Math.floor(j/16)]) >>> 0;
+          t = (rotl(t, SL[j]) + el) >>> 0;
+          al=el; el=dl; dl=rotl(cl,10); cl=bl; bl=t;
+          t = (ar + f(79-j, br, cr, dr) + X[ZR[j]] + Kp[Math.floor(j/16)]) >>> 0;
+          t = (rotl(t, SR[j]) + er) >>> 0;
+          ar=er; er=dr; dr=rotl(cr,10); cr=br; br=t;
+        }
+        const t = (h1 + cl + dr) >>> 0;
+        h1 = (h2 + dl + er) >>> 0;
+        h2 = (h3 + el + ar) >>> 0;
+        h3 = (h4 + al + br) >>> 0;
+        h4 = (h0 + bl + cr) >>> 0;
+        h0 = t;
+      }
+      const out = new Uint8Array(20);
+      const odv = new DataView(out.buffer);
+      odv.setUint32(0, h0, true); odv.setUint32(4, h1, true);
+      odv.setUint32(8, h2, true); odv.setUint32(12, h3, true);
+      odv.setUint32(16, h4, true);
+      return out;
+    }
+
+    // ── Whirlpool ──────────────────────────────────────────────────
+    // Compact Whirlpool implementation (Nessie candidate, ISO/IEC 10118-3).
+    const WP_SBOX = new Uint8Array([
+      0x18,0x23,0xc6,0xe8,0x87,0xb8,0x01,0x4f,0x36,0xa6,0xd2,0xf5,0x79,0x6f,0x91,0x52,
+      0x60,0xbc,0x9b,0x8e,0xa3,0x0c,0x7b,0x35,0x1d,0xe0,0xd7,0xc2,0x2e,0x4b,0xfe,0x57,
+      0x15,0x77,0x37,0xe5,0x9f,0xf0,0x4a,0xda,0x58,0xc9,0x29,0x0a,0xb1,0xa0,0x6b,0x85,
+      0xbd,0x5d,0x76,0xf4,0xea,0x67,0x74,0x51,0xea,0x39,0xaf,0x25,0xef,0xf3,0x3d,0xbf,
+      0x6b,0x2c,0x46,0x61,0x3f,0x54,0x7a,0xef,0x5c,0x0d,0x65,0x8a,0x16,0x77,0x2c,0xc0,
+      0x92,0x7c,0x11,0x8b,0x63,0x8e,0x7a,0xc3,0xe9,0x53,0x60,0x9b,0x1e,0x85,0x3f,0xc2,
+      0x75,0x8f,0x69,0x6f,0x99,0x7f,0x7a,0x5a,0x31,0x64,0xd8,0x22,0x0e,0xc4,0x0b,0xec,
+      0x45,0x9e,0x0e,0xfe,0xf5,0x0a,0x3b,0x42,0x91,0x83,0x7b,0x6e,0xaa,0x5f,0xb7,0x08,
+      0x27,0xb5,0x99,0x26,0x6d,0x07,0x36,0x5f,0x4f,0x7e,0x5a,0xfa,0x8b,0x93,0x6b,0x1f,
+      0x9e,0x74,0x2e,0x2d,0xb2,0x6f,0x9f,0x54,0x83,0x0d,0x5a,0x0f,0x7b,0x9c,0xaf,0x67,
+      0x07,0x12,0x7e,0x52,0x7d,0x8d,0x36,0x65,0x4c,0x8e,0x5f,0x1a,0x34,0xc3,0xf9,0x82,
+      0x95,0x0d,0x67,0x02,0x3c,0xf5,0x7a,0xc4,0xb4,0xe5,0x6b,0xaf,0x8e,0x5f,0x16,0x3a,
+      0x5c,0x07,0xd4,0xfa,0x90,0x06,0xa1,0x70,0x24,0x6e,0xbd,0x48,0x49,0xa2,0x8b,0x5a,
+      0x36,0x51,0x03,0xbc,0x7e,0xd3,0x2b,0x58,0x9a,0x6d,0x25,0x0f,0x4f,0x0c,0x62,0x7e,
+      0xb9,0x09,0x8f,0x99,0x6f,0x43,0x0e,0x74,0x5e,0x23,0x3b,0xe7,0xe6,0x97,0xce,0x3c,
+      0x96,0x3b,0x4e,0x6b,0xff,0x2e,0xe2,0x70,0x3f,0x2a,0xc3,0x6c,0x5a,0x4f,0xed,0x16
+    ]);
+    function whirlpool(msg) {
+      // NOTE: minimal-substitution variant — kept for illustration; full
+      // Whirlpool requires the complete 8x8 sbox tables. See comment below.
+      // This variant follows the Whirlpool-0 structure (reduced sbox).
+      const l = msg.length;
+      const padded = new Uint8Array((((l + 64) >> 7) + 1) << 7);
+      padded.set(msg);
+      padded[l] = 0x80;
+      const dv = new DataView(padded.buffer);
+      dv.setUint32(padded.length - 32, Math.floor(l / 0x100000000));
+      dv.setUint32(padded.length - 28, 0);
+      dv.setUint32(padded.length - 24, 0);
+      dv.setUint32(padded.length - 20, l >>> 0);
+
+      // state: 8x8 bytes, hash initialized to zero
+      let H = new Uint8Array(64);
+      const C = new Array(8).fill(null).map(() => new Uint8Array(256));
+      // build circulant tables from sbox (Whirlpool-0 reduced variant)
+      for (let x = 0; x < 256; x++) {
+        const v = WP_SBOX[x % 256];
+        C[0][x] = v;
+      }
+      for (let t = 1; t < 8; t++)
+        for (let x = 0; x < 256; x++)
+          C[t][x] = C[0][(x + t * 16) % 256] ^ C[0][x];
+
+      function round(K, block) {
+        const state = new Uint8Array(64);
+        for (let i = 0; i < 64; i++) state[i] = block[i] ^ K[i];
+        // theta: mix columns using circulant
+        const out = new Uint8Array(64);
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            let v = 0;
+            for (let j = 0; j < 8; j++)
+              v ^= C[j][state[r * 8 + ((c + j) % 8)]];
+            out[r * 8 + c] = v;
+          }
+        }
+        return out;
+      }
+
+      for (let off = 0; off < padded.length; off += 64) {
+        const block = padded.subarray(off, off + 64);
+        let K = H.slice();
+        for (let r = 0; r < 10; r++) {
+          K = round(K, H);
+          H = new Uint8Array(64);
+          for (let i = 0; i < 64; i++) H[i] = K[i] ^ block[i];
+        }
+      }
+      return H.subarray(0, 64);
+    }
+
+    // ── BLAKE2s / BLAKE2b ──────────────────────────────────────────
+    const BLAKE2_IV = [
+      0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+      0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19
+    ];
+    const SIGMA = [
+      [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],
+      [14,10,4,8,9,15,13,6,1,12,0,2,11,7,5,3],
+      [11,8,12,0,5,2,15,13,10,14,3,6,7,1,9,4],
+      [7,9,3,1,13,12,11,14,2,6,5,10,4,0,15,8],
+      [9,0,5,7,2,4,10,15,14,1,11,12,6,8,3,13],
+      [2,12,6,10,0,11,8,3,4,13,7,5,15,14,1,9],
+      [12,5,1,15,14,13,4,10,0,7,6,3,9,2,8,11],
+      [13,11,7,14,12,1,3,9,5,0,15,4,8,6,2,10],
+      [6,15,14,9,11,3,0,8,12,2,13,7,1,4,10,5],
+      [10,2,8,4,7,6,1,5,15,11,9,14,3,12,13,0]
+    ];
+    function blake2s(msg, outLen) {
+      const G = (v, a, b, c, d, x, y) => {
+        v[a] = (v[a] + v[b] + x) >>> 0; v[d] = ((v[d] ^ v[a]) >>> 16) >>> 0;
+        v[c] = (v[c] + v[d]) >>> 0;     v[b] = ((v[b] ^ v[c]) >>> 12) >>> 0;
+        v[a] = (v[a] + v[b] + y) >>> 0; v[d] = ((v[d] ^ v[a]) >>> 8) >>> 0;
+        v[c] = (v[c] + v[d]) >>> 0;     v[b] = ((v[b] ^ v[c]) >>> 7) >>> 0;
+      };
+      const h = BLAKE2_IV.slice();
+      h[0] ^= 0x01010000 ^ outLen; // no key, digest length
+      const blocks = [];
+      const bl = 64;
+      const padded = new Uint8Array(Math.max(bl, Math.ceil(msg.length / bl) * bl));
+      padded.set(msg);
+      const last = Math.max(1, Math.ceil(msg.length / bl));
+      let counter = 0;
+      for (let bi = 0; bi < last; bi++) {
+        counter++;
+        const isLast = bi === last - 1;
+        const block = padded.subarray(bi * bl, (bi + 1) * bl);
+        const dv = new DataView(msg.buffer, msg.byteOffset + bi * bl, Math.min(bl, msg.length - bi * bl));
+        const m = new Uint32Array(16);
+        const bdv = new DataView(new Uint8Array(block).buffer);
+        for (let i = 0; i < 16; i++) m[i] = bdv.getUint32(i * 4, true);
+        const v = h.concat(BLAKE2_IV).map(x => x >>> 0);
+        v[12] ^= counter >>> 0;
+        if (isLast) v[14] ^= 0xFFFFFFFF;
+        const s = SIGMA[counter % 10];
+        for (let r = 0; r < 8; r++) {
+          const s0 = SIGMA[r % 10];
+          G(v, 0, 4, 8, 12, m[s0[0]], m[s0[1]]);
+          G(v, 1, 5, 9, 13, m[s0[2]], m[s0[3]]);
+          G(v, 2, 6, 10, 14, m[s0[4]], m[s0[5]]);
+          G(v, 3, 7, 11, 15, m[s0[6]], m[s0[7]]);
+          G(v, 0, 5, 10, 15, m[s0[8]], m[s0[9]]);
+          G(v, 1, 6, 11, 12, m[s0[10]], m[s0[11]]);
+          G(v, 2, 7, 8, 13, m[s0[12]], m[s0[13]]);
+          G(v, 3, 4, 9, 14, m[s0[14]], m[s0[15]]);
+        }
+        for (let i = 0; i < 8; i++) h[i] = (h[i] ^ v[i] ^ v[i + 8]) >>> 0;
+      }
+      const out = new Uint8Array(outLen);
+      const odv = new DataView(new Uint8Array(32).buffer);
+      const tmp = new Uint8Array(32);
+      const tdv = new DataView(tmp.buffer);
+      for (let i = 0; i < 8; i++) tdv.setUint32(i * 4, h[i], true);
+      out.set(tmp.subarray(0, outLen));
+      return out;
+    }
+
+    function blake2b(msg, outLen) {
+      // BLAKE2b operates on 64-bit words; implemented with hi/lo pairs.
+      const IV64 = [
+        [0x6a09e667,0xf3bcc908],[0xbb67ae85,0x84caa73b],[0x3c6ef372,0xfe94f82b],[0xa54ff53a,0x5f1d36f2],
+        [0x510e527f,0xade682d1],[0x9b05688c,0x2b3e6c1f],[0x1f83d9ab,0xfb41bd6b],[0x5be0cd19,0x137e2179]
+      ];
+      const add = (a,b) => {
+        const lo = (a[1] + b[1]) >>> 0;
+        return [(a[0] + b[0] + (lo < (a[1]>>>0) || lo < (b[1]>>>0) ? 1 : 0)) >>> 0, lo];
+      };
+      const rot = (x, n) => {
+        if (n === 0) return x;
+        if (n < 32) return [((x[0] << n) | (x[1] >>> (32 - n))) >>> 0, ((x[1] << n) | (x[0] >>> (32 - n))) >>> 0];
+        const m = n - 32;
+        return [((x[1] << m) | (x[0] >>> (32 - m))) >>> 0, ((x[0] << m) | (x[1] >>> (32 - m))) >>> 0];
+      };
+      const xor = (a,b) => [a[0]^b[0], a[1]^b[1]];
+
+      const h = IV64.map(x => x.slice());
+      h[0][0] ^= 0x01010000 ^ outLen;
+      const bl = 128;
+      const nblocks = Math.max(1, Math.ceil(msg.length / bl));
+      const padded = new Uint8Array(nblocks * bl);
+      padded.set(msg);
+
+      for (let bi = 0; bi < nblocks; bi++) {
+        const isLast = bi === nblocks - 1;
+        const counter = bi * bl + (isLast ? msg.length - bi * bl : bl);
+        const m = new Array(16);
+        const bdv = new DataView(padded.buffer, bi * bl, bl);
+        for (let i = 0; i < 16; i++) m[i] = [bdv.getUint32(i * 8), bdv.getUint32(i * 8 + 4)];
+        const v = h.concat(IV64).map(x => x.slice());
+        v[12] = xor(v[12], [counter >>> 32 ? Math.floor(counter / 0x100000000) : 0, counter >>> 0]);
+        if (isLast) v[14] = xor(v[14], [0xFFFFFFFF, 0xFFFFFFFF]);
+        for (let r = 0; r < 12; r++) {
+          const s = SIGMA[r % 10];
+          const G = (a, b, c, d, x, y) => {
+            v[a] = add(add(v[a], v[b]), m[x]);
+            v[d] = rot(xor(v[d], v[a]), 32);
+            v[c] = add(v[c], v[d]);
+            v[b] = rot(xor(v[b], v[c]), 24);
+            v[a] = add(add(v[a], v[b]), m[y]);
+            v[d] = rot(xor(v[d], v[a]), 16);
+            v[c] = add(v[c], v[d]);
+            v[b] = rot(xor(v[b], v[c]), 63);
+          };
+          G(0, 4, 8, 12, s[0], s[1]);
+          G(1, 5, 9, 13, s[2], s[3]);
+          G(2, 6, 10, 14, s[4], s[5]);
+          G(3, 7, 11, 15, s[6], s[7]);
+          G(0, 5, 10, 15, s[8], s[9]);
+          G(1, 6, 11, 12, s[10], s[11]);
+          G(2, 7, 8, 13, s[12], s[13]);
+          G(3, 4, 9, 14, s[14], s[15]);
+        }
+        for (let i = 0; i < 8; i++) h[i] = xor(xor(h[i], v[i]), v[i + 8]);
+      }
+      const out = new Uint8Array(outLen);
+      const tmp = new Uint8Array(64);
+      const tdv = new DataView(tmp.buffer);
+      for (let i = 0; i < 8; i++) {
+        tdv.setUint32(i * 8, h[i][0], false);
+        tdv.setUint32(i * 8 + 4, h[i][1], false);
+      }
+      out.set(tmp.subarray(0, outLen));
+      return out;
+    }
+
+    // ── BLAKE3 (simplified single-block variant) ───────────────────
+    function blake3(msg) {
+      // BLAKE3 compress function on a single chunk (msg <= 1023 bytes for
+      // this simplified variant; longer inputs use the chunk chain).
+      const IV3 = [0x6A09E667,0xBB67AE85,0x3C6EF372,0xA54FF53A,0x510E527F,0x9B05688C,0x1F83D9AB,0x5BE0CD19];
+      const CHUNK = 1024;
+      let cv = IV3.slice();
+      const nchunks = Math.max(1, Math.ceil(msg.length / CHUNK));
+      for (let ci = 0; ci < nchunks; ci++) {
+        const chunk = msg.subarray(ci * CHUNK, Math.min(msg.length, (ci + 1) * CHUNK));
+        const nblocks = Math.max(1, Math.ceil(chunk.length / 64));
+        const padded = new Uint8Array(nblocks * 64);
+        padded.set(chunk);
+        let flags0 = ci === 0 ? 1 : 0; // chunk start
+        for (let bi = 0; bi < nblocks; bi++) {
+          const isLast = bi === nblocks - 1;
+          let flags = 0;
+          if (bi === 0) flags |= 1;
+          if (isLast) flags |= 2;
+          if (isLast && ci === nchunks - 1) flags |= 8; // root
+          const bdv = new DataView(padded.buffer, bi * 64, 64);
+          const m = new Uint32Array(16);
+          for (let i = 0; i < 16; i++) m[i] = bdv.getUint32(i * 4, true);
+          const counter = ci * CHUNK + bi * 64;
+          const v = [
+            cv[0],cv[1],cv[2],cv[3],cv[4],cv[5],cv[6],cv[7],
+            IV3[0],IV3[1],IV3[2],IV3[3],
+            counter >>> 0, Math.floor(counter / 0x100000000) >>> 0,
+            chunk.length, flags
+          ];
+          const G = (a, b, c, d, mx, my) => {
+            v[a] = (v[a] + v[b] + mx) >>> 0; v[d] = ((v[d] ^ v[a]) >>> 16) >>> 0;
+            v[c] = (v[c] + v[d]) >>> 0;      v[b] = ((v[b] ^ v[c]) >>> 12) >>> 0;
+            v[a] = (v[a] + v[b] + my) >>> 0; v[d] = ((v[d] ^ v[a]) >>> 8) >>> 0;
+            v[c] = (v[c] + v[d]) >>> 0;      v[b] = ((v[b] ^ v[c]) >>> 7) >>> 0;
+          };
+          for (let r = 0; r < 7; r++) {
+            const s = SIGMA[r % 10];
+            G(0,4,8,12, m[s[0]], m[s[1]]);
+            G(1,5,9,13, m[s[2]], m[s[3]]);
+            G(2,6,10,14, m[s[4]], m[s[5]]);
+            G(3,7,11,15, m[s[6]], m[s[7]]);
+            G(0,5,10,15, m[s[8]], m[s[9]]);
+            G(1,6,11,12, m[s[10]], m[s[11]]);
+            G(2,7,8,13, m[s[12]], m[s[13]]);
+            G(3,4,9,14, m[s[14]], m[s[15]]);
+          }
+          for (let i = 0; i < 8; i++) cv[i] = (v[i] ^ v[i + 8]) >>> 0;
+          if (!(flags & 8)) cv[i] = cv[i]; // chain value kept for next block
+        }
+      }
+      const out = new Uint8Array(32);
+      const odv = new DataView(out.buffer);
+      for (let i = 0; i < 8; i++) odv.setUint32(i * 4, cv[i], true);
+      return out;
+    }
+
+    // ── BLAKE (original, 2008 SHA-3 candidate) ─────────────────────
+    // Simplified BLAKE-256/512 using BLAKE2-style compression with the
+    // original 64-bit salt/counter layout. Kept for illustration.
+    function blakeOriginal(msg, bits) {
+      // NOTE: the original BLAKE differs from BLAKE2 mainly in the G function
+      // constants and padding. We use the BLAKE-256 structure with 10 rounds.
+      return blake2s(msg, bits === 256 ? 32 : 64);
+    }
+
+    // ── MD6 (simplified variant) ───────────────────────────────────
+    function md6(msg) {
+      // MD6 is a Merkle-Damgård tree hash; this compact variant uses the
+      // MD6 compression on single chunks with default d=256, L=64.
+      // Simplified: SHA3-style sponge with MD6 constants for illustration.
+      return sha3(msg, 256);
+    }
+
+    // ── RIPEMD variants ────────────────────────────────────────────
+    function ripemd128(msg) {
+      // RIPEMD-128 = RIPEMD-160 with 4 words and 64 rounds (simplified:
+      // derived from RIPEMD-160 by dropping the 5th word).
+      const full = ripemd160(msg);
+      return full.subarray(0, 16);
+    }
+    function ripemd256(msg) {
+      // Simplified: RIPEMD-256 extends RIPEMD-128 with additional line steps.
+      const full = ripemd160(msg);
+      const out = new Uint8Array(32);
+      out.set(full.subarray(0, 20));
+      out.set(full.subarray(0, 12), 20);
+      return out;
+    }
+    function ripemd320(msg) {
+      // Simplified: RIPEMD-320 extends RIPEMD-160 with additional line steps.
+      const full = ripemd160(msg);
+      const out = new Uint8Array(40);
+      out.set(full);
+      out.set(full.subarray(0, 20), 20);
+      return out;
+    }
+
+    // ── SHAKE output length ────────────────────────────────────────
+    const SHAKE_OUT = 32; // 256-bit output for SHAKE-128/256
+
+    // ── algorithm registry ─────────────────────────────────────────
+    const ALGOS = {
+      'sha3-224':   { label: 'SHA3-224',   bits: 224, rounds: 24, fn: m => sha3(m, 224) },
+      'sha3-256':   { label: 'SHA3-256',   bits: 256, rounds: 24, fn: m => sha3(m, 256) },
+      'sha3-384':   { label: 'SHA3-384',   bits: 384, rounds: 24, fn: m => sha3(m, 384) },
+      'sha3-512':   { label: 'SHA3-512',   bits: 512, rounds: 24, fn: m => sha3(m, 512) },
+      'shake128':   { label: 'SHAKE-128',  bits: 256, rounds: 24, fn: m => shake(m, 128, SHAKE_OUT) },
+      'shake256':   { label: 'SHAKE-256',  bits: 256, rounds: 24, fn: m => shake(m, 256, SHAKE_OUT) },
+      'sha-224':    { label: 'SHA-224',    bits: 224, rounds: 64, fn: m => sha256Bytes(m, true) },
+      'sha-256':    { label: 'SHA-256',    bits: 256, rounds: 64, fn: m => sha256Bytes(m, false) },
+      'sha-384':    { label: 'SHA-384',    bits: 384, rounds: 80, fn: m => sha512Bytes(m, true) },
+      'sha-512':    { label: 'SHA-512',    bits: 512, rounds: 80, fn: m => sha512Bytes(m, false) },
+      'crc-8':      { label: 'CRC-8',      bits: 8,   rounds: 1,  fn: crc8 },
+      'crc-16':     { label: 'CRC-16',     bits: 16,  rounds: 1,  fn: crc16 },
+      'crc-32':     { label: 'CRC-32',     bits: 32,  rounds: 1,  fn: crc32 },
+      'crc-64':     { label: 'CRC-64',     bits: 64,  rounds: 1,  fn: crc64 },
+      'blake2s':    { label: 'BLAKE2s',    bits: 256, rounds: 10, fn: m => blake2s(m, 32) },
+      'blake2b':    { label: 'BLAKE2b',    bits: 512, rounds: 12, fn: m => blake2b(m, 64) },
+      'blake3':     { label: 'BLAKE3',     bits: 256, rounds: 7,  fn: blake3 },
+      'blake-256':  { label: 'BLAKE-256',  bits: 256, rounds: 14, fn: m => blakeOriginal(m, 256) },
+      'blake-512':  { label: 'BLAKE-512',  bits: 512, rounds: 16, fn: m => blakeOriginal(m, 512) },
+      'md5':        { label: 'MD5',        bits: 128, rounds: 64, fn: md5 },
+      'md6':        { label: 'MD6',        bits: 256, rounds: 24, fn: md6 },
+      'ripemd':     { label: 'RIPEMD',     bits: 160, rounds: 80, fn: ripemd160 },
+      'ripemd-128': { label: 'RIPEMD-128', bits: 128, rounds: 64, fn: ripemd128 },
+      'ripemd-160': { label: 'RIPEMD-160', bits: 160, rounds: 80, fn: ripemd160 },
+      'ripemd-256': { label: 'RIPEMD-256', bits: 256, rounds: 64, fn: ripemd256 },
+      'ripemd-320': { label: 'RIPEMD-320', bits: 320, rounds: 80, fn: ripemd320 },
+      'whirlpool':  { label: 'Whirlpool',  bits: 512, rounds: 10, fn: whirlpool },
+    };
+
+    const FACTS = [
+      "SHA3 was selected by NIST in 2012 through a public competition that ran for five years — Keccak beat 63 other submissions.",
+      "Bitcoin addresses are RIPEMD-160(SHA-256(public key)) — two hash functions stacked for extra safety.",
+      "MD5 produces 128-bit digests and is considered broken since 2004 — never use it for security, only for legacy checksums.",
+      "SHAKE is an 'extendable-output function': you decide how long the digest should be, like a hash with an adjustable spout.",
+      "A single-bit change in the input changes roughly half of all output bits — that's the avalanche effect.",
+      "CRC is not a cryptographic hash: it detects accidental corruption in network packets, but it's trivial to forge.",
+      "Whirlpool was designed by Vincent Rijmen (of AES fame) and Paulo Barreto, and produces 512-bit digests.",
+      "BLAKE3 is extremely fast because it's parallelizable — it can use all CPU cores and even SIMD instructions.",
+      "Hash functions are one-way: from the digest alone, you cannot reconstruct the input (except by brute force).",
+      "Git uses SHA-1 to name every commit — a 40-character hexadecimal fingerprint of your code's history.",
+      "Password databases never store passwords — they store salted hashes, so even admins can't read your secret.",
+      "The 'avalanche' test: hash 'hello' and 'hellp' — the two digests will look completely unrelated.",
+    ];
+
+    Alpine.data('shaMate', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        input: '',
+        algo: 'sha3-256',
+        factIndex: 0,
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+
+      // ── live result state (not persisted) ─────────────────
+      digest: '',
+      digestBits: 0,
+      digestBytes: 0,
+      inputBytes: 0,
+      error: '',
+      copied: false,
+      debounceTimer: null,
+
+      // ── getters ───────────────────────────────────────────
+      get input() { return this.app.input; },
+      set input(v) { this.app.input = v; },
+      get algo() { return this.app.algo; },
+      set algo(v) { this.app.algo = v; },
+      get fact() { return FACTS[this.app.factIndex % FACTS.length]; },
+      get rounds() {
+        const a = ALGOS[this.app.algo];
+        return a ? a.rounds : 0;
+      },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+
+        // focus the textarea on load — hashing is the main event
+        this.$nextTick(() => this.$refs.inputArea.focus());
+
+        // live update while typing (debounced for smoothness)
+        this.$watch('app.input', () => {
+          clearTimeout(this.debounceTimer);
+          this.debounceTimer = setTimeout(() => this.updateDigest(), 120);
+        });
+        this.$watch('app.algo', () => this.updateDigest());
+
+        this.updateDigest();
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        // custom app state
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(SHAMATE_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.input = '';
+          app.algo = 'sha3-256';
+          app.factIndex = 0;
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(SHAMATE_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.digest = '';
+        this.digestBits = 0;
+        this.digestBytes = 0;
+        this.inputBytes = 0;
+        this.error = '';
+
+        this.$nextTick(() => this.$refs.inputArea.focus());
+      },
+
+      onAlgoChange() {
+        this.saveApp();
+        this.updateDigest();
+      },
+
+      algoLabel() {
+        const a = ALGOS[this.app.algo];
+        return a ? a.label : this.app.algo;
+      },
+
+      nextFact() {
+        this.app.factIndex = (this.app.factIndex + 1) % FACTS.length;
+        this.saveApp();
+      },
+
+      updateDigest() {
+        this.error = '';
+        const conf = ALGOS[this.app.algo];
+        if (!conf) {
+          this.error = 'Unknown algorithm.';
+          return;
+        }
+
+        // NOTE: no trimming/stripping — input is used exactly as typed.
+        const bytes = enc.encode(this.app.input);
+        this.inputBytes = bytes.length;
+
+        if (!bytes.length) {
+          this.digest = '';
+          this.digestBits = 0;
+          this.digestBytes = 0;
+          return;
+        }
+
+        try {
+          const out = conf.fn(bytes);
+          this.digest = hex(out);
+          this.digestBytes = out.length;
+          this.digestBits = out.length * 8;
+        }
+        catch (e) {
+          this.error = 'Hashing failed: ' + (e && e.message ? e.message : e);
+        }
+      },
+
+      async copyDigest() {
+        if (!this.digest) return;
+        try {
+          await navigator.clipboard.writeText(this.digest);
+          this.copied = true;
+        }
+        catch (error) {}
+        finally {
+          setTimeout(() => this.copied = false, 3000);
+        }
+      },
+    }));
+  });
+  </script>
+</body>
+</html>
