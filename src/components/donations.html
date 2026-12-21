@@ -26,7 +26,21 @@
           <h2 class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Support us, please!
           </h2>
-          <p class="min-h-[80px] mt-2 text-center text-sm leading-relaxed text-slate-500">
+          <p
+            x-show="$store.donations.donationsType && $store.donations.donationsType.length > 0"
+            class="min-h-[80px] mt-2 text-center text-sm leading-relaxed text-slate-500"
+          >
+            Loving this tool?
+            <span x-ref="donationThinkingMsg" x-show="$store.donations.showThinkingMsg" class="font-mono bg-gray-200 text-black-500! animate-pulse">Thinking...</span>
+            <span x-ref="donationThoughtsMsg" x-show="$store.donations.showThoughtsMsg" class="font-mono text-black-500!">Thought for 4s ✓</span><br />
+            <span x-show="$store.donations.showDonateMsg">
+              A small donation helps our team cover the real costs of keeping it running — and keeps it <span class="font-bold">free</span>.
+            </span>
+          </p>
+          <p
+            x-show="!$store.donations.donationsType || !$store.donations.donationsType.length"
+            class="min-h-[80px] mt-2 text-center text-sm leading-relaxed text-slate-500"
+          >
             No sponsors, no investors, no ad networks.<br />
             <span class="font-bold">We. need. you. </span>
             <span x-ref="donationThinkingMsg" x-show="$store.donations.showThinkingMsg" class="font-mono bg-gray-200 text-black-500! animate-pulse">Thinking...</span>

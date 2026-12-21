@@ -88,7 +88,7 @@ document.addEventListener('alpine:init', () => {
       this.save({});
     },
 
-    load: function() {
+    load: function(opts) {
       let data = {};
       try {
         data = JSON.parse(localStorage.getItem(DONATIONS_KEY) || '{}');
@@ -105,8 +105,15 @@ document.addEventListener('alpine:init', () => {
       Alpine.store('donations').donated = data.donated;
       Alpine.store('donations').lastAt = data.lastAt;
 
-      if (!data.donated) {
-        const after = Math.floor(Math.random() * 10001) + 20000;
+      // auto-display if we have after opt or if no-opts.
+      let after = -1;
+      if (opts && parseInt(opts['after']) > 0) { // milliseconds (ms), e.g. { after: 10000 }
+        after = parseInt(opts['after']);
+      } else if (!opts && !data.donated) {
+        after = Math.floor(Math.random() * 10001) + 20000;
+      }
+
+      if (after > 0) {
         setTimeout(() => this.openDonations(), after);
       }
     },
