@@ -16,23 +16,27 @@ const app = express();
 const bindHost = config.server.bindHost;
 const bindPort = config.server.bindPort;
 const buildType = config.server.buildType || 'development';
-const log = createLogger('http');
+const log = createLogger('api/base');
 
 app.use(express.json({ limit: "10mb" })); // upload size limit
 
 // Serve landing page.
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.status(200).sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Serve individual games (SPA).
 app.get('/game/:game([a-zA-Z0-9-_]+)', (req, res) => {
   const { game } = req.params;
+  if (!game || !game.length || !/^[a-zA-Z0-9\-_]*$/.test(game)) {
+    return res.redirect("/");
+  }
+
   const gameFile = `${game.toLowerCase()}.html`;
   const gamePath = path.join(__dirname, 'src', 'games', gameFile);
   if (!fs.existsSync(gamePath)) {
     return res.redirect("/");
-  } 
+  }
 
   res.status(200).sendFile(gamePath);
 });
@@ -40,11 +44,15 @@ app.get('/game/:game([a-zA-Z0-9-_]+)', (req, res) => {
 // Serve individual apps (SPA).
 app.get('/app/:app([a-zA-Z0-9-_]+)', (req, res) => {
   const { app } = req.params;
+  if (!app || !app.length || !/^[a-zA-Z0-9\-_]*$/.test(app)) {
+    return res.redirect("/");
+  }
+
   const appFile = `${app.toLowerCase()}.html`;
   const appPath = path.join(__dirname, 'src', 'apps', appFile);
   if (!fs.existsSync(appPath)) {
     return res.redirect("/");
-  } 
+  }
 
   res.status(200).sendFile(appPath);
 });
@@ -146,6 +154,10 @@ app.use('/api/v1/logs', logsApi);
 // System API routes
 const systemApi = require('./src/api/routes/system');
 app.use('/api/v1/system', systemApi);
+
+// Components (SSR) API routes
+const componentsApi = require('./src/api/routes/components');
+app.use('/api/v1/components', componentsApi);
 
 // Crawler API routes
 const crawlerApi = require('./src/api/routes/crawler');

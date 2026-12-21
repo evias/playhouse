@@ -7,3 +7,4 @@ application.log.*
 
 # built assets
 public/assets/main.min.css
+public/assets/components.min.js

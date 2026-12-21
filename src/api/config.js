@@ -15,7 +15,7 @@ module.exports = {
   },
 
   web: {
-    appName: process.env.WEB_NAME || 'PlayHouse',
+    appName: process.env.WEB_NAME || 'eVias\' PlayHouse',
     baseUrl: (process.env.WEB_BASE_URL || 'http://localhost:3000').replace(/\/*$/, ''),
     domainName: process.env.WEB_BASE_URL.replace(/https?\:\/\/(?:www\.)?([^\/?#]*).*$/, '$1'),
     siteMapTTL: 5 * 24 * 60 * 60 * 1000, // 5 days

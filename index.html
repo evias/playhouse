@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/assets/main.min.css">
   <link href="/assets/fonts/Inter.css" rel="stylesheet">
 
+  <script defer src="/assets/components.min.js"></script>
   <script defer src="/assets/alpinejs.min.js"></script>
   <script src="/assets/logger.js"></script>
 
@@ -425,231 +426,24 @@
       <p class="mt-3 text-center text-xs text-slate-500" x-text="'Playing as ' + $store.guest.userId + ' — your scores are saved on this device.'"></p>
     </section>
 
-    <!-- donations modal box -->
-    <div
-      x-show="$store.donations.showDonations"
-      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-    >
-      <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
-        <button type="button" 
-          aria-label="Close"
-          x-show="$store.donations.showThoughtToClose"
-          @click="$store.donations.denyDonation()"
-          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
-          <!-- x-mark -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-        <div class="px-6 py-8 sm:px-8">
-          <div class="mx-auto mb-4">
-            <img
-              class="mx-auto h-[92px] w-[92px] rounded-full"
-              src="/assets/images/evias-donations.png"
-            />
-          </div>
-          <h2 class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            Support us, please!
-          </h2>
-          <p class="min-h-[80px] mt-2 text-center text-sm leading-relaxed text-slate-500">
-            No sponsors, no investors, no ad networks.<br />
-            <span class="font-bold">We. need. you. </span>
-            <span x-ref="donationThinkingMsg" x-show="$store.donations.showThinkingMsg" class="font-mono bg-gray-200 text-black-500! animate-pulse">Thinking...</span>
-            <span x-ref="donationThoughtsMsg" x-show="$store.donations.showThoughtsMsg" class="font-mono text-black-500!">Thought for 4s ✓</span><br />
-            <span x-show="$store.donations.showDonateMsg">Please, consider making a small donation.<br /></span>
-            <span x-show="$store.donations.showPopupMsg" class="font-bold text-red-400">Your ad-blocker prevented us from opening the donations page, please disable it, then try again!</span>
-          </p>
-          <div class="mt-6 space-y-4 sm:mt-2 text-center">
-            <!-- donate with crypto -->
-            <div
-              @click.outside="$store.donations.openDropdown = false"
-              @keydown.escape.window="$store.donations.openDropdown = false"
-              class="relative inline-block mb-1 hover:cursor-pointer"
-            >
-              <!-- donation button with dropdown icon -->
-              <div
-                class="
-                  group inline-flex items-center gap-2 rounded-lg
-                  bg-emerald-500 font-[Cookie,cursive] text-lg font-bold text-black
-                  hover:cursor-pointer hover:bg-emerald-400
-                "
-              >
-                <button
-                  @click.prevent="$store.donations.clickDonation('crypto')"
-                  class="px-4 py-2 hover:cursor-pointer"
-                  :aria-expanded="$store.donations.openDropdown"
-                  aria-haspopup="listbox"
-                >
-                  <span>
-                    Send us <span x-text="$store.donations.selectedTokenName"></span>
-                    <span x-show="$store.donations.selectedTokenTicker !== $store.donations.selectedTokenName">
-                      <span>(</span><span x-text="$store.donations.selectedTokenTicker"></span><span>)</span>
-                    </span>
-                    <span x-show="$store.donations.selectedToken.startsWith('eth.')">
-                      <span>on Ethereum</span>
-                    </span>
-                    <span x-show="$store.donations.selectedToken.startsWith('sol.')">
-                      <span>on Solana</span>
-                    </span>
-                  </span>
-                </button>
+    <div x-data="mountDonations($el)">
+      <noscript>
+        <h2>Support us, please.</h2>
+        <p>Please, consider making a small donation.</p>
 
-                <button
-                  @click="$store.donations.openDropdown = !$store.donations.openDropdown"
-                  class="h-full bg-emerald-700 px-4 py-4 rounded-r-lg hover:cursor-pointer hover:bg-emerald-600"
-                  :aria-expanded="$store.donations.openDropdown"
-                  aria-haspopup="listbox"
-                >
-                  <!-- Arrow down (rotates when open) -->
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="h-4 w-4 fill-black transition-transform duration-200"
-                    :class="$store.donations.openDropdown && 'rotate-180'"
-                    aria-hidden="true"
-                  >
-                    <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Dropdown menu -->
-              <div
-                x-show="$store.donations.openDropdown"
-                x-transition:enter="transition ease-out duration-100"
-                x-transition:enter-start="opacity-0 scale-95"
-                x-transition:enter-end="opacity-100 scale-100"
-                x-transition:leave="transition ease-in duration-75"
-                x-transition:leave-start="opacity-100 scale-100"
-                x-transition:leave-end="opacity-0 scale-95"
-                x-cloak
-                class="absolute left-0 z-10 mt-2 w-64 origin-top rounded-lg border-2 border-black bg-white py-1 shadow-lg"
-                role="listbox"
-              >
-                <template x-for="c in $store.donations.availableTokens" :key="c.id">
-                  <button
-                    @click="
-                      $store.donations.selectedToken = c.id;
-                      $store.donations.selectedTokenName = c.label;
-                      $store.donations.selectedTokenTicker = c.ticker;
-                      $store.donations.openDropdown = false
-                    "
-                    class="flex w-full items-center justify-between px-4 py-1 text-left text-base font-semibold text-black hover:bg-emerald-100"
-                    :class="$store.donations.selectedToken === c.id && 'bg-emerald-100'"
-                    role="option"
-                    :aria-selected="$store.donations.selectedToken === c.id"
-                  >
-                    <span x-text="
-                      c.label + (c.id.startsWith('eth.') ? ' on Ethereum' : (c.id.startsWith('sol.') ? ' on Solana' : ''))
-                    "></span>
-
-                    <!-- Checkmark for the active one -->
-                    <svg x-show="$store.donations.selectedToken === c.id" viewBox="0 0 24 24" class="h-4 w-4 fill-black" aria-hidden="true">
-                      <path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
-                    </svg>
-                  </button>
-                </template>
-              </div>
-            </div>
-
-            <!-- address display -->
-            <div class="group inline-flex gap-2 items-center">
-              <em
-                class="text-xs text-black/50"
-                x-text="'Address: ' + $store.donations.recipientAddressFormat"
-                :title="$store.donations.recipientAddress"></em>
-
-              <button
-                type="button"
-                @click="$store.donations.copyRecipientAddress()"
-                class="text-black/50 hover:text-black/80 hover:cursor-pointer"
-              >
-                <!-- clipboard-document-list -->
-                <svg
-                  xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                  stroke-width="1.5" stroke="currentColor"
-                  class="h-4 w-4"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25ZM6.75 12h.008v.008H6.75V12Zm0 3h.008v.008H6.75V15Zm0 3h.008v.008H6.75V18Z" />
-                </svg>
-              </button>
-
-              <em
-                x-show="$store.donations.showClipboardMsg"
-                class="text-xs text-black/50">Copied <span class="text-green-400">✓</span></em>
-            </div>
-
-            <!-- donate with buymeacoffee -->
-            <a
-              @click.prevent="$store.donations.clickDonation('buymeacoffee')"
-              href="https://www.buymeacoffee.com/evias"
-              target="_blank"
-              class="w-full"
-            >
-              <img
-                class="mx-auto"
-                src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
-              />
-            </a>
-            <em class="min-h-[34px] text-xs text-black/50">
-              <span
-                x-show="
-                  !$store.donations.showThinkingClose &&
-                  !$store.donations.showThoughtToClose &&
-                  !$store.donations.showCloseMsg
-                "
-              >&nbsp;<br /></span>
-              <span
-                x-show="$store.donations.showThinkingClose"
-                x-ref="donationThinkingClose"
-                class="font-mono animate-pulse">Thinking...</span>
-              <span
-                x-show="$store.donations.showThoughtToClose"
-                class="hover:cursor-not-allowed!"
-              >Thought for 5s ✓</span>
-              <span
-                x-show="$store.donations.showCloseMsg"
-                x-text="$store.donations.getRandomCloseMsg() + ' ✗'"
-                @click="$store.donations.denyDonation()"
-                class="block hover:text-red-400 hover:cursor-not-allowed!"
-              ></span>
-            </em>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- post-donation modal box -->
-    <div
-      x-show="$store.donations.showThankYou" 
-      @click.self="$store.donations.showThankYou = false"
-      class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-    >
-      <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
-        <button type="button" aria-label="Close"
-          @click="$store.donations.showThankYou = false"
-          class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
-          <!-- x-mark -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-        <div class="px-6 py-8 sm:px-8">
-          <div class="mx-auto mb-4">
-            <img
-              class="mx-auto h-[92px] w-[92px] rounded-full"
-              src="/assets/images/evias-thankyou.png"
-            />
-          </div>
-          <!-- Heading -->
-          <h2 class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            Thank you for your support!
-          </h2>
-          <p class="mt-2 text-center text-sm leading-relaxed text-slate-500">
-            Donation received — thank you!<br /><br />
-            You just bought this platform a little more life,<br />a coffee ☕ for me, and treats for the 🦮🦮🐈🐈 team!
-          </p>
-        </div>
-      </div>
+        <!-- donate with buymeacoffee -->
+        <a
+          @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+          href="https://www.buymeacoffee.com/evias"
+          target="_blank"
+          class="w-full"
+        >
+          <img
+            class="mx-auto"
+            src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+          />
+        </a>
+      </noscript>
     </div>
 
     <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
@@ -663,198 +457,6 @@
       <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
     </footer>
   </main>
-
-  <script>
-  /**
-   * Alpine.js Donations Component for eVias Playhouse
-   *
-   * - $store("donations")
-   **/
-  const DONATIONS_KEY = 'evias/playhouse/donations/v1';
-  document.addEventListener('alpine:init', () => {
-    Alpine.store('donations', {
-      // ── config ─────────────────────────────────────────
-      donationsByToken: {
-        'SOL': {
-          'address': 'D7bDJXMsEqhPYoU3Kmqf32an6X6D7qcRn64qqewJsViT',
-          'url': 'solana:D7bDJXMsEqhPYoU3Kmqf32an6X6D7qcRn64qqewJsViT?amount=0.1&label=Donate%20to%20eVias&message=Donation%20from%20Playhouse',
-        },
-        'ETH': {
-          'address': '0x7a846fd5Daa4b904caF7C59f866bb906153305D2',
-          'url': 'ethereum:0x7a846fd5Daa4b904caF7C59f866bb906153305D2@1?value=3000000000000000',
-        },
-        'BTC': {
-          'address': 'bc1qcjg6rruz85jtkaqf6w0q2hwjsann73aa33v85e',
-          'url': 'bitcoin:bc1qcjg6rruz85jtkaqf6w0q2hwjsann73aa33v85e',
-        },
-        'eth.USDC': {
-          'address': '0x7a846fd5Daa4b904caF7C59f866bb906153305D2',
-          'url': 'ethereum:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48@1/transfer?address=0x7a846fd5Daa4b904caF7C59f866bb906153305D2&uint256=3000',
-        },
-        'sol.USDC': {
-          'address': 'DxxJz2eCWfBFrbujZVxACvfeg8MPDZs9Hfb2yXzx8i21',
-          'url': 'solana:DxxJz2eCWfBFrbujZVxACvfeg8MPDZs9Hfb2yXzx8i21?amount=5&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=Donate%20to%20eVias&message=Donation%20from%20Playhouse',
-        },
-        'sol.EURC': {
-          'address': 'GrTuBM5osJxritN4Eye5uEF4VVbVgbM7V8qnz65J3XFr',
-          'url': 'solana:GrTuBM5osJxritN4Eye5uEF4VVbVgbM7V8qnz65J3XFr?amount=5&spl-token=HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr&label=Donate%20to%20eVias&message=Donation%20from%20Playhouse',
-        },
-      },
-
-      // ── state ──────────────────────────────────────────
-      clicked: false,
-      donated: false,
-      lastAt: null,
-
-      // ── ui state ──────────────────────────────────────────
-      showDonations: false,
-      showThankYou: false,
-      donationsType: null,
-
-      showThinkingMsg: false,
-      showDonateMsg: false,
-      showThoughtsMsg: false,
-      showThoughtToClose: false,
-      showCloseMsg: false,
-      showPopupMsg: false,
-      showClipboardMsg: false,
-
-      openDropdown: false,
-      selectedToken: 'SOL',
-      selectedTokenName: 'Solana',
-      selectedTokenTicker: 'SOL',
-      availableTokens: [
-        { id: 'SOL',  label: 'Solana', ticker: 'SOL'   },
-        { id: 'ETH',  label: 'Ethereum', ticker: 'ETH' },
-        { id: 'BTC',  label: 'Bitcoin', ticker: 'BTC'  },
-        { id: 'eth.USDC', label: 'USDC', ticker: 'USDC'      }, // USDC on Ethereum
-        { id: 'sol.USDC', label: 'USDC', ticker: 'USDC'      }, // USDC on Solana
-        { id: 'sol.EURC', label: 'EURC', ticker: 'EURC'      }, // EURC on Solana
-      ],
-
-      get recipientAddress() {
-        const conf = this.donationsByToken[this.selectedToken];
-        return conf.address;
-      },
-
-      get recipientAddressFormat() {
-        const addr = this.recipientAddress;
-        return addr.substr(0, 6) + '...' + addr.substr(-8);
-      },
-
-      reset: function() {
-        Alpine.store('donations').clicked = false;
-        Alpine.store('donations').donated = false;
-        Alpine.store('donations').lastAt = null;
-        this.save({});
-      },
-
-      load: function() {
-        let data = {};
-        try {
-          data = JSON.parse(localStorage.getItem(DONATIONS_KEY) || '{}');
-        } catch(e) {}
-
-        if (!data.lastAt) {
-          data.clicked = false;
-          data.donated = false;
-          data.lastAt = new Date().valueOf();
-          this.save(data);
-        }
-
-        Alpine.store('donations').clicked = data.clicked;
-        Alpine.store('donations').donated = data.donated;
-        Alpine.store('donations').lastAt = data.lastAt;
-
-        if (!data.donated) {
-          const after = Math.floor(Math.random() * 10001) + 20000;
-          setTimeout(() => this.openDonations(), after);
-        }
-      },
-
-      save: function(data) {
-        localStorage.setItem(DONATIONS_KEY, JSON.stringify(data || '{}'));
-      },
-
-      openDonations(app) {
-        this.showDonations = true;
-        this.donationsType = app;
-
-        setTimeout(() => Alpine.store('donations').showThinkingMsg = true, 3000);
-        setTimeout(() => {
-          Alpine.store('donations').showThinkingMsg = false;
-          Alpine.store('donations').showThoughtsMsg = true;
-          setTimeout(() => Alpine.store('donations').showDonateMsg = true, 1000);
-        }, 7000);
-        setTimeout(() => Alpine.store('donations').showThinkingClose = true, 20000);
-        setTimeout(() => {
-          Alpine.store('donations').showThoughtToClose = true;
-          Alpine.store('donations').showThinkingClose = false;
-        }, 25000);
-        setTimeout(() => {
-          Alpine.store('donations').showCloseMsg = true;
-        }, 25500);
-      },
-
-      denyDonation() {
-        this.showDonations = false;
-      },
-
-      clickDonation(type) {
-        let result;
-        if (type === "crypto") {
-          const paymentUrl = this.donationsByToken[this.selectedToken].url;
-          console.log("url: ", paymentUrl);
-          if (!(result = window.open(paymentUrl, '_blank'))) {
-            // Popup blocked, show message.
-            this.showPopupMsg = true;
-            return false;
-          }
-        } else if (!(result = window.open('https://www.buymeacoffee.com/evias', '_blank'))) {
-          // Popup blocked, show message.
-          this.showPopupMsg = true;
-          return false;
-        }
-
-        this.clicked = true;
-        this.lastAt = new Date().valueOf();
-        this.showDonations = false;
-        this.save({
-          clicked: this.clicked,
-          donated: this.donated,
-          lastAt: this.lastAt,
-        });
-
-        this.showThankYou = true;
-        return false;
-      },
-
-      async copyRecipientAddress() {
-        const addr = this.recipientAddress;
-        try {
-          await navigator.clipboard.writeText(addr);
-          this.showClipboardMsg = true;
-        }
-        catch (error) {}
-        finally {
-          setTimeout(() => this.showClipboardMsg = false, 3000);
-        }
-      },
-
-      getRandomCloseMsg: function() {
-        const msgs = [
-          `I'll donate "next week"`,
-          `Submit: zero dollars`,
-          `Not now - open source will survive... probably`,
-          `Maybe later™`,
-          `Close, regret later`,
-        ];
-        const r = Math.floor(Math.random() * msgs.length);
-        return msgs[r] || msgs[0];
-      }
-    });
-  });
-  </script>
 
   <script>
   /**
@@ -988,6 +590,22 @@
         this.$store.donations.reset();
 
         this.$store.guest.loadUser();
+      },
+
+      async getDonationsTemplate() {
+        const res = await fetch(`/api/v1/components/donations`);
+        return await res.text();
+      },
+
+      async mountDonations(container) {
+        const tplHTML = await this.getDonationsTemplate();
+        const doc = new DOMParser().parseFromString(tplHTML, 'text/html');
+        const tpl = doc.getElementById('evias-donations');
+
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        // Re-scope: the node must live inside the component.
+        container.appendChild(node);
+        Alpine.initTree(node);
       }
     }));
   });
