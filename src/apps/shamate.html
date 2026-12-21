@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/assets/main.min.css">
   <link href="/assets/fonts/Inter.css" rel="stylesheet">
 
+  <script defer src="/assets/components.min.js"></script>
   <script defer src="/assets/alpinejs.min.js"></script>
   <script src="/assets/logger.js"></script>
 
@@ -246,6 +247,26 @@
 
       <p class="mt-3 text-center text-xs text-slate-500" x-text="'Hashing as ' + $store.guest.userId + ' — your preferences are saved on this device.'"></p>
     </section>
+
+    <div x-data="mountDonations($el)">
+      <noscript>
+        <h2>Support us, please.</h2>
+        <p>Please, consider making a small donation.</p>
+
+        <!-- donate with buymeacoffee -->
+        <a
+          @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+          href="https://www.buymeacoffee.com/evias"
+          target="_blank"
+          class="w-full"
+        >
+          <img
+            class="mx-auto"
+            src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+          />
+        </a>
+      </noscript>
+    </div>
 
     <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
       <p class="mb-2">
@@ -1148,6 +1169,8 @@
       loadApp() {
         // use Guest component
         this.$store.guest.loadUser();
+        // use Donations component
+        this.$store.donations.load({ after: -1 });
 
         // custom app state
         let app = Object.assign({}, this.EMPTY);
@@ -1238,12 +1261,29 @@
         try {
           await navigator.clipboard.writeText(this.digest);
           this.copied = true;
+          setTimeout(() => this.$store.donations.openDonations("SHAMate"), 1500);
         }
         catch (error) {}
         finally {
           setTimeout(() => this.copied = false, 3000);
         }
       },
+
+      async getDonationsTemplate() {
+        const res = await fetch(`/api/v1/components/donations`);
+        return await res.text();
+      },
+
+      async mountDonations(container) {
+        const tplHTML = await this.getDonationsTemplate();
+        const doc = new DOMParser().parseFromString(tplHTML, 'text/html');
+        const tpl = doc.getElementById('evias-donations');
+
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        // Re-scope: the node must live inside the component.
+        container.appendChild(node);
+        Alpine.initTree(node);
+      }
     }));
   });
   </script>
