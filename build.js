@@ -37,7 +37,6 @@ async function build() {
   // minify source files once
   const chunks = [];
   for (const file of SOURCES) {
-    console.log("file: ", path.join(__dirname, file));
     const js = await minify.minify(path.join(__dirname, file), {
       js: {
         type: "putout",
@@ -47,6 +46,10 @@ async function build() {
           removeUnusedVariables: false,
           removeConsole: false,
           removeUselessSpread: false,
+
+          rules: {
+            "minify/convert-math-floor": "off",
+          },
         },
       },
     });
@@ -54,12 +57,12 @@ async function build() {
   }
   chunks.unshift(APP_COPY_TPL);
 
+  const numSources  = chunks.length - 1; // -APP_COPY_TPL
   const RESULT_FILE = path.join(OUT_DIR, `components.min.js`);
   fs.writeFileSync(RESULT_FILE, chunks.join('\n;\n'), 'utf8');
-  console.log(`✓ wrote ${REL_DIR}/components.min.js (${chunks.length} files)`);
 
   const tookMs = (new Date().valueOf()) - start;
-  console.log(`✓ wrote ${REL_DIR}/components.min.js (${chunks.length} files) ; took ${tookMs}ms`);
+  console.log(`✓ wrote ${REL_DIR}/components.min.js (${numSources} files) ; took ${tookMs}ms`);
 }
 
 build().catch((err) => {

@@ -39,6 +39,13 @@ document.addEventListener('alpine:init', () => {
         'url': 'solana:GrTuBM5osJxritN4Eye5uEF4VVbVgbM7V8qnz65J3XFr?amount=5&spl-token=HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr&label=Donate%20to%20eVias&message=Donation%20from%20Playhouse',
       },
     },
+    closeMessages: [
+      `I'll donate "next week"`,
+      `Submit: zero dollars`,
+      `Not now - open source will survive... probably`,
+      `Maybe later™`,
+      `Close, regret later`,
+    ],
 
     // ── state ──────────────────────────────────────────
     clicked: false,
@@ -55,6 +62,7 @@ document.addEventListener('alpine:init', () => {
     showThoughtsMsg: false,
     showThoughtToClose: false,
     showCloseMsg: false,
+    randCloseMsg: null,
     showPopupMsg: false,
     showClipboardMsg: false,
 
@@ -104,6 +112,7 @@ document.addEventListener('alpine:init', () => {
       Alpine.store('donations').clicked = data.clicked;
       Alpine.store('donations').donated = data.donated;
       Alpine.store('donations').lastAt = data.lastAt;
+      Alpine.store('donations').randCloseMsg = this.getRandomCloseMsg();
 
       // auto-display if we have after opt or if no-opts.
       let after = -1;
@@ -122,9 +131,9 @@ document.addEventListener('alpine:init', () => {
       localStorage.setItem(DONATIONS_KEY, JSON.stringify(data || '{}'));
     },
 
-    openDonations(app) {
-      this.showDonations = true;
-      this.donationsType = app;
+    openDonations: function(app) {
+      Alpine.store('donations').showDonations = true;
+      Alpine.store('donations').donationsType = app;
 
       setTimeout(() => Alpine.store('donations').showThinkingMsg = true, 3000);
       setTimeout(() => {
@@ -142,60 +151,61 @@ document.addEventListener('alpine:init', () => {
       }, 25500);
     },
 
-    denyDonation() {
-      this.showDonations = false;
+    denyDonation: function() {
+      Alpine.store('donations').showDonations = false;
     },
 
-    clickDonation(type) {
+    clickDonation: function(type) {
       if (type === "crypto") {
         const paymentUrl = this.donationsByToken[this.selectedToken].url;
         console.log("url: ", paymentUrl);
         if (! window.open(paymentUrl, '_blank')) {
           // Popup blocked, show message.
-          this.showPopupMsg = true;
+          Alpine.store('donations').showPopupMsg = true;
           return false;
         }
       } else if (! window.open('https://www.buymeacoffee.com/evias', '_blank')) {
         // Popup blocked, show message.
-        this.showPopupMsg = true;
+        Alpine.store('donations').showPopupMsg = true;
         return false;
       }
 
-      this.clicked = true;
-      this.lastAt = new Date().valueOf();
-      this.showDonations = false;
+      const clicked = true;
+      const lastAt = new Date().valueOf();
+      const showDonations = false;
       this.save({
-        clicked: this.clicked,
+        clicked,
+        lastAt,
         donated: this.donated,
-        lastAt: this.lastAt,
       });
 
-      this.showThankYou = true;
+      Alpine.store('donations').showThankYou = true;
       return false;
     },
 
-    async copyRecipientAddress() {
+    copyRecipientAddress: async function() {
       const addr = this.recipientAddress;
       try {
         await navigator.clipboard.writeText(addr);
-        this.showClipboardMsg = true;
+        Alpine.store('donations').showClipboardMsg = true;
       }
       catch {}
       finally {
-        setTimeout(() => this.showClipboardMsg = false, 3000);
+        setTimeout(() => Alpine.store('donations').showClipboardMsg = false, 3000);
       }
     },
 
     getRandomCloseMsg: function() {
-      const msgs = [
-        `I'll donate "next week"`,
-        `Submit: zero dollars`,
-        `Not now - open source will survive... probably`,
-        `Maybe later™`,
-        `Close, regret later`,
-      ];
-      const r = Math.floor(Math.random() * msgs.length);
-      return msgs[r] || msgs[0];
+      // FIXME: @putout/minify replace Math.floor with `~~` which is why I am using double parenthesis
+      // in the Math.floor call, to avoid a precedence bug in putout due to this transformation.
+      // FIXME: `~~` is *not* a valid replacement for Math.floor, move from putout or disable.
+      const raw = Math.random();
+      const r = Math.floor((raw * this.closeMessages.length));
+      // console.log("close: ", this.closeMessages[r], this.closeMessages.length, r);
+      // console.log("raw:", raw, "r:", r, "len:", this.closeMessages.length,
+      //         "patched:", Object.getOwnPropertyDescriptor(Math, "random")?.writable === false,
+      //         "frame:", window === window.top ? "top" : "iframe");
+      return this.closeMessages[r] || this.closeMessages[0];
     }
   });
 });

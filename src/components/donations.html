@@ -197,7 +197,7 @@
               >Thought for 5s ✓</span>
               <span
                 x-show="$store.donations.showCloseMsg"
-                x-text="$store.donations.getRandomCloseMsg() + ' ✗'"
+                x-text="$store.donations.randCloseMsg + ' ✗'"
                 @click="$store.donations.denyDonation()"
                 class="block hover:text-red-400 hover:cursor-not-allowed!"
               ></span>
