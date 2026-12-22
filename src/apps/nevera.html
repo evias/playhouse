@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/assets/main.min.css">
   <link href="/assets/fonts/Inter.css" rel="stylesheet">
 
+  <script defer src="/assets/components.min.js"></script>
   <script defer src="/assets/alpinejs.min.js"></script>
   <script src="/assets/logger.js"></script>
 
@@ -321,6 +322,26 @@
          class="mx-auto mt-6 max-w-2xl rounded-md px-4 py-2 text-center text-xs"
          :class="messageType === 'error' ? 'bg-red-900/30 text-red-300' : 'bg-sky-900/30 text-sky-300'"></p>
 
+      <div x-data="mountComponent('donations', 'evias-donations', $el)">
+        <noscript>
+          <h2>Support us, please.</h2>
+          <p>Please, consider making a small donation.</p>
+
+          <!-- donate with buymeacoffee -->
+          <a
+            @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+            href="https://www.buymeacoffee.com/evias"
+            target="_blank"
+            class="w-full"
+          >
+            <img
+              class="mx-auto"
+              src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+            />
+          </a>
+        </noscript>
+      </div>
+
       <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
         <p class="mb-2">
           I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
@@ -420,6 +441,8 @@
       // ── init ──────────────────────────────────────────────
       init() {
         this.app = this.loadApp();
+        // use Donations component
+        this.$store.donations.load({ after: -1 });
 
         const now = new Date().valueOf();
         if (now > this.app.lastAt) {
@@ -530,6 +553,8 @@
         if (!this.app.sourceImage) { this.notify('Upload a picture first.', 'error'); return; }
         if (!this.requireSettings()) return;
 
+        setTimeout(() => this.$store.donations.openDonations("Nevera", { close: 7000 }), 300);
+
         this.busy = true;
         try {
           // convert data URL to Blob for multipart upload
@@ -565,6 +590,8 @@
       async extractItems() {
         if (!this.app.annotatedImage) { this.notify('No annotated image to analyse.', 'error'); return; }
         if (!this.requireSettings()) return;
+
+        setTimeout(() => this.$store.donations.openDonations("Nevera", { close: 7000 }), 300);
 
         this.busy = true;
         try {
@@ -656,6 +683,25 @@
         if (d <= 2) return 'border-amber-500/50 bg-amber-900/20';
         return 'border-emerald-500/40';
       },
+
+      async mountComponent(component, id, container) {
+        if (!component || !component.length || !/^[a-zA-Z0-9]*$/.test(component)) {
+          return ;
+        }
+
+        try {
+          const res = await fetch(`/api/v1/components/${component}`);
+          const tplHTML = await res.text();
+          const doc = new DOMParser().parseFromString(tplHTML, 'text/html');
+          const tpl = doc.getElementById(id);
+
+          const node = tpl.content.firstElementChild.cloneNode(true);
+          // Re-scope: the node must live inside the component.
+          container.appendChild(node);
+          Alpine.initTree(node);
+        }
+        catch {}
+      }
     }));
   });
   </script>
