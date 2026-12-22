@@ -49,7 +49,6 @@ document.addEventListener('alpine:init', () => {
 
     // ── state ──────────────────────────────────────────
     clicked: false,
-    donated: false,
     lastAt: null,
 
     // ── ui state ──────────────────────────────────────────
@@ -91,9 +90,16 @@ document.addEventListener('alpine:init', () => {
 
     reset: function() {
       Alpine.store('donations').clicked = false;
-      Alpine.store('donations').donated = false;
       Alpine.store('donations').lastAt = null;
       this.save({});
+
+      // also reset UI
+      this.showThinkingMsg = false;
+      this.showThoughtsMsg = false;
+      this.showDonateMsg   = false;
+      this.showThinkingClose = false;
+      this.showThoughtToClose = false;
+      this.showCloseMsg = false;
     },
 
     load: function(opts) {
@@ -104,22 +110,18 @@ document.addEventListener('alpine:init', () => {
 
       if (!data.lastAt) {
         data.clicked = false;
-        data.donated = false;
         data.lastAt = new Date().valueOf();
         this.save(data);
       }
 
       Alpine.store('donations').clicked = data.clicked;
-      Alpine.store('donations').donated = data.donated;
       Alpine.store('donations').lastAt = data.lastAt;
       Alpine.store('donations').randCloseMsg = this.getRandomCloseMsg();
 
       // auto-display if we have after opt or if no-opts.
-      let after = -1;
+      let after = Math.floor(Math.random() * 10001) + 20000;
       if (opts && parseInt(opts['after']) > 0) { // milliseconds (ms), e.g. { after: 10000 }
         after = parseInt(opts['after']);
-      } else if (!opts && !data.donated) {
-        after = Math.floor(Math.random() * 10001) + 20000;
       }
 
       if (after > 0) {
@@ -131,28 +133,37 @@ document.addEventListener('alpine:init', () => {
       localStorage.setItem(DONATIONS_KEY, JSON.stringify(data || '{}'));
     },
 
-    openDonations: function(app) {
-      Alpine.store('donations').showDonations = true;
-      Alpine.store('donations').donationsType = app;
+    openDonations: function(app, opts) {
+      this.showDonations = true;
+      this.donationsType = app;
 
-      setTimeout(() => Alpine.store('donations').showThinkingMsg = true, 3000);
+      // auto-display if we have after opt or if no-opts.
+      let close = 25500;
+      if (opts && parseInt(opts['close']) > 0) { // milliseconds (ms), e.g. { close: 10000 }
+        close = parseInt(opts['close']);
+      }
+
+      setTimeout(() => this.showThinkingMsg = true, 3000);
       setTimeout(() => {
-        Alpine.store('donations').showThinkingMsg = false;
-        Alpine.store('donations').showThoughtsMsg = true;
-        setTimeout(() => Alpine.store('donations').showDonateMsg = true, 1000);
-      }, 7000);
-      setTimeout(() => Alpine.store('donations').showThinkingClose = true, 20000);
+        this.showThinkingMsg = false;
+        this.showThoughtsMsg = true;
+        setTimeout(() => this.showDonateMsg = true, 1000);
+      }, 7000); // 4s "thinking"
       setTimeout(() => {
-        Alpine.store('donations').showThoughtToClose = true;
-        Alpine.store('donations').showThinkingClose = false;
-      }, 25000);
+        this.showThinkingClose = true
+      }, close);
       setTimeout(() => {
-        Alpine.store('donations').showCloseMsg = true;
-      }, 25500);
+        this.showThoughtToClose = true;
+        this.showThinkingClose = false;
+      }, close + 5000); // 5s "thinking"
+      setTimeout(() => {
+        this.showCloseMsg = true;
+      }, close + 5500);
     },
 
     denyDonation: function() {
-      Alpine.store('donations').showDonations = false;
+      this.showDonations = false;
+      this.reset();
     },
 
     clickDonation: function(type) {
@@ -161,25 +172,25 @@ document.addEventListener('alpine:init', () => {
         console.log("url: ", paymentUrl);
         if (! window.open(paymentUrl, '_blank')) {
           // Popup blocked, show message.
-          Alpine.store('donations').showPopupMsg = true;
+          this.showPopupMsg = true;
           return false;
         }
       } else if (! window.open('https://www.buymeacoffee.com/evias', '_blank')) {
         // Popup blocked, show message.
-        Alpine.store('donations').showPopupMsg = true;
+        this.showPopupMsg = true;
         return false;
       }
 
       const clicked = true;
       const lastAt = new Date().valueOf();
-      const showDonations = false;
       this.save({
         clicked,
         lastAt,
-        donated: this.donated,
       });
 
-      Alpine.store('donations').showThankYou = true;
+      this.showDonations = false;
+      this.showThankYou = true;
+      this.reset();
       return false;
     },
 
@@ -187,11 +198,11 @@ document.addEventListener('alpine:init', () => {
       const addr = this.recipientAddress;
       try {
         await navigator.clipboard.writeText(addr);
-        Alpine.store('donations').showClipboardMsg = true;
+        this.showClipboardMsg = true;
       }
       catch {}
       finally {
-        setTimeout(() => Alpine.store('donations').showClipboardMsg = false, 3000);
+        setTimeout(() => this.showClipboardMsg = false, 3000);
       }
     },
 
