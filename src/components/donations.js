@@ -120,7 +120,7 @@ document.addEventListener('alpine:init', () => {
 
       // auto-display if we have after opt or if no-opts.
       let after = Math.floor(Math.random() * 10001) + 20000;
-      if (opts && parseInt(opts['after']) > 0) { // milliseconds (ms), e.g. { after: 10000 }
+      if (opts && !isNaN(parseInt(opts['after']))) { // milliseconds (ms), e.g. { after: 10000 }
         after = parseInt(opts['after']);
       }
 
