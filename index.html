@@ -418,6 +418,29 @@
             <button @click="tag = 'algorithm'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">ai</button>
           </div>
         </div>
+
+        <!-- ════════ APP: Roomies ════════ -->
+        <div
+          x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkRoomies.click()"
+          data-name="roomies"
+          data-tags="room planner furniture layout home design app"
+          data-type="app"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
+        >
+          <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">🏠</span>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkRoomies" href="/app/roomies">Roomies</a></div>
+            <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
+          </div>
+          <p class="text-xs text-slate-400">Room area visualizer — configure rooms in 3D and drag your furniture around.</p>
+          <div class="mt-2 flex flex-wrap gap-1">
+            <button @click="tag = 'room'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">room</button>
+            <button @click="tag = 'planner'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">planner</button>
+            <button @click="tag = 'design'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">design</button>
+          </div>
+        </div>
       </div>
 
       <!-- empty state -->

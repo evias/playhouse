@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roomies - Room & Furniture Placement Visualizer</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#d65fa8">
+  <meta name="description" content="Roomies helps you visualize your home in 3D — configure rooms with measurements, drop in furniture and drag it around to plan your perfect layout. Try it today!">
+  <meta name="keywords" content="room planner, furniture placement, floor plan visualizer, room area calculator, 3d room designer, home layout tool">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Roomies">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/roomies">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/roomies-logo-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/roomies-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/roomies-logo.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script src="/assets/threejs.min.js"></script>
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Roomies - Room & Furniture Placement Visualizer">
+  <meta property="og:title" content="Roomies - Room & Furniture Placement Visualizer">
+  <meta property="og:description" content="Roomies helps you visualize your home in 3D — configure rooms with measurements, drop in furniture and drag it around to plan your perfect layout. Try it today!">
+  <meta property="og:url" content="https://play.evi.as/app/roomies">
+  <meta property="og:image" content="https://play.evi.as/assets/images/roomies-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Roomies - Room & Furniture Placement Visualizer">
+  <meta name="twitter:description" content="Roomies helps you visualize your home in 3D — configure rooms with measurements, drop in furniture and drag it around to plan your perfect layout. Try it today!">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/roomies-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Roomies - Room & Furniture Placement Visualizer",
+    "url": "https://play.evi.as/app/roomies",
+    "description": "Roomies helps you visualize your home in 3D — configure rooms with measurements, drop in furniture and drag it around to plan your perfect layout.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+  canvas{touch-action:none}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#c8a88255;border-radius:4px}
+  </style>
+</head>
+<body
+  x-data="roomies()"
+  class="bg-ink-950 text-sand-100 font-sans antialiased"
+>
+  <div class="flex flex-col h-screen">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="flex items-center justify-between px-6 py-3 bg-ink-900 border-b border-sand-400/10!">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br! from-emerald-500! to-sand-400! text-lg">🏠</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Room<span class="text-emerald-400">ies</span></h1>
+          <p class="text-[11px] text-sand-400/60 -mt-0.5">room & furniture visualizer</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-slate-500">
+          <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5" title="Your assigned player ID">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+          <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex flex-1 min-h-0 flex-col lg:flex-row">
+      <main class="relative flex-1 min-w-0 min-h-[50vh]">
+        <div id="viewport" class="absolute inset-0" role="application" aria-label="3D room visualizer — scroll to zoom, drag furniture to move it, click items for details"></div>
+
+        <!-- view controls -->
+        <div class="absolute top-4 left-4 flex flex-col gap-2">
+          <button @click="zoom(1)" aria-label="Zoom in" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-emerald-400 text-sand-200 font-bold transition">+</button>
+          <button @click="zoom(-1)" aria-label="Zoom out" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-emerald-400 text-sand-200 font-bold transition">-</button>
+          <button x-show="view==='room'" @click="exitRoom()" aria-label="Back to the house view"
+                  class="flex w-max items-center gap-2 rounded-lg bg-emerald-500! px-3 py-2 text-xs font-bold text-ink-900! shadow-lg shadow-emerald-900/40 transition hover:bg-emerald-400!">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Back to the House View
+          </button>
+          <button @click="resetView()" aria-label="Reset view" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-emerald-400 text-sand-200 transition" title="Reset view">
+            <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0114-3M20 15a8 8 0 01-14 3"/></svg>
+          </button>
+          <!-- pan widget: moves the scene on screen, camera angle stays fixed -->
+          <div class="mt-2 grid w-max grid-cols-3 gap-1" role="group" aria-label="Move scene left, right, up or down">
+            <span></span>
+            <button @click="panScene(0, 1)" aria-label="Move scene up" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▲</button>
+            <span></span>
+            <button @click="panScene(-1, 0)" aria-label="Move scene left" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">◀</button>
+            <span class="flex h-8 w-8 items-center justify-center text-xs text-sand-400/50" aria-hidden="true">✛</span>
+            <button @click="panScene(1, 0)" aria-label="Move scene right" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▶</button>
+            <span></span>
+            <button @click="panScene(0, -1)" aria-label="Move scene down" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▼</button>
+            <span></span>
+          </div>
+        </div>
+
+        <!-- selected item toolbar -->
+        <div x-show="view==='room' && selected && selected.kind==='item'" x-transition
+             class="absolute bottom-14 left-1/2 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-ink-900/95 px-3 py-2 shadow-xl shadow-black/40"
+             role="toolbar" aria-label="Selected furniture actions">
+          <span class="px-1 text-xs font-bold text-emerald-300" x-text="selected ? selected.name : ''"></span>
+          <button @click="rotateItem(45)" class="rounded-md border border-sand-400/20 bg-ink-800 px-2.5 py-1.5 text-xs transition hover:border-emerald-400" title="Rotate 45 degrees">⟳ 45°</button>
+          <button @click="rotateItem(90)" class="rounded-md border border-sand-400/20 bg-ink-800 px-2.5 py-1.5 text-xs transition hover:border-emerald-400" title="Rotate 90 degrees">⟳ 90°</button>
+          <label class="sr-only" for="mv-room">Move item to another room</label>
+          <select id="mv-room" @change="if ($event.target.value !== '') moveItemTo(parseInt($event.target.value)); $event.target.selectedIndex = 0"
+                  class="rounded-md border border-sand-400/20 bg-ink-800 px-2 py-1.5 text-xs transition hover:border-emerald-400">
+            <option value="" disabled selected>Move to room…</option>
+            <template x-for="(r, i) in house.rooms" :key="i">
+              <option :value="i" :disabled="i === roomIdx" x-text="r.name"></option>
+            </template>
+          </select>
+          <button @click="removeSelected()" class="rounded-md border border-red-500/40 bg-red-900/40 px-2.5 py-1.5 text-xs text-red-300 transition hover:bg-red-900/60">🗑 Remove</button>
+        </div>
+
+        <!-- breadcrumb / context hint -->
+        <div class="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full bg-ink-900/85 border border-sand-400/15 px-4 py-1.5 text-xs" aria-live="polite">
+          <button @click="exitRoom()" class="font-semibold transition hover:text-emerald-300" :class="view==='house' ? 'text-emerald-300' : 'text-sand-400/70'">🏠 <span x-text="house.name"></span></button>
+          <template x-if="view==='room' && room">
+            <div class="flex items-center gap-2">
+              <span class="text-sand-400/30">›</span>
+              <span class="font-semibold text-sand-200" x-text="room.name"></span>
+              <span class="text-sand-400/50" x-text="room.w+'×'+room.l+'×'+room.h+' m'"></span>
+            </div>
+          </template>
+        </div>
+
+        <div class="absolute bottom-4 left-4 text-[11px] text-sand-400/50 bg-ink-900/70 px-3 py-1.5 rounded-md border border-sand-400/10">
+          <span x-show="view==='house'">Scroll = zoom · Click a room to enter it</span>
+          <span x-show="view==='room'">Scroll = zoom · Drag furniture to move it · Click an item for details</span>
+        </div>
+        <div class="absolute bottom-4 right-4 text-[11px] text-sand-400/50 bg-ink-900/70 px-3 py-1.5 rounded-md border border-sand-400/10">
+          <span>Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.</span>
+          <span>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</span>
+        </div>
+        <div class="absolute top-4 right-4 text-xs bg-ink-900/85 border border-sand-400/15 rounded-lg px-3 py-2">
+          <span class="text-sand-400/70">Rooms:</span> <span class="font-bold text-emerald-300" x-text="house.rooms.length"></span>
+          <span class="text-sand-400/30 mx-1">·</span>
+          <span class="text-sand-400/70">Items:</span> <span class="font-bold text-sand-300" x-text="totalItems"></span>
+          <template x-if="view==='room' && room">
+            <span class="ml-1">· <span class="text-sand-400/70">Area:</span> <span class="font-bold text-emerald-300" x-text="(room.w*room.l).toFixed(1)+' m²'"></span></span>
+          </template>
+        </div>
+      </main>
+
+      <!-- ══════════════════ SIDEBAR ══════════════════ -->
+      <aside class="w-full lg:w-[380px] shrink-0 bg-ink-900 border-t lg:border-t-0 lg:border-l border-sand-400/10 flex flex-col overflow-y-auto">
+
+        <!-- selected entity details / edit form -->
+        <div x-show="selected" x-transition class="p-4 border-b border-sand-400/10 bg-emerald-900/10">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-emerald-300 uppercase tracking-wide">
+              <span x-text="selected ? selected.name+' DETAILS' : ''"></span>
+            </h2>
+            <button @click="select(null)" aria-label="Close details" class="text-sand-400 hover:text-sand-200 text-lg leading-none">×</button>
+          </div>
+          <template x-if="selected">
+            <form @submit.prevent="saveSelected()" class="space-y-3 text-sm">
+              <div>
+                <label class="text-xs text-sand-400/70" for="sel-name">Name</label>
+                <input id="sel-name" x-model="selForm.name" type="text" required
+                       class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+              </div>
+              <div>
+                <label class="text-xs text-sand-400/70" for="sel-dims">
+                  Measurements (m) — <span x-text="'width × length × height'"></span>
+                </label>
+                <div class="mt-1 flex items-center gap-1.5">
+                  <input id="sel-dims" x-model.number="selForm.w" type="number" step="0.1" min="0.1" required aria-label="Width in meters"
+                         class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                  <span class="text-sand-400/50">×</span>
+                  <input x-model.number="selForm.l" type="number" step="0.1" min="0.1" required aria-label="Length in meters"
+                         class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                  <span class="text-sand-400/50">×</span>
+                  <input x-model.number="selForm.h" type="number" step="0.1" min="0.1" required aria-label="Height in meters"
+                         class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                </div>
+              </div>
+              <div x-show="selected.kind==='house'">
+                <label class="text-xs text-sand-400/70" for="sel-doors">Entry doors (house front)</label>
+                <select id="sel-doors" x-model.number="selForm.doors"
+                        class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                  <option value="1">1 door</option>
+                  <option value="2">2 doors</option>
+                </select>
+              </div>
+              <div x-show="selected.kind==='room'">
+                <label class="text-xs text-sand-400/70" for="sel-floor">Floor color</label>
+                <select id="sel-floor" x-model="selForm.floor"
+                        class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                  <option value="#8a6f52">Oak</option>
+                  <option value="#a8845c">Pine</option>
+                  <option value="#5c5f6e">Slate</option>
+                  <option value="#7d5a4a">Walnut</option>
+                  <option value="#9c8f7a">Concrete</option>
+                  <option value="#b5651d">Terracotta</option>
+                </select>
+              </div>
+              <div x-show="selected.kind==='item'">
+                <label class="text-xs text-sand-400/70" for="sel-shape">Shape</label>
+                <select id="sel-shape" x-model="selForm.shape"
+                        class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                  <option value="rectangle">Rectangle</option>
+                  <option value="square">Square</option>
+                  <option value="circle">Circle</option>
+                  <option value="triangle">Triangle</option>
+                  <option value="lshape">L-shaped</option>
+                </select>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2 rounded-md bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-ink-900 font-bold text-sm transition">Save changes</button>
+                <button type="button" @click="removeSelected()" class="px-3 py-2 rounded-md bg-red-900/40 border border-red-500/40 text-red-300 text-sm font-semibold hover:bg-red-900/60 transition">Delete</button>
+              </div>
+            </form>
+          </template>
+        </div>
+
+        <!-- add room / add item -->
+        <div class="p-4 border-b border-sand-400/10">
+          <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3" x-text="view==='house' ? 'Add a room' : 'Add furniture to ' + (room ? room.name : '')"></h2>
+
+          <!-- add room (house view) -->
+          <template x-if="view==='house'">
+            <form @submit.prevent="addRoom()" class="space-y-3">
+              <div>
+                <label class="text-xs text-sand-400/70" for="room-tpl">Room template</label>
+                <select id="room-tpl" x-model="roomForm.tpl" @change="applyRoomTemplate()"
+                        class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                  <option value="custom">Custom room</option>
+                  <option value="living">Living room</option>
+                  <option value="bedroom">Bedroom (with bed)</option>
+                  <option value="kitchen">Kitchen</option>
+                  <option value="garage">Garage (wide doors + roof)</option>
+                  <option value="bathroom">Bathroom</option>
+                  <option value="office">Home office</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-sand-400/70" for="room-name">Room name</label>
+                <input id="room-name" x-model.trim="roomForm.name" type="text" required placeholder="e.g. Living room"
+                       class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400 placeholder:text-sand-400/30">
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input x-model.number="roomForm.w" type="number" step="0.1" min="1" required aria-label="Room width in meters" placeholder="W"
+                       class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                <span class="text-sand-400/50">×</span>
+                <input x-model.number="roomForm.l" type="number" step="0.1" min="1" required aria-label="Room length in meters" placeholder="L"
+                       class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                <span class="text-sand-400/50">×</span>
+                <input x-model.number="roomForm.h" type="number" step="0.1" min="1" required aria-label="Room height in meters" placeholder="H"
+                       class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+              </div>
+              <button type="submit" class="w-full py-2 rounded-md bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-ink-900 font-bold text-sm transition">+ Add room</button>
+            </form>
+          </template>
+
+          <!-- add item (room view) -->
+          <template x-if="view==='room'">
+            <form @submit.prevent="addItem()" class="space-y-3">
+              <div>
+                <label class="text-xs text-sand-400/70" for="item-name">Furniture name</label>
+                <input id="item-name" x-model.trim="itemForm.name" type="text" required placeholder="e.g. Sofa"
+                       class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400 placeholder:text-sand-400/30">
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input x-model.number="itemForm.w" type="number" step="0.1" min="0.1" required aria-label="Item width in meters" placeholder="W"
+                       class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                <span class="text-sand-400/50">×</span>
+                <input x-model.number="itemForm.l" type="number" step="0.1" min="0.1" required aria-label="Item length in meters" placeholder="L"
+                       class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                <span class="text-sand-400/50">×</span>
+                <input x-model.number="itemForm.h" type="number" step="0.1" min="0.1" required aria-label="Item height in meters" placeholder="H"
+                       class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
+              </div>
+              <div>
+                <label class="text-xs text-sand-400/70" for="item-shape">Shape</label>
+                <select id="item-shape" x-model="itemForm.shape"
+                        class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                  <option value="rectangle">Rectangle</option>
+                  <option value="square">Square</option>
+                  <option value="circle">Circle</option>
+                  <option value="triangle">Triangle</option>
+                  <option value="lshape">L-shaped</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-2 rounded-md bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-ink-900 font-bold text-sm transition">+ Add furniture</button>
+            </form>
+          </template>
+
+          <p x-show="message" x-text="message" class="mt-3 text-xs rounded-md px-3 py-2"
+            :class="messageType==='error' ? 'bg-red-900/30 text-red-300' : 'bg-emerald-900/30 text-emerald-300'" role="status"></p>
+        </div>
+
+        <!-- house / room listing -->
+        <div class="p-4 flex-1">
+          <h2 class="text-sm font-bold text-sand-300 uppercase tracking-wide mb-3" x-text="view==='house' ? 'Your house' : 'Furniture in this room'"></h2>
+
+          <template x-if="view==='house'">
+            <div class="space-y-2">
+              <p x-show="house.rooms.length === 0" class="text-xs text-sand-400/50">No rooms yet. Add your first room above.</p>
+              <template x-for="(r, idx) in house.rooms" :key="idx">
+                <div class="flex items-center gap-2 p-2 rounded-lg bg-ink-800 border border-sand-400/10 hover:border-emerald-400/50 transition cursor-pointer" @click="enterRoom(idx)">
+                  <span class="w-3.5 h-3.5 rounded shrink-0 border border-black/30" :style="'background:' + r.floor"></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-semibold truncate" x-text="r.name"></p>
+                    <p class="text-[10px] text-sand-400/60" x-text="r.w+'×'+r.l+'×'+r.h+' m · '+r.items.length+' items'"></p>
+                  </div>
+                  <span class="text-sand-400/50 text-xs">›</span>
+                </div>
+              </template>
+            </div>
+          </template>
+
+          <template x-if="view==='room' && room">
+            <div class="space-y-2">
+              <p x-show="room.items.length === 0" class="text-xs text-sand-400/50">This room is empty. Add furniture above.</p>
+              <template x-for="(it, idx) in room.items" :key="idx">
+                <div class="flex items-center gap-2 p-2 rounded-lg bg-ink-800 border border-sand-400/10 hover:border-emerald-400/50 transition cursor-pointer"
+                     :class="selected && selected.kind==='item' && selected.idx===idx ? 'border-emerald-400!' : ''"
+                     @click="selectItem(idx)">
+                  <span class="w-3.5 h-3.5 rounded shrink-0 border border-black/30" :style="'background:' + it.color"></span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-semibold truncate" x-text="it.name"></p>
+                    <p class="text-[10px] text-sand-400/60" x-text="it.shape+' · '+it.w+'×'+it.l+'×'+it.h+' m'"></p>
+                  </div>
+                  <button @click.stop="removeItem(idx)" aria-label="Remove item" class="text-sand-400/50 hover:text-red-400 text-sm px-1">×</button>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js Roomies Component for eVias Playhouse
+   *
+   * Room area visualizer & furniture placement visualizer.
+   * - x-data="roomies"
+   **/
+  const ROOMIES_KEY = 'evias/playhouse/roomies/v1';
+  document.addEventListener('alpine:init', () => {
+
+    // NOTE: This structure is intentionally external to the x-data component,
+    // because it permits to reduce incompatibilities between 3js and alpine.
+    const T = {
+      renderer:null, scene:null, camera:null, worldGroup:null, raycaster:null, mouse:null, hoverMesh:null,
+      meshes:[], itemMeshes:[], dragPlane:null, dragPlaneW:null, dragItem:null, dragOffset:null,
+      target:null,
+    };
+
+    const DEFAULT_HOUSE = () => ({
+      name: 'My Home',
+      rooms: [
+        {
+          name: 'Living room', w: 5, l: 4, h: 2.7, floor: '#8a6f52',
+          items: [
+            { name: 'Sofa', shape: 'lshape', w: 2.2, l: 0.9, h: 0.8, x: 1.4, y: 0.6, color: '#5b8c85' },
+            { name: 'Coffee table', shape: 'rectangle', w: 1.1, l: 0.6, h: 0.45, x: 2.6, y: 2.2, color: '#a8845c' },
+            { name: 'TV stand', shape: 'rectangle', w: 1.6, l: 0.4, h: 0.5, x: 1.7, y: 3.6, color: '#4a4a55' },
+            { name: 'Plant', shape: 'circle', w: 0.4, l: 0.4, h: 1.2, x: 0.4, y: 3.6, color: '#4e7d4e' },
+          ],
+        },
+        {
+          name: 'Kitchen', w: 3.5, l: 3, h: 2.7, floor: '#9c8f7a',
+          items: [
+            { name: 'Counter', shape: 'lshape', w: 2.4, l: 0.6, h: 0.9, x: 1.3, y: 0.4, color: '#6e6a5e' },
+            { name: 'Dining table', shape: 'circle', w: 1.2, l: 1.2, h: 0.75, x: 2.2, y: 2.2, color: '#a8845c' },
+          ],
+        },
+        {
+          name: 'Bedroom', w: 4, l: 3.5, h: 2.7, floor: '#7d5a4a',
+          items: [
+            { name: 'Bed', shape: 'rectangle', w: 1.6, l: 2, h: 0.6, x: 1.2, y: 1.2, color: '#7a6a8e' },
+            { name: 'Book shelf', shape: 'rectangle', w: 0.8, l: 0.3, h: 1.8, x: 3.7, y: 0.6, color: '#8a6f52' },
+          ],
+        },
+      ],
+    });
+
+    const ROOM_FORM_EMPTY = { name: '', w: 4, l: 3, h: 2.7, tpl: 'custom' };
+    const ITEM_FORM_EMPTY = { name: '', w: 1, l: 0.5, h: 0.5, shape: 'rectangle' };
+    const SEL_FORM_EMPTY = { name: '', w: 1, l: 1, h: 1, floor: '#8a6f52', shape: 'rectangle', doors: 1 };
+
+    const ROOM_TEMPLATES = {
+      custom:   { w: 4, l: 3, h: 2.7, floor: '#8a6f52', roof: true, door: 0, items: null },
+      living:   { w: 5, l: 4, h: 2.7, floor: '#8a6f52', roof: true, door: 0,
+                  items: () => [
+                    { name: 'Sofa', shape: 'lshape', w: 2.2, l: 0.9, h: 0.8, x: 1.4, y: 0.6, color: '#5b8c85' },
+                    { name: 'Coffee table', shape: 'rectangle', w: 1.1, l: 0.6, h: 0.45, x: 2.6, y: 2.2, color: '#a8845c' },
+                    { name: 'TV stand', shape: 'rectangle', w: 1.6, l: 0.4, h: 0.5, x: 1.7, y: 3.6, color: '#4a4a55' },
+                  ] },
+      bedroom:  { w: 4, l: 3.5, h: 2.7, floor: '#7d5a4a', roof: true, door: 0,
+                  items: () => [
+                    { name: 'Bed', shape: 'rectangle', w: 1.6, l: 2, h: 0.6, x: 1.2, y: 1.2, color: '#7a6a8e' },
+                    { name: 'Nightstand', shape: 'square', w: 0.45, l: 0.45, h: 0.5, x: 3.2, y: 0.6, color: '#8a6f52' },
+                  ] },
+      kitchen:  { w: 3.5, l: 3, h: 2.7, floor: '#9c8f7a', roof: true, door: 0,
+                  items: () => [
+                    { name: 'Counter', shape: 'lshape', w: 2.4, l: 0.6, h: 0.9, x: 1.3, y: 0.4, color: '#6e6a5e' },
+                    { name: 'Dining table', shape: 'circle', w: 1.2, l: 1.2, h: 0.75, x: 2.2, y: 2.2, color: '#a8845c' },
+                  ] },
+      garage:   { w: 6, l: 6, h: 3, floor: '#9c8f7a', roof: true, door: 4.5,
+                  items: () => [
+                    { name: 'Car', shape: 'rectangle', w: 1.8, l: 4.2, h: 1.4, x: 3, y: 3.4, color: '#6e8ca0' },
+                    { name: 'Tool shelf', shape: 'rectangle', w: 2, l: 0.4, h: 1.8, x: 5.2, y: 1, color: '#8a6f52' },
+                  ] },
+      bathroom: { w: 2.5, l: 2.5, h: 2.4, floor: '#5c5f6e', roof: true, door: 0,
+                  items: () => [
+                    { name: 'Bathtub', shape: 'rectangle', w: 1.7, l: 0.75, h: 0.6, x: 1.2, y: 0.6, color: '#e8e8ee' },
+                    { name: 'Toilet', shape: 'square', w: 0.4, l: 0.55, h: 0.75, x: 2, y: 2, color: '#e8e8ee' },
+                  ] },
+      office:   { w: 3, l: 3, h: 2.7, floor: '#a8845c', roof: true, door: 0,
+                  items: () => [
+                    { name: 'Desk', shape: 'rectangle', w: 1.4, l: 0.7, h: 0.75, x: 1.5, y: 0.6, color: '#8a6f52' },
+                    { name: 'Book shelf', shape: 'rectangle', w: 0.9, l: 0.3, h: 1.8, x: 2.7, y: 2.4, color: '#7d5a4a' },
+                  ] },
+    };
+
+    // fixed camera angle: corner view like a floor-plan render (~30 deg elevation, 45 deg yaw)
+    const VIEW_ANGLE = { rotX: 0.65, rotYRoom: 0.35, rotYHouse: 0.6 };
+
+    const ITEM_COLORS = ['#5b8c85','#a8845c','#4a4a55','#4e7d4e','#7a6a8e','#b5651d','#8a6f52','#6e8ca0'];
+
+    Alpine.data('roomies', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        house: null,
+        view: 'house',      // 'house' | 'room'
+        roomIdx: -1,
+        selected: null,     // {kind:'house'|'room'|'item', idx}
+        dist: 30,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+      },
+      app: Object.assign({}, this.EMPTY),
+      roomForm: Object.assign({}, ROOM_FORM_EMPTY),
+      itemForm: Object.assign({}, ITEM_FORM_EMPTY),
+      selForm: Object.assign({}, SEL_FORM_EMPTY),
+      message: '',
+      messageType: 'ok',
+
+      // ── getters ───────────────────────────────────────────
+      get house() { return this.app.house; },
+      get view() { return this.app.view; },
+      get selected() { return this.app.selected; },
+      get room() { return this.app.roomIdx >= 0 ? this.app.house.rooms[this.app.roomIdx] : null; },
+      get totalItems() { return this.app.house.rooms.reduce((a, r) => a + r.items.length, 0); },
+
+      selectedName() {
+        if (!this.selected) return '';
+        if (this.selected.kind === 'house') return this.house.name;
+        if (this.selected.kind === 'room') return this.house.rooms[this.selected.idx].name;
+        return this.room.items[this.selected.idx].name;
+      },
+
+      applyRoomTemplate() {
+        const tpl = ROOM_TEMPLATES[this.roomForm.tpl];
+        if (!tpl) return;
+        this.roomForm.w = tpl.w;
+        this.roomForm.l = tpl.l;
+        this.roomForm.h = tpl.h;
+      },
+
+      rotateItem(deg) {
+        const sel = this.app.selected;
+        if (!sel || sel.kind !== 'item') return;
+        const it = this.room.items[sel.idx];
+        it.rot = ((it.rot || 0) + deg) % 360;
+        this.saveApp();
+        this.rebuildScene();
+      },
+
+      moveItemTo(roomIdx) {
+        const sel = this.app.selected;
+        if (!sel || sel.kind !== 'item') return;
+        const from = this.room;
+        const to = this.app.house.rooms[roomIdx];
+        if (!from || !to) return;
+        const it = from.items.splice(sel.idx, 1)[0];
+        it.x = Math.min(it.x, to.w - it.w / 2);
+        it.y = Math.min(it.y, to.l - it.l / 2);
+        to.items.push(it);
+        this.app.selected = null;
+        this.saveApp();
+        this.rebuildScene();
+        this.notify('"' + it.name + '" moved to ' + to.name + '.', 'ok');
+      },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+        this.init3D();
+        this.rebuildScene();
+        window.addEventListener('resize', () => { this.onResize(); this.fitView(); });
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(ROOMIES_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.house) {
+          app.house = DEFAULT_HOUSE();
+        }
+        if (!app.house.doors) app.house.doors = 1;
+        if (app.view !== 'room' || app.roomIdx >= app.house.rooms.length) {
+          app.view = 'house';
+          app.roomIdx = -1;
+        }
+        app.selected = null;
+
+        return app;
+      },
+
+      saveApp() {
+        localStorage.setItem(ROOMIES_KEY, JSON.stringify(this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.app.house = DEFAULT_HOUSE();
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.rebuildScene();
+        this.notify('App state cleared.', 'ok');
+      },
+
+      notify(msg, type, delay) {
+        this.message = msg;
+        this.messageType = type || 'ok';
+        setTimeout(() => this.message = '', delay || 6000);
+      },
+
+      // ── selection & forms ─────────────────────────────────
+      select(sel) {
+        // resolve display name so the sidebar header reads e.g. "Sofa DETAILS"
+        if (sel) {
+          if (sel.kind === 'house') sel.name = this.house.name;
+          else if (sel.kind === 'room') sel.name = this.house.rooms[sel.idx].name;
+          else sel.name = this.room.items[sel.idx].name;
+        }
+        this.app.selected = sel;
+        if (sel) {
+          const f = this.selForm;
+          if (sel.kind === 'house') Object.assign(f, { name: this.house.name, w: 1, l: 1, h: 1, doors: this.house.doors });
+          else if (sel.kind === 'room') {
+            const r = this.house.rooms[sel.idx];
+            Object.assign(f, { name: r.name, w: r.w, l: r.l, h: r.h, floor: r.floor });
+          }
+          else {
+            const it = this.room.items[sel.idx];
+            Object.assign(f, { name: it.name, w: it.w, l: it.l, h: it.h, shape: it.shape });
+          }
+        }
+        // sync dashed highlight borders in the 3D view
+        T.itemMeshes.forEach(m => {
+          const e = m.children[0];
+          if (e && e.isLineSegments) e.visible = !!(sel && sel.kind === 'item' && m.userData.idx === sel.idx);
+        });
+        this.saveApp();
+      },
+
+      selectHouse() { this.select({ kind: 'house' }); },
+      selectRoom(i) { this.select({ kind: 'room', idx: i }); },
+      selectItem(i) { this.select({ kind: 'item', idx: i }); },
+
+      saveSelected() {
+        const sel = this.app.selected;
+        if (!sel) return;
+        const f = this.selForm;
+        if (!(f.w > 0 && f.l > 0 && f.h > 0) || !f.name || !f.name.length) {
+          this.notify('Please fill name and all three dimensions.', 'error');
+          return;
+        }
+        if (sel.kind === 'house') {
+          this.app.house.name = f.name;
+          this.app.house.doors = f.doors;
+        }
+        else if (sel.kind === 'room') {
+          const r = this.app.house.rooms[sel.idx];
+          Object.assign(r, { name: f.name, w: f.w, l: f.l, h: f.h, floor: f.floor });
+          // keep items inside the resized room
+          r.items.forEach(it => {
+            it.x = Math.min(it.x, r.w - it.w / 2);
+            it.y = Math.min(it.y, r.l - it.l / 2);
+          });
+        }
+        else {
+          const it = this.room.items[sel.idx];
+          Object.assign(it, { name: f.name, w: f.w, l: f.l, h: f.h, shape: f.shape });
+          this.app.selected.name = f.name;
+        }
+        this.saveApp();
+        this.rebuildScene();
+        this.notify('Saved.', 'ok');
+      },
+
+      removeSelected() {
+        const sel = this.app.selected;
+        if (!sel) return;
+        if (sel.kind === 'room') this.removeRoom(sel.idx);
+        else if (sel.kind === 'item') this.removeItem(sel.idx);
+        else this.notify('The house itself cannot be deleted.', 'error');
+      },
+
+      // ── rooms ─────────────────────────────────────────────
+      addRoom() {
+        const f = this.roomForm;
+        if (!(f.w > 0 && f.l > 0 && f.h > 0) || !f.name.length) {
+          this.notify('Please fill room name and dimensions.', 'error');
+          return;
+        }
+        const tpl = ROOM_TEMPLATES[f.tpl] || ROOM_TEMPLATES.custom;
+        this.app.house.rooms.push({
+          name: f.name, w: f.w, l: f.l, h: f.h,
+          floor: tpl.floor,
+          roof: tpl.roof,
+          door: tpl.door,
+          items: tpl.items ? tpl.items() : [],
+        });
+        this.roomForm = Object.assign({}, ROOM_FORM_EMPTY);
+        this.saveApp();
+        this.rebuildScene();
+        this.notify('Room "' + f.name + '" added.', 'ok');
+      },
+
+      removeRoom(i) {
+        this.app.house.rooms.splice(i, 1);
+        this.app.selected = null;
+        if (this.app.roomIdx === i) this.exitRoom();
+        this.saveApp();
+        this.rebuildScene();
+      },
+
+      enterRoom(i) {
+        this.app.view = 'room';
+        this.app.roomIdx = i;
+        this.app.selected = null;
+        this.fitView();
+        this.saveApp();
+        this.rebuildScene();
+      },
+
+      exitRoom() {
+        this.app.view = 'house';
+        this.app.roomIdx = -1;
+        this.app.selected = null;
+        this.fitView();
+        this.saveApp();
+        this.rebuildScene();
+      },
+
+      // ── items ─────────────────────────────────────────────
+      addItem() {
+        const f = this.itemForm;
+        const r = this.room;
+        if (!r) return;
+        if (!(f.w > 0 && f.l > 0 && f.h > 0) || !f.name.length) {
+          this.notify('Please fill furniture name and dimensions.', 'error');
+          return;
+        }
+        r.items.push({
+          name: f.name, shape: f.shape,
+          w: f.w, l: f.l, h: f.h,
+          x: r.w / 2, y: r.l / 2,
+          color: ITEM_COLORS[r.items.length % ITEM_COLORS.length],
+        });
+        this.itemForm = Object.assign({}, ITEM_FORM_EMPTY);
+        this.saveApp();
+        this.rebuildScene();
+        this.notify('"' + f.name + '" added — drag it to place it.', 'ok');
+      },
+
+      removeItem(i) {
+        this.room.items.splice(i, 1);
+        this.app.selected = null;
+        this.saveApp();
+        this.rebuildScene();
+      },
+
+      // ── 3D ────────────────────────────────────────────────
+      init3D() {
+        const el = document.getElementById('viewport');
+        T.renderer = new THREE.WebGLRenderer({ antialias: true });
+        T.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        el.appendChild(T.renderer.domElement);
+
+        T.scene = new THREE.Scene();
+        T.scene.background = new THREE.Color(0x120e0b); // ink-950
+        T.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 200);
+        T.worldGroup = new THREE.Group();
+        T.scene.add(T.worldGroup);
+        T.scene.add(new THREE.AmbientLight(0xffffff, .55));
+        const key = new THREE.DirectionalLight(0xffffff, .8);
+        key.position.set(5, 8, 4);
+        T.scene.add(key);
+        const fill = new THREE.DirectionalLight(0xbfe3c0, .3);
+        fill.position.set(-4, 2, -3);
+        T.scene.add(fill);
+
+        T.raycaster = new THREE.Raycaster();
+        T.mouse = new THREE.Vector2();
+        T.dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        T.target = new THREE.Vector3(0, 0.5, 0);
+
+        const dom = T.renderer.domElement;
+        dom.addEventListener('wheel', e => {
+          e.preventDefault();
+          // scroll down = zoom out, scroll up = zoom in (natural direction)
+          this.zoom(e.deltaY > 0 ? -1 : 1);
+        }, { passive: false });
+        dom.addEventListener('mousedown', e => this.onMouseDown(e));
+        dom.addEventListener('mousemove', e => this.onHover(e));
+        window.addEventListener('mousemove', e => this.onMouseMove(e));
+        window.addEventListener('mouseup', e => this.onMouseUp(e));
+        this.onResize();
+
+        const loop = () => {
+          requestAnimationFrame(loop);
+          this.render();
+        };
+        loop();
+      },
+
+      onResize() {
+        const el = document.getElementById('viewport');
+        if (!el || !T.renderer) return;
+        T.renderer.setSize(el.clientWidth, el.clientHeight);
+        T.camera.aspect = el.clientWidth / el.clientHeight;
+        T.camera.updateProjectionMatrix();
+      },
+
+      zoom(dir) {
+        // dir > 0 = zoom in (closer), dir < 0 = zoom out (further away)
+        // step scales with current distance so zooming out far is quick
+        const step = Math.max(0.6, this.app.dist * 0.1);
+        this.app.dist = Math.max(2, Math.min(500, this.app.dist - dir * step));
+      },
+
+      resetView() {
+        this.fitView();
+      },
+
+      // fit the whole house (or room) into the viewport based on its size + canvas aspect
+      fitView() {
+        let span;
+        if (this.app.view === 'house') {
+          const offsets = this.roomOffsets();
+          const rooms = this.app.house.rooms;
+          if (!rooms.length) { this.app.dist = 20; return; }
+          const xs = rooms.map((r, i) => [offsets[i].x - r.w / 2, offsets[i].x + r.w / 2]);
+          const zs = rooms.map((r, i) => [offsets[i].z - r.l / 2, offsets[i].z + r.l / 2]);
+          const w = Math.max(...xs.map(p => p[1])) - Math.min(...xs.map(p => p[0]));
+          const l = Math.max(...zs.map(p => p[1])) - Math.min(...zs.map(p => p[0]));
+          const h = Math.max(...rooms.map(r => r.h));
+          span = Math.max(w, l) + h;
+        } else {
+          span = Math.max(this.room.w, this.room.l) + this.room.h * 0.5;
+        }
+        const el = document.getElementById('viewport');
+        const aspect = el && el.clientHeight ? el.clientWidth / el.clientHeight : 1.5;
+        const vFit = (span / 2) / Math.tan((50 / 2) * Math.PI / 180);
+        const hFit = vFit / Math.min(aspect, 1.6);
+        // margin 1.75 for house, 1.35 for rooms (≈3 extra zoom-out clicks)
+        const margin = this.app.view === 'house' ? 1.75 : 1.35;
+        this.app.dist = Math.max(6, Math.min(500, Math.max(vFit, hFit) * margin));
+      },
+
+      // house layout: place rooms in rows around origin (meters)
+      roomOffsets() {
+        const rooms = this.app.house.rooms;
+        const perRow = Math.ceil(Math.sqrt(rooms.length)) || 1;
+        const offsets = [];
+        let x = 0, z = 0, rowW = 0;
+        rooms.forEach((r, i) => {
+          if (i > 0 && i % perRow === 0) { x = 0; z += rowW + 0.8; rowW = 0; }
+          offsets.push({ x: x + r.w / 2, z: z + r.l / 2 });
+          x += r.w + 0.8;
+          rowW = Math.max(rowW, r.l);
+        });
+        return offsets;
+      },
+
+      rebuildScene() {
+        if (!T.worldGroup) return;
+
+        for (const m of T.meshes) T.worldGroup.remove(m);
+        T.meshes = [];
+        T.itemMeshes = [];
+
+        if (this.app.view === 'house') this.buildHouseScene();
+        else this.buildRoomScene();
+      },
+
+      buildHouseScene() {
+        const offsets = this.roomOffsets();
+        const rooms = this.app.house.rooms;
+        const houseH = Math.max(...rooms.map(r => r.h));
+        const houseW = Math.max(...rooms.map((r, i) => offsets[i].x + r.w / 2)) - Math.min(...rooms.map((r, i) => offsets[i].x - r.w / 2));
+        const houseL = Math.max(...rooms.map((r, i) => offsets[i].z + r.l / 2)) - Math.min(...rooms.map((r, i) => offsets[i].z - r.l / 2));
+        const houseCx = (Math.max(...rooms.map((r, i) => offsets[i].x + r.w / 2)) + Math.min(...rooms.map((r, i) => offsets[i].x - r.w / 2))) / 2;
+        const houseCz = (Math.max(...rooms.map((r, i) => offsets[i].z + r.l / 2)) + Math.min(...rooms.map((r, i) => offsets[i].z - r.l / 2))) / 2;
+
+        rooms.forEach((r, i) => {
+          const g = new THREE.Group();
+          g.position.set(offsets[i].x, 0, offsets[i].z);
+
+          // floor slab
+          const floor = new THREE.Mesh(
+            new THREE.BoxGeometry(r.w, 0.08, r.l),
+            new THREE.MeshLambertMaterial({ color: new THREE.Color(r.floor) })
+          );
+          floor.position.y = -0.04;
+          g.add(floor);
+
+          // walls (translucent)
+          const walls = new THREE.Mesh(
+            new THREE.BoxGeometry(r.w, r.h, r.l),
+            new THREE.MeshLambertMaterial({
+              color: 0x5b8c85, transparent: true, opacity: 0.14,
+            })
+          );
+          walls.position.y = r.h / 2;
+          walls.userData = { hover: 'walls' };
+          g.add(walls);
+
+          // edges
+          const edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w, r.h, r.l)),
+            new THREE.LineBasicMaterial({ color: 0x6ee7b7 }) // emerald-300
+          );
+          edges.position.y = r.h / 2;
+          edges.userData = { hover: 'edges' };
+          g.add(edges);
+
+          // furniture silhouettes inside
+          r.items.forEach(it => {
+            const m = new THREE.Mesh(
+              this.itemGeometry(it),
+              new THREE.MeshLambertMaterial({ color: new THREE.Color(it.color), transparent: true, opacity: 0.85 })
+            );
+            m.position.set(it.x - r.w / 2, it.h / 2, it.y - r.l / 2);
+            m.userData = { kind: 'room', idx: i };
+            g.add(m);
+            T.itemMeshes.push(m);
+          });
+
+          g.userData = { kind: 'room', idx: i };
+          T.worldGroup.add(g);
+          T.meshes.push(g);
+        });
+
+        // ── house shell: gable roof + entry doors (not clickable) ──
+        const shell = new THREE.Group();
+        shell.position.set(houseCx, 0, houseCz);
+
+        const roofMat = new THREE.MeshLambertMaterial({ color: 0x8a5a3c, transparent: true, opacity: 0.25, depthWrite: false });
+        const roofSpan = houseW + 0.4;
+        const roofDepth = houseL + 0.4;
+        const roofRise = 0.9;
+        const slopeLen = Math.sqrt((roofSpan / 2) ** 2 + roofRise ** 2);
+        [1, -1].forEach(side => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(slopeLen + 0.15, 0.08, roofDepth), roofMat);
+          // negative sign: outer edge slopes DOWN toward the eaves, ridge peaks at center
+          m.rotation.z = -side * Math.atan2(roofRise, roofSpan / 2);
+          m.position.set(side * roofSpan / 4, houseH + roofRise / 2, 0);
+          shell.add(m);
+        });
+        const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, roofDepth), new THREE.MeshLambertMaterial({ color: 0x6e4428, transparent: true, opacity: 0.35, depthWrite: false }));
+        ridge.position.set(0, houseH + roofRise, 0);
+        shell.add(ridge);
+
+        const doors = this.app.house.doors || 1;
+        const doorW = 0.9, doorH = 2.1;
+        for (let d = 0; d < doors; d++) {
+          const door = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.06), new THREE.MeshLambertMaterial({ color: 0x4a3222 }));
+          door.position.set(doors === 1 ? 0 : (d === 0 ? -1.1 : 1.1), doorH / 2, houseL / 2 + 0.04);
+          shell.add(door);
+          const frame = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(doorW + 0.1, doorH + 0.1, 0.08)),
+            new THREE.LineBasicMaterial({ color: 0x6ee7b7 })
+          );
+          frame.position.copy(door.position);
+          shell.add(frame);
+        }
+
+        T.worldGroup.add(shell);
+        T.meshes.push(shell);
+      },
+
+      buildRoomScene() {
+        const r = this.room;
+        if (!r) return;
+        const g = new THREE.Group();
+        // center the room at origin
+        g.position.set(-r.w / 2, 0, -r.l / 2);
+
+        // ── room-level house items: garage wide door + garage roof ──
+        if (r.door) {
+          const dH = Math.min(2.4, r.h * 0.85);
+          const door = new THREE.Mesh(new THREE.BoxGeometry(r.door, dH, 0.06),
+            new THREE.MeshLambertMaterial({ color: 0x9aa3ad, transparent: true, opacity: 0.5 }));
+          door.position.set(r.w / 2, dH / 2, r.l + 0.04);
+          g.add(door);
+          const dEdges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(new THREE.BoxGeometry(r.door, dH, 0.08)),
+            new THREE.LineBasicMaterial({ color: 0x6ee7b7 })
+          );
+          dEdges.position.copy(door.position);
+          g.add(dEdges);
+        }
+        if (r.roof) {
+          const roofRise = 0.7;
+          const slopeLen = Math.sqrt((r.w / 2) ** 2 + roofRise ** 2);
+          [1, -1].forEach(side => {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(slopeLen + 0.1, 0.07, r.l + 0.3),
+              new THREE.MeshLambertMaterial({ color: 0x8a5a3c, transparent: true, opacity: 0.25, depthWrite: false }));
+            // negative sign: outer edge slopes DOWN toward the eaves, ridge peaks at center
+            m.rotation.z = -side * Math.atan2(roofRise, r.w / 2);
+            m.position.set(r.w / 2 + side * r.w / 4, r.h + roofRise / 2, r.l / 2);
+            g.add(m);
+          });
+          const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, r.l + 0.3), new THREE.MeshLambertMaterial({ color: 0x6e4428, transparent: true, opacity: 0.35, depthWrite: false }));
+          ridge.position.set(r.w / 2, r.h + roofRise, r.l / 2);
+          g.add(ridge);
+        }
+
+        // floor
+        const floor = new THREE.Mesh(
+          new THREE.BoxGeometry(r.w, 0.06, r.l),
+          new THREE.MeshLambertMaterial({ color: new THREE.Color(r.floor) })
+        );
+        floor.position.set(r.w / 2, -0.03, r.l / 2);
+        g.add(floor);
+
+        // 0.5m grid on the floor
+        const gm = new THREE.LineBasicMaterial({ color: 0x6b5a44, transparent: true, opacity: .4 });
+        const mk = pts => g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gm));
+        for (let x = 0.5; x < r.w; x += 0.5)
+          mk([new THREE.Vector3(x, 0.01, 0), new THREE.Vector3(x, 0.01, r.l)]);
+        for (let z = 0.5; z < r.l; z += 0.5)
+          mk([new THREE.Vector3(0, 0.01, z), new THREE.Vector3(r.w, 0.01, z)]);
+
+        // walls wireframe
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w, r.h, r.l)),
+          new THREE.LineBasicMaterial({ color: 0x6ee7b7 })
+        );
+        edges.position.set(r.w / 2, r.h / 2, r.l / 2);
+        g.add(edges);
+
+        // furniture
+        r.items.forEach((it, idx) => {
+          const mesh = new THREE.Mesh(
+            this.itemGeometry(it),
+            new THREE.MeshLambertMaterial({ color: new THREE.Color(it.color), transparent: true, opacity: 0.92 })
+          );
+          mesh.position.set(it.x, it.h / 2, it.y);
+          if (it.rot) mesh.rotation.y = it.rot * Math.PI / 180;
+          // dashed emerald highlight border, visible when selected
+          const selEdges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(mesh.geometry),
+            new THREE.LineDashedMaterial({ color: 0x6ee7b7, dashSize: 0.12, gapSize: 0.08 })
+          );
+          selEdges.computeLineDistances();
+          selEdges.visible = !!(this.app.selected && this.app.selected.kind === 'item' && this.app.selected.idx === idx);
+          mesh.add(selEdges);
+          mesh.userData = { kind: 'item', idx };
+          g.add(mesh);
+          T.itemMeshes.push(mesh);
+        });
+
+        T.worldGroup.add(g);
+        T.meshes.push(g);
+      },
+
+      itemGeometry(it) {
+        switch (it.shape) {
+          case 'circle':
+            return new THREE.CylinderGeometry(Math.min(it.w, it.l) / 2, Math.min(it.w, it.l) / 2, it.h, 24);
+          case 'triangle':
+            return new THREE.CylinderGeometry(Math.max(it.w, it.l) / 2, Math.max(it.w, it.l) / 2, it.h, 3);
+          case 'lshape': {
+            // L-profile extruded along Y
+            const w = it.w, l = it.l, t = Math.min(w, l) * 0.4;
+            const s = new THREE.Shape();
+            s.moveTo(0, 0); s.lineTo(w, 0); s.lineTo(w, t);
+            s.lineTo(t, t); s.lineTo(t, l); s.lineTo(0, l); s.lineTo(0, 0);
+            const geo = new THREE.ExtrudeGeometry(s, { depth: it.h, bevelEnabled: false });
+            geo.rotateX(-Math.PI / 2);
+            geo.center();
+            geo.translate(0, it.h / 2, 0);
+            return geo;
+          }
+          case 'square': {
+            const s = Math.min(it.w, it.l);
+            return new THREE.BoxGeometry(s, it.h, s);
+          }
+          default: // rectangle
+            return new THREE.BoxGeometry(it.w, it.h, it.l);
+        }
+      },
+
+      render() {
+        const rotY = this.app.view === 'house' ? VIEW_ANGLE.rotYHouse : VIEW_ANGLE.rotYRoom;
+        T.worldGroup.rotation.set(VIEW_ANGLE.rotX, rotY, 0);
+        const d = this.app.dist;
+        T.camera.position.set(
+          d * Math.sin(rotY) * Math.cos(VIEW_ANGLE.rotX),
+          d * Math.sin(VIEW_ANGLE.rotX),
+          d * Math.cos(rotY) * Math.cos(VIEW_ANGLE.rotX)
+        );
+        // look at the (pannable) target; the lookY offset shifts the scene
+        // vertically in frame (house view sits higher to fit the roof)
+        const lookY = this.app.view === 'house' ? -2.2 : 0.5;
+        T.camera.lookAt(T.target.x, T.target.y + lookY, T.target.z);
+        T.renderer.render(T.scene, T.camera);
+      },
+
+      pick(e) {
+        const r = T.renderer.domElement.getBoundingClientRect();
+        T.mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+        T.mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+        T.raycaster.setFromCamera(T.mouse, T.camera);
+        const hits = T.raycaster.intersectObjects(T.itemMeshes, false);
+        return hits.length ? hits[0] : null;
+      },
+
+      panScene(dx, dy) {
+        // move the scene on screen (camera angle untouched): shift along the
+        // camera's right axis (dx) and screen-up axis (dy), scaled by distance
+        if (!T.camera) return;
+        const d = this.app.dist * 0.08;
+        // screen-space pan: project the camera's right axis onto the floor
+        // plane so left/right stays parallel to the screen edge (no arc),
+        // and use the world up axis for vertical movement
+        const right = new THREE.Vector3().setFromMatrixColumn(T.camera.matrixWorld, 0);
+        right.y = 0; right.normalize();
+        T.target.addScaledVector(right, -dx * d);
+        T.target.y += dy * d;
+      },
+
+      onHover(e) {
+        if (!T.scene || (T.dragItem && this.app.view === 'room')) return;
+        const hit = this.pick(e);
+        if (T.hoverMesh && T.hoverMesh !== (hit && hit.object)) this.unhover();
+        if (!hit) { document.getElementById('viewport').style.cursor = ''; return; }
+        document.getElementById('viewport').style.cursor = 'pointer';
+        if (T.hoverMesh === hit.object) return;
+        T.hoverMesh = hit.object;
+        const ud = hit.object.userData || {};
+        if (ud.kind === 'room') {
+          // highlight the room: brighten walls + switch edges to dashed amber
+          const grp = T.meshes.find(m => m.userData && m.userData.kind === 'room' && m.userData.idx === ud.idx);
+          if (grp) grp.children.forEach(c => {
+            if (c.userData && c.userData.hover === 'walls') { c.material.opacity = 0.32; }
+            if (c.userData && c.userData.hover === 'edges') { c.material.color.set(0xfbbf24); }
+          });
+        } else if (ud.kind === 'item') {
+          // highlight the furniture: brighten + dashed amber border
+          hit.object.material.opacity = 1;
+          const hl = hit.object.children[0];
+          if (hl) { hl.material.color.set(0xfbbf24); hl.visible = true; }
+        }
+      },
+
+      unhover() {
+        const m = T.hoverMesh;
+        T.hoverMesh = null;
+        if (!m) return;
+        const ud = m.userData || {};
+        if (ud.kind === 'room') {
+          const grp = T.meshes.find(x => x.userData && x.userData.kind === 'room' && x.userData.idx === ud.idx);
+          if (grp) grp.children.forEach(c => {
+            if (c.userData && c.userData.hover === 'walls') { c.material.opacity = 0.14; }
+            if (c.userData && c.userData.hover === 'edges') { c.material.color.set(0x6ee7b7); }
+          });
+        } else if (ud.kind === 'item') {
+          const sel = this.app.selected;
+          const isSel = sel && sel.kind === 'item' && sel.idx === ud.idx;
+          m.material.opacity = isSel ? 1 : 0.92;
+          const hl = m.children[0];
+          if (hl) { hl.material.color.set(0x6ee7b7); hl.visible = !!isSel; }
+        }
+      },
+
+      onMouseDown(e) {
+        const hit = this.pick(e);
+        if (this.app.view === 'house') {
+          // click a room (or its furniture silhouette) to enter it
+          if (hit) this.enterRoom(hit.object.userData.idx);
+          return;
+        }
+
+        if (hit) {
+          this.selectItem(hit.object.userData.idx);
+          const it = this.room.items[hit.object.userData.idx];
+          T.dragItem = hit.object;
+          // floor plane in WORLD space (group rotation applied), hit point in LOCAL space
+          T.dragPlaneW = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+            .applyMatrix4(T.worldGroup.matrixWorld);
+          const p = new THREE.Vector3();
+          T.raycaster.ray.intersectPlane(T.dragPlaneW, p);
+          T.worldGroup.worldToLocal(p);
+          T.dragOffset = { dx: it.x - p.x, dy: it.y - p.z };
+        }
+      },
+
+      onMouseMove(e) {
+        if (T.dragItem && this.app.view === 'room') {
+          const r = T.renderer.domElement.getBoundingClientRect();
+          T.mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          T.mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+          T.raycaster.setFromCamera(T.mouse, T.camera);
+          const p = new THREE.Vector3();
+          if (T.raycaster.ray.intersectPlane(T.dragPlaneW, p)) {
+            // convert the world-space hit into the rotated group's local space
+            T.worldGroup.worldToLocal(p);
+            const it = this.room.items[T.dragItem.userData.idx];
+            const room = this.room;
+            it.x = Math.max(it.w / 2, Math.min(room.w - it.w / 2, p.x + T.dragOffset.dx));
+            it.y = Math.max(it.l / 2, Math.min(room.l - it.l / 2, p.z + T.dragOffset.dy));
+            T.dragItem.position.set(it.x, it.h / 2, it.y);
+          }
+        }
+      },
+
+      onMouseUp(e) {
+        if (T.dragItem) {
+          this.saveApp();
+          T.dragItem = null;
+        }
+      },
+    }));
+  });
+  </script>
+</body>
+</html>
