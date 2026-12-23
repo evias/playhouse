@@ -532,6 +532,7 @@
       selForm: Object.assign({}, SEL_FORM_EMPTY),
       message: '',
       messageType: 'ok',
+      cntActions: 0,
 
       // ── getters ───────────────────────────────────────────
       get house() { return this.app.house; },
@@ -586,6 +587,7 @@
         this.init3D();
         this.rebuildScene();
         window.addEventListener('resize', () => { this.onResize(); this.fitView(); });
+        this.cntActions = 0;
       },
 
       loadApp() {
@@ -628,6 +630,7 @@
 
         this.rebuildScene();
         this.notify('App state cleared.', 'ok');
+        this.cntActions = 0;
       },
 
       notify(msg, type, delay) {
@@ -699,7 +702,7 @@
         this.rebuildScene();
         this.notify('Saved.', 'ok');
 
-        setTimeout(() => this.$store.donations.openDonations("Roomies", { close: 7000 }), 300);
+        this.showDonations();
       },
 
       removeSelected() {
@@ -709,7 +712,7 @@
         else if (sel.kind === 'item') this.removeItem(sel.idx);
         else this.notify('The house itself cannot be deleted.', 'error');
 
-        setTimeout(() => this.$store.donations.openDonations("Roomies", { close: 7000 }), 300);
+        this.showDonations();
       },
 
       // ── rooms ─────────────────────────────────────────────
@@ -732,7 +735,7 @@
         this.rebuildScene();
         this.notify('Room "' + f.name + '" added.', 'ok');
 
-        setTimeout(() => this.$store.donations.openDonations("Roomies", { close: 7000 }), 300);
+        this.showDonations();
       },
 
       removeRoom(i) {
@@ -761,6 +764,14 @@
         this.rebuildScene();
       },
 
+      showDonations() {
+        // show donations after 2 or 3 actions, randomly.
+        const s = Math.floor(Math.random() * (3 - 2 + 1)) + 2;
+        if (++this.cntActions % s === 0) {
+          setTimeout(() => this.$store.donations.openDonations("Roomies", { close: 7000 }), 300);
+        }
+      },
+
       // ── items ─────────────────────────────────────────────
       addItem() {
         const f = this.itemForm;
@@ -781,7 +792,7 @@
         this.rebuildScene();
         this.notify('"' + f.name + '" added — drag it to place it.', 'ok');
 
-        setTimeout(() => this.$store.donations.openDonations("Roomies", { close: 7000 }), 300);
+        this.showDonations();
       },
 
       removeItem(i) {
