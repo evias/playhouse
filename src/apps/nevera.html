@@ -441,8 +441,6 @@
       // ── init ──────────────────────────────────────────────
       init() {
         this.app = this.loadApp();
-        // use Donations component
-        this.$store.donations.load({ after: -1 });
 
         const now = new Date().valueOf();
         if (now > this.app.lastAt) {
@@ -458,6 +456,8 @@
       loadApp() {
         // use Guest component
         this.$store.guest.loadUser();
+        // use Donations component
+        this.$store.donations.load({ after: -1 });
 
         // custom app state
         let app = Object.assign({}, this.EMPTY);
