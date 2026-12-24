@@ -106,18 +106,6 @@
           <button @click="resetView()" aria-label="Reset view" class="w-9 h-9 rounded-lg bg-ink-900/90! border border-sand-400/20! hover:border-emerald-400 text-sand-200 transition" title="Reset view">
             <svg class="w-4 h-4 mx-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a8 8 0 0114-3M20 15a8 8 0 01-14 3"/></svg>
           </button>
-          <!-- pan widget: moves the scene on screen, camera angle stays fixed -->
-          <div class="mt-2 grid w-max grid-cols-3 gap-1" role="group" aria-label="Move scene left, right, up or down">
-            <span></span>
-            <button @click="panScene(0, 1)" aria-label="Move scene up" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▲</button>
-            <span></span>
-            <button @click="panScene(-1, 0)" aria-label="Move scene left" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">◀</button>
-            <span class="flex h-8 w-8 items-center justify-center text-xs text-sand-400/50" aria-hidden="true">✛</span>
-            <button @click="panScene(1, 0)" aria-label="Move scene right" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▶</button>
-            <span></span>
-            <button @click="panScene(0, -1)" aria-label="Move scene down" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▼</button>
-            <span></span>
-          </div>
         </div>
 
         <!-- selected item toolbar -->
@@ -127,6 +115,7 @@
           <span class="px-1 text-xs font-bold text-emerald-300" x-text="selected ? selected.name : ''"></span>
           <button @click="rotateItem(45)" class="rounded-md border border-sand-400/20 bg-ink-800 px-2.5 py-1.5 text-xs transition hover:border-emerald-400" title="Rotate 45 degrees">⟳ 45°</button>
           <button @click="rotateItem(90)" class="rounded-md border border-sand-400/20 bg-ink-800 px-2.5 py-1.5 text-xs transition hover:border-emerald-400" title="Rotate 90 degrees">⟳ 90°</button>
+          <button @click="duplicateItem()" class="rounded-md border border-sand-400/20 bg-ink-800 px-2.5 py-1.5 text-xs transition hover:border-emerald-400" title="Duplicate this item in the same room">⧉ Duplicate</button>
           <label class="sr-only" for="mv-room">Move item to another room</label>
           <select id="mv-room" @change="if ($event.target.value !== '') moveItemTo(parseInt($event.target.value)); $event.target.selectedIndex = 0"
                   class="rounded-md border border-sand-400/20 bg-ink-800 px-2 py-1.5 text-xs transition hover:border-emerald-400">
@@ -158,13 +147,27 @@
           <span>Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.</span>
           <span>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</span>
         </div>
-        <div class="absolute top-4 right-4 text-xs bg-ink-900/85 border border-sand-400/15 rounded-lg px-3 py-2">
-          <span class="text-sand-400/70">Rooms:</span> <span class="font-bold text-emerald-300" x-text="house.rooms.length"></span>
-          <span class="text-sand-400/30 mx-1">·</span>
-          <span class="text-sand-400/70">Items:</span> <span class="font-bold text-sand-300" x-text="totalItems"></span>
-          <template x-if="view==='room' && room">
-            <span class="ml-1">· <span class="text-sand-400/70">Area:</span> <span class="font-bold text-emerald-300" x-text="(room.w*room.l).toFixed(1)+' m²'"></span></span>
-          </template>
+        <div class="absolute top-4 right-4 flex flex-col items-end gap-2">
+          <div class="text-xs bg-ink-900/85 border border-sand-400/15 rounded-lg px-3 py-2">
+            <span class="text-sand-400/70">Rooms:</span> <span class="font-bold text-emerald-300" x-text="house.rooms.length"></span>
+            <span class="text-sand-400/30 mx-1">·</span>
+            <span class="text-sand-400/70">Items:</span> <span class="font-bold text-sand-300" x-text="totalItems"></span>
+            <template x-if="view==='room' && room">
+              <span class="ml-1">· <span class="text-sand-400/70">Area:</span> <span class="font-bold text-emerald-300" x-text="(room.w*room.l).toFixed(1)+' m²'"></span></span>
+            </template>
+          </div>
+          <!-- pan widget: moves the scene on screen, camera angle stays fixed -->
+          <div class="grid w-max grid-cols-3 gap-1" role="group" aria-label="Move scene left, right, up or down">
+            <span></span>
+            <button @click="panScene(0, -1)" aria-label="Move scene up" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▲</button>
+            <span></span>
+            <button @click="panScene(-1, 0)" aria-label="Move scene left" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">◀</button>
+            <span class="flex h-8 w-8 items-center justify-center text-xs text-sand-400/50" aria-hidden="true">✛</span>
+            <button @click="panScene(1, 0)" aria-label="Move scene right" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▶</button>
+            <span></span>
+            <button @click="panScene(0, 1)" aria-label="Move scene down" class="h-8 w-8 rounded-lg bg-ink-900/90! border border-sand-400/20! text-xs text-sand-200 transition hover:border-emerald-400">▼</button>
+            <span></span>
+          </div>
         </div>
       </main>
 
@@ -191,13 +194,13 @@
                   Measurements (m) — <span x-text="'width × length × height'"></span>
                 </label>
                 <div class="mt-1 flex items-center gap-1.5">
-                  <input id="sel-dims" x-model.number="selForm.w" type="number" step="0.1" min="0.1" required aria-label="Width in meters"
+                  <input id="sel-dims" x-model="selForm.w" @change="selForm.w = this.parseDim($event.target.value, selForm.w)" type="text" inputmode="decimal" required aria-label="Width in meters"
                          class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
                   <span class="text-sand-400/50">×</span>
-                  <input x-model.number="selForm.l" type="number" step="0.1" min="0.1" required aria-label="Length in meters"
+                  <input x-model="selForm.l" @change="selForm.l = this.parseDim($event.target.value, selForm.l)" type="text" inputmode="decimal" required aria-label="Length in meters"
                          class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
                   <span class="text-sand-400/50">×</span>
-                  <input x-model.number="selForm.h" type="number" step="0.1" min="0.1" required aria-label="Height in meters"
+                  <input x-model="selForm.h" @change="selForm.h = this.parseDim($event.target.value, selForm.h)" type="text" inputmode="decimal" required aria-label="Height in meters"
                          class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
                 </div>
               </div>
@@ -266,13 +269,13 @@
                        class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400 placeholder:text-sand-400/30">
               </div>
               <div class="flex items-center gap-1.5">
-                <input x-model.number="roomForm.w" type="number" step="0.1" min="1" required aria-label="Room width in meters" placeholder="W"
+                <input x-model="roomForm.w" @change="roomForm.w = this.parseDim($event.target.value, roomForm.w)" type="text" inputmode="decimal" required aria-label="Room width in meters" placeholder="W"
                        class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
                 <span class="text-sand-400/50">×</span>
-                <input x-model.number="roomForm.l" type="number" step="0.1" min="1" required aria-label="Room length in meters" placeholder="L"
+                <input x-model="roomForm.l" @change="roomForm.l = this.parseDim($event.target.value, roomForm.l)" type="text" inputmode="decimal" required aria-label="Room length in meters" placeholder="L"
                        class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
                 <span class="text-sand-400/50">×</span>
-                <input x-model.number="roomForm.h" type="number" step="0.1" min="1" required aria-label="Room height in meters" placeholder="H"
+                <input x-model="roomForm.h" @change="roomForm.h = this.parseDim($event.target.value, roomForm.h)" type="text" inputmode="decimal" required aria-label="Room height in meters" placeholder="H"
                        class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
               </div>
               <button type="submit" class="w-full py-2 rounded-md bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-ink-900 font-bold text-sm transition">+ Add room</button>
@@ -288,13 +291,13 @@
                        class="mt-1 w-full bg-ink-800 border border-sand-400/20 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-emerald-400 placeholder:text-sand-400/30">
               </div>
               <div class="flex items-center gap-1.5">
-                <input x-model.number="itemForm.w" type="number" step="0.1" min="0.1" required aria-label="Item width in meters" placeholder="W"
+                <input x-model="itemForm.w" @change="itemForm.w = this.parseDim($event.target.value, itemForm.w)" type="text" inputmode="decimal" required aria-label="Item width in meters" placeholder="W"
                        class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
                 <span class="text-sand-400/50">×</span>
-                <input x-model.number="itemForm.l" type="number" step="0.1" min="0.1" required aria-label="Item length in meters" placeholder="L"
+                <input x-model="itemForm.l" @change="itemForm.l = this.parseDim($event.target.value, itemForm.l)" type="text" inputmode="decimal" required aria-label="Item length in meters" placeholder="L"
                        class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
                 <span class="text-sand-400/50">×</span>
-                <input x-model.number="itemForm.h" type="number" step="0.1" min="0.1" required aria-label="Item height in meters" placeholder="H"
+                <input x-model="itemForm.h" @change="itemForm.h = this.parseDim($event.target.value, itemForm.h)" type="text" inputmode="decimal" required aria-label="Item height in meters" placeholder="H"
                        class="w-full bg-ink-800 border border-sand-400/20 rounded-md px-2 py-2 text-sm focus:outline-none focus:border-emerald-400">
               </div>
               <div>
@@ -324,13 +327,28 @@
             <div class="space-y-2">
               <p x-show="house.rooms.length === 0" class="text-xs text-sand-400/50">No rooms yet. Add your first room above.</p>
               <template x-for="(r, idx) in house.rooms" :key="idx">
-                <div class="flex items-center gap-2 p-2 rounded-lg bg-ink-800 border border-sand-400/10 hover:border-emerald-400/50 transition cursor-pointer" @click="enterRoom(idx)">
-                  <span class="w-3.5 h-3.5 rounded shrink-0 border border-black/30" :style="'background:' + r.floor"></span>
-                  <div class="min-w-0 flex-1">
-                    <p class="text-xs font-semibold truncate" x-text="r.name"></p>
-                    <p class="text-[10px] text-sand-400/60" x-text="r.w+'×'+r.l+'×'+r.h+' m · '+r.items.length+' items'"></p>
+                <div class="rounded-lg bg-ink-800 border border-sand-400/10 hover:border-emerald-400/50 transition">
+                  <div class="flex items-center gap-2 p-2 cursor-pointer" @click="enterRoom(idx)" role="button" tabindex="0" @keydown.enter="enterRoom(idx)" :aria-label="'Enter room ' + r.name">
+                    <span class="w-3.5 h-3.5 rounded shrink-0 border border-black/30" :style="'background:' + r.floor"></span>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-xs font-semibold truncate" x-text="r.name"></p>
+                      <p class="text-[10px] text-sand-400/60" x-text="r.w+'×'+r.l+'×'+r.h+' m · '+r.items.length+' items'"></p>
+                    </div>
+                    <button @click.stop="editRoom(idx)" aria-label="Edit room name and measurements" title="Edit room" class="shrink-0 h-6 w-6 rounded-md border border-sand-400/20 text-[11px] text-sand-300 hover:border-emerald-400 hover:text-emerald-300 transition">✎</button>
+                    <button @click.stop="removeRoom(idx)" aria-label="Remove room" title="Remove room" class="shrink-0 h-6 w-6 rounded-md border border-sand-400/20 text-[11px] text-sand-300 hover:border-red-400 hover:text-red-300 transition">🗑</button>
                   </div>
-                  <span class="text-sand-400/50 text-xs">›</span>
+                  <div x-show="editIdx === idx" x-transition class="px-2 pb-2 space-y-2">
+                    <input x-model="editForm.name" type="text" required maxlength="24" :aria-label="'Edit name of room ' + r.name" placeholder="Room name" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-1 text-xs text-sand-100 focus:border-emerald-400 outline-none">
+                    <div class="grid grid-cols-3 gap-1">
+                      <input x-model="editForm.w" @change="editForm.w = this.parseDim($event.target.value, editForm.w)" type="text" inputmode="decimal" required :aria-label="'Edit width of room ' + r.name" placeholder="W" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-1 text-xs text-sand-100 focus:border-emerald-400 outline-none">
+                      <input x-model="editForm.l" @change="editForm.l = this.parseDim($event.target.value, editForm.l)" type="text" inputmode="decimal" required :aria-label="'Edit length of room ' + r.name" placeholder="L" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-1 text-xs text-sand-100 focus:border-emerald-400 outline-none">
+                      <input x-model="editForm.h" @change="editForm.h = this.parseDim($event.target.value, editForm.h)" type="text" inputmode="decimal" required :aria-label="'Edit height of room ' + r.name" placeholder="H" class="w-full bg-ink-900 border border-sand-400/20 rounded-md px-2 py-1 text-xs text-sand-100 focus:border-emerald-400 outline-none">
+                    </div>
+                    <div class="flex gap-2">
+                      <button @click="saveRoomEdit(idx)" class="flex-1 rounded-md bg-emerald-500! text-ink-900 text-xs font-bold py-1 hover:bg-emerald-400! transition">Save</button>
+                      <button @click="editIdx = -1" class="rounded-md border border-sand-400/20 text-sand-300 text-xs px-3 py-1 hover:border-sand-400/50 transition">Cancel</button>
+                    </div>
+                  </div>
                 </div>
               </template>
             </div>
@@ -510,7 +528,11 @@
     };
 
     // fixed camera angle: corner view like a floor-plan render (~30 deg elevation, 45 deg yaw)
-    const VIEW_ANGLE = { rotX: 0.65, rotYRoom: 0.35, rotYHouse: 0.6 };
+    // NOTE: angles are applied twice (worldGroup rotation + camera orbit),
+    // so the APPARENT yaw ≈ 2× the constant. rotYHouse = 22.5° → 45° apparent
+    // (true isometric corner view); rotYRoom = 0.35 → ~40° apparent (approved).
+    // rotXHouse: bird's-eye pitch for the house only (room keeps 0.65).
+    const VIEW_ANGLE = { rotX: 0.65, rotXHouse: 0.45, rotYRoom: 0.35, rotYHouse: Math.PI / 5.5 };
 
     const ITEM_COLORS = ['#5b8c85','#a8845c','#4a4a55','#4e7d4e','#7a6a8e','#b5651d','#8a6f52','#6e8ca0'];
 
@@ -530,6 +552,8 @@
       roomForm: Object.assign({}, ROOM_FORM_EMPTY),
       itemForm: Object.assign({}, ITEM_FORM_EMPTY),
       selForm: Object.assign({}, SEL_FORM_EMPTY),
+      editIdx: -1,
+      editForm: { name: '', w: 4, l: 3, h: 2.7 },
       message: '',
       messageType: 'ok',
       cntActions: 0,
@@ -563,6 +587,33 @@
         it.rot = ((it.rot || 0) + deg) % 360;
         this.saveApp();
         this.rebuildScene();
+      },
+
+      // accepts both "1,4" and "1.4" decimal notations
+      parseDim(v, fallback) {
+        const n = parseFloat(String(v).replace(',', '.'));
+        return isNaN(n) || n <= 0 ? fallback : n;
+      },
+
+      duplicateItem() {
+        const sel = this.app.selected;
+        if (!sel || sel.kind !== 'item') return;
+        const r = this.room;
+        const src = r.items[sel.idx];
+        if (!src) return;
+        // strip any existing " (n)" suffix, then find the first free suffix
+        const base = src.name.replace(/ \(\d+\)$/, '');
+        let n = 1;
+        while (r.items.some(x => x.name === base + ' (' + n + ')')) n++;
+        const copy = Object.assign({}, src, {
+          name: base + ' (' + n + ')',
+          x: Math.min(r.w - src.w / 2, src.x + 0.4),
+          y: Math.min(r.l - src.l / 2, src.y + 0.4),
+        });
+        r.items.push(copy);
+        this.saveApp();
+        this.rebuildScene();
+        this.notify('"' + copy.name + '" duplicated.', 'ok');
       },
 
       moveItemTo(roomIdx) {
@@ -742,8 +793,45 @@
         this.app.house.rooms.splice(i, 1);
         this.app.selected = null;
         if (this.app.roomIdx === i) this.exitRoom();
+        else if (this.app.roomIdx > i) this.app.roomIdx -= 1;
         this.saveApp();
         this.rebuildScene();
+        this.notify('Room removed.', 'ok');
+      },
+
+      editRoom(i) {
+        const r = this.app.house.rooms[i];
+        if (!r) return;
+        this.editIdx = i;
+        this.editForm = { name: r.name, w: r.w, l: r.l, h: r.h };
+      },
+
+      saveRoomEdit(i) {
+        const r = this.app.house.rooms[i];
+        if (!r) return;
+        const f = this.editForm;
+        const w = parseFloat(String(f.w).replace(',', '.'));
+        const l = parseFloat(String(f.l).replace(',', '.'));
+        const h = parseFloat(String(f.h).replace(',', '.'));
+        if (!(w > 0) || !(l > 0) || !(h > 0)) {
+          this.notify('Width, length and height must be positive numbers.', 'err');
+          return;
+        }
+        r.name = (f.name || '').trim() || r.name;
+        r.w = Math.min(30, Math.max(1, w));
+        r.l = Math.min(30, Math.max(1, l));
+        r.h = Math.min(8, Math.max(1, h));
+        // keep furniture inside the resized room
+        (r.items || []).forEach(it => {
+          it.x = Math.min(Math.max(it.x, it.w / 2), r.w - it.w / 2);
+          it.y = Math.min(Math.max(it.y, it.l / 2), r.l - it.l / 2);
+        });
+        this.editIdx = -1;
+        this.saveApp();
+        this.rebuildScene();
+        if (this.app.selected && this.app.selected.kind === 'room' && this.app.selected.idx === i)
+          this.select('room', i);
+        this.notify('Room "' + r.name + '" updated.', 'ok');
       },
 
       enterRoom(i) {
@@ -925,37 +1013,104 @@
         const houseCx = (Math.max(...rooms.map((r, i) => offsets[i].x + r.w / 2)) + Math.min(...rooms.map((r, i) => offsets[i].x - r.w / 2))) / 2;
         const houseCz = (Math.max(...rooms.map((r, i) => offsets[i].z + r.l / 2)) + Math.min(...rooms.map((r, i) => offsets[i].z - r.l / 2))) / 2;
 
+        // dollhouse palette (cutaway reference): graphite shell, warm floors,
+        // teal/cream/sand interior walls
+        const SHELL = 0x3f4448;
+        const SHELL_TOP = 0x2e3236;
+        const INT_WALLS = [0x7ab8b0, 0xefe9dc, 0xd8c9a8];
+        const WALL_T = 0.16;
+
         rooms.forEach((r, i) => {
           const g = new THREE.Group();
           g.position.set(offsets[i].x, 0, offsets[i].z);
 
-          // floor slab
+          // solid wood floor slab on a dark plinth base
           const floor = new THREE.Mesh(
-            new THREE.BoxGeometry(r.w, 0.08, r.l),
+            new THREE.BoxGeometry(r.w, 0.12, r.l),
             new THREE.MeshLambertMaterial({ color: new THREE.Color(r.floor) })
           );
-          floor.position.y = -0.04;
+          floor.position.y = 0.06;
+          floor.userData = { kind: 'room', idx: i };
           g.add(floor);
-
-          // walls (translucent)
-          const walls = new THREE.Mesh(
-            new THREE.BoxGeometry(r.w, r.h, r.l),
-            new THREE.MeshLambertMaterial({
-              color: 0x5b8c85, transparent: true, opacity: 0.14,
-            })
+          const plinth = new THREE.Mesh(
+            new THREE.BoxGeometry(r.w + 0.24, 0.18, r.l + 0.24),
+            new THREE.MeshLambertMaterial({ color: SHELL })
           );
-          walls.position.y = r.h / 2;
-          walls.userData = { hover: 'walls' };
-          g.add(walls);
+          plinth.position.y = -0.09;
+          plinth.userData = { kind: 'room', idx: i };
+          g.add(plinth);
 
-          // edges
-          const edges = new THREE.LineSegments(
-            new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w, r.h, r.l)),
-            new THREE.LineBasicMaterial({ color: 0x6ee7b7 }) // emerald-300
+          // dollhouse cutaway: teal/cream interior paint on the two closed
+          // sides, dark graphite exterior shell + dark cut caps on top
+          const wallColor = INT_WALLS[i % INT_WALLS.length];
+          const backWall = new THREE.Mesh(
+            new THREE.BoxGeometry(r.w, r.h, WALL_T),
+            new THREE.MeshLambertMaterial({ color: wallColor })
           );
-          edges.position.y = r.h / 2;
-          edges.userData = { hover: 'edges' };
-          g.add(edges);
+          backWall.position.set(0, r.h / 2, -r.l / 2 + WALL_T / 2);
+          backWall.userData = { hover: 'walls', kind: 'room', idx: i };
+          g.add(backWall);
+          const sideWall = new THREE.Mesh(
+            new THREE.BoxGeometry(WALL_T, r.h, r.l),
+            new THREE.MeshLambertMaterial({ color: wallColor })
+          );
+          sideWall.position.set(-r.w / 2 + WALL_T / 2, r.h / 2, 0);
+          sideWall.userData = { hover: 'walls', kind: 'room', idx: i };
+          g.add(sideWall);
+          const extBack = new THREE.Mesh(
+            new THREE.BoxGeometry(r.w + WALL_T * 2, r.h, WALL_T),
+            new THREE.MeshLambertMaterial({ color: SHELL })
+          );
+          extBack.position.set(0, r.h / 2, -r.l / 2 - WALL_T / 2);
+          extBack.userData = { kind: 'room', idx: i };
+          g.add(extBack);
+          const extSide = new THREE.Mesh(
+            new THREE.BoxGeometry(WALL_T, r.h, r.l + WALL_T * 2),
+            new THREE.MeshLambertMaterial({ color: SHELL })
+          );
+          extSide.position.set(-r.w / 2 - WALL_T / 2, r.h / 2, 0);
+          extSide.userData = { kind: 'room', idx: i };
+          g.add(extSide);
+          const capMat = new THREE.MeshLambertMaterial({ color: SHELL_TOP });
+          const capB = new THREE.Mesh(new THREE.BoxGeometry(r.w + WALL_T * 2, 0.06, WALL_T), capMat);
+          capB.position.set(0, r.h + 0.03, -r.l / 2 - WALL_T / 2);
+          capB.userData = { kind: 'room', idx: i };
+          g.add(capB);
+          const capS = new THREE.Mesh(new THREE.BoxGeometry(WALL_T, 0.06, r.l + WALL_T * 2), capMat);
+          capS.position.set(-r.w / 2 - WALL_T / 2, r.h + 0.03, 0);
+          capS.userData = { kind: 'room', idx: i };
+          g.add(capS);
+          // front & right sides stay OPEN so the interior is visible
+
+          // name board on the open (front) edge of the room
+          const board = new THREE.Group();
+          const bw = Math.min(2.6, Math.max(1.2, r.name.length * 0.16));
+          const plate = new THREE.Mesh(
+            new THREE.BoxGeometry(bw, 0.5, 0.05),
+            new THREE.MeshLambertMaterial({ color: 0x2e3236 })
+          );
+          board.add(plate);
+          const cnv = document.createElement('canvas');
+          cnv.width = 512; cnv.height = 96;
+          const ctx = cnv.getContext('2d');
+          ctx.fillStyle = '#2e3236';
+          ctx.fillRect(0, 0, 512, 96);
+          ctx.strokeStyle = '#6ee7b7';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(4, 4, 504, 88);
+          ctx.fillStyle = '#f5f0e6';
+          ctx.font = 'bold 54px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(r.name.toUpperCase(), 256, 52);
+          const label = new THREE.Mesh(
+            new THREE.PlaneGeometry(bw - 0.08, 0.4),
+            new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cnv), transparent: true })
+          );
+          label.position.z = 0.03;
+          board.add(label);
+          board.position.set(0, r.h + 0.5, r.l / 2 + WALL_T);
+          g.add(board);
 
           // furniture silhouettes inside
           r.items.forEach(it => {
@@ -964,35 +1119,19 @@
               new THREE.MeshLambertMaterial({ color: new THREE.Color(it.color), transparent: true, opacity: 0.85 })
             );
             m.position.set(it.x - r.w / 2, it.h / 2, it.y - r.l / 2);
-            m.userData = { kind: 'room', idx: i };
+            m.userData = { kind: 'room', idx: i, sil: true };
             g.add(m);
             T.itemMeshes.push(m);
           });
 
-          g.userData = { kind: 'room', idx: i };
+          g.userData = { roomGrp: true, idx: i };
           T.worldGroup.add(g);
           T.meshes.push(g);
         });
 
-        // ── house shell: gable roof + entry doors (not clickable) ──
+        // ── house shell: cutaway style (no roof, like the reference) + entry doors ──
         const shell = new THREE.Group();
         shell.position.set(houseCx, 0, houseCz);
-
-        const roofMat = new THREE.MeshLambertMaterial({ color: 0x8a5a3c, transparent: true, opacity: 0.25, depthWrite: false });
-        const roofSpan = houseW + 0.4;
-        const roofDepth = houseL + 0.4;
-        const roofRise = 0.9;
-        const slopeLen = Math.sqrt((roofSpan / 2) ** 2 + roofRise ** 2);
-        [1, -1].forEach(side => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(slopeLen + 0.15, 0.08, roofDepth), roofMat);
-          // negative sign: outer edge slopes DOWN toward the eaves, ridge peaks at center
-          m.rotation.z = -side * Math.atan2(roofRise, roofSpan / 2);
-          m.position.set(side * roofSpan / 4, houseH + roofRise / 2, 0);
-          shell.add(m);
-        });
-        const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.12, roofDepth), new THREE.MeshLambertMaterial({ color: 0x6e4428, transparent: true, opacity: 0.35, depthWrite: false }));
-        ridge.position.set(0, houseH + roofRise, 0);
-        shell.add(ridge);
 
         const doors = this.app.house.doors || 1;
         const doorW = 0.9, doorH = 2.1;
@@ -1010,6 +1149,47 @@
 
         T.worldGroup.add(shell);
         T.meshes.push(shell);
+
+        // ── corridors: non-clickable floor strips bridging the 0.8 m gaps
+        // between rooms in the same row / column, plus junction plates where
+        // row and column corridors meet, so the network is connected ──
+        const corrMat = new THREE.MeshLambertMaterial({ color: 0x8a6f4d });
+        const rowLinks = [], colLinks = [];
+        for (let i = 0; i < rooms.length; i++) {
+          for (let j = i + 1; j < rooms.length; j++) {
+            const a = rooms[i], b = rooms[j], oa = offsets[i], ob = offsets[j];
+            const gapX = Math.abs(oa.x - ob.x) - (a.w + b.w) / 2;
+            const gapZ = Math.abs(oa.z - ob.z) - (a.l + b.l) / 2;
+            // neighbours in a row: small x-gap, overlapping z
+            if (gapX > 0.05 && gapX < 1.6 && Math.abs(oa.z - ob.z) < Math.max(a.l, b.l)) {
+              const cx = (oa.x + Math.sign(ob.x - oa.x) * (a.w / 2) + ob.x + Math.sign(oa.x - ob.x) * (b.w / 2)) / 2;
+              const c = new THREE.Mesh(new THREE.BoxGeometry(gapX + 0.1, 0.1, Math.min(a.l, b.l) * 0.5), corrMat);
+              c.position.set(cx, 0.05, (oa.z + ob.z) / 2);
+              T.worldGroup.add(c);
+              rowLinks.push({ x: cx, z: (oa.z + ob.z) / 2 });
+            }
+            // neighbours in a column: small z-gap, overlapping x
+            if (gapZ > 0.05 && gapZ < 1.6 && Math.abs(oa.x - ob.x) < Math.max(a.w, b.w)) {
+              const cz = (oa.z + Math.sign(ob.z - oa.z) * (a.l / 2) + ob.z + Math.sign(oa.z - ob.z) * (b.l / 2)) / 2;
+              const c = new THREE.Mesh(new THREE.BoxGeometry(Math.min(a.w, b.w) * 0.5, 0.1, gapZ + 0.1), corrMat);
+              c.position.set((oa.x + ob.x) / 2, 0.05, cz);
+              T.worldGroup.add(c);
+              colLinks.push({ x: (oa.x + ob.x) / 2, z: cz });
+            }
+          }
+        }
+        // junction plates: connect each row corridor to the column corridor
+        // in the same column band (and vice versa) so corridors form a grid
+        rowLinks.forEach(r1 => {
+          colLinks.forEach(c1 => {
+            const dx = Math.abs(r1.x - c1.x), dz = Math.abs(r1.z - c1.z);
+            if (dx < 0.9 && dz < 0.9 && (dx > 0.05 || dz > 0.05)) {
+              const j = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.5, dx + 0.3), 0.1, Math.max(0.5, dz + 0.3)), corrMat);
+              j.position.set((r1.x + c1.x) / 2, 0.05, (r1.z + c1.z) / 2);
+              T.worldGroup.add(j);
+            }
+          });
+        });
       },
 
       buildRoomScene() {
@@ -1127,12 +1307,17 @@
 
       render() {
         const rotY = this.app.view === 'house' ? VIEW_ANGLE.rotYHouse : VIEW_ANGLE.rotYRoom;
-        T.worldGroup.rotation.set(VIEW_ANGLE.rotX, rotY, 0);
+        // house view: bird's-eye — the CAMERA orbits at a shallow pitch while
+        // the SCENE itself is tilted down (worldGroup rotation) to reveal the
+        // interiors, like the cutaway reference. room view keeps the original
+        // steep top-down tilt.
+        const pitch = this.app.view === 'house' ? VIEW_ANGLE.rotXHouse : VIEW_ANGLE.rotX;
+        T.worldGroup.rotation.set(pitch, rotY, 0);
         const d = this.app.dist;
         T.camera.position.set(
-          d * Math.sin(rotY) * Math.cos(VIEW_ANGLE.rotX),
-          d * Math.sin(VIEW_ANGLE.rotX),
-          d * Math.cos(rotY) * Math.cos(VIEW_ANGLE.rotX)
+          d * Math.sin(rotY) * Math.cos(pitch),
+          d * Math.sin(pitch),
+          d * Math.cos(rotY) * Math.cos(pitch)
         );
         // look at the (pannable) target; the lookY offset shifts the scene
         // vertically in frame (house view sits higher to fit the roof)
@@ -1153,6 +1338,7 @@
       panScene(dx, dy) {
         // move the scene on screen (camera angle untouched): shift along the
         // camera's right axis (dx) and screen-up axis (dy), scaled by distance
+        // NOTE: pan offsets are stored per view, so house/room never share one
         if (!T.camera) return;
         const d = this.app.dist * 0.08;
         // screen-space pan: project the camera's right axis onto the floor
@@ -1160,8 +1346,34 @@
         // and use the world up axis for vertical movement
         const right = new THREE.Vector3().setFromMatrixColumn(T.camera.matrixWorld, 0);
         right.y = 0; right.normalize();
-        T.target.addScaledVector(right, -dx * d);
-        T.target.y += dy * d;
+        // per-view pan state: store the offset for the current view only,
+        // then apply the union of both views' offsets to the render target
+        const key = this.app.view === 'house' ? 'house' : 'room';
+        this.pan = this.pan || { house: { x: 0, y: 0 }, room: { x: 0, y: 0 } };
+        this.pan[key].x += -dx * d;
+        this.pan[key].y += dy * d;
+        this.applyPan();
+      },
+
+      applyPan() {
+        // compose the target from each view's own offset (the inactive view
+        // contributes its saved offset, so switching views restores its pan)
+        this.pan = this.pan || { house: { x: 0, y: 0 }, room: { x: 0, y: 0 } };
+        const h = this.pan.house, r = this.pan.room;
+        T.target.set(h.x + r.x, 0.5 + h.y + r.y, h.x * 0 + r.x * 0 + (h.z || 0) + (r.z || 0));
+        // apply each view's horizontal offset along its own screen-right axis
+        const yaw = this.app.view === 'house' ? VIEW_ANGLE.rotYHouse : VIEW_ANGLE.rotYRoom;
+        const ax = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+        T.target.x = ax.x * (h.x + r.x);
+        T.target.z = ax.z * (h.x + r.x);
+        T.target.y = 0.5 + h.y + r.y;
+      },
+
+      highlightRoom(idx, on) {
+        const grp = T.meshes.find(m => m.userData && m.userData.idx === idx && m.userData.roomGrp);
+        if (grp) grp.children.forEach(c => {
+          if (c.userData && c.userData.hover === 'walls') c.material.color.offsetHSL(0, 0, on ? 0.12 : -0.12);
+        });
       },
 
       onHover(e) {
@@ -1173,13 +1385,12 @@
         if (T.hoverMesh === hit.object) return;
         T.hoverMesh = hit.object;
         const ud = hit.object.userData || {};
-        if (ud.kind === 'room') {
-          // highlight the room: brighten walls + switch edges to dashed amber
-          const grp = T.meshes.find(m => m.userData && m.userData.kind === 'room' && m.userData.idx === ud.idx);
-          if (grp) grp.children.forEach(c => {
-            if (c.userData && c.userData.hover === 'walls') { c.material.opacity = 0.32; }
-            if (c.userData && c.userData.hover === 'edges') { c.material.color.set(0xfbbf24); }
-          });
+        if (ud.hover === 'walls') {
+          // highlight the room via its interior wall panels
+          ud.hover === 'walls' && this.highlightRoom(ud.idx, true);
+        } else if (ud.kind === 'room') {
+          // furniture silhouette in house view: highlight its room
+          this.highlightRoom(ud.idx, true);
         } else if (ud.kind === 'item') {
           // highlight the furniture: brighten + dashed amber border
           hit.object.material.opacity = 1;
@@ -1193,12 +1404,10 @@
         T.hoverMesh = null;
         if (!m) return;
         const ud = m.userData || {};
-        if (ud.kind === 'room') {
-          const grp = T.meshes.find(x => x.userData && x.userData.kind === 'room' && x.userData.idx === ud.idx);
-          if (grp) grp.children.forEach(c => {
-            if (c.userData && c.userData.hover === 'walls') { c.material.opacity = 0.14; }
-            if (c.userData && c.userData.hover === 'edges') { c.material.color.set(0x6ee7b7); }
-          });
+        if (ud.hover === 'walls') {
+          this.highlightRoom(ud.idx, false);
+        } else if (ud.kind === 'room') {
+          this.highlightRoom(ud.idx, false);
         } else if (ud.kind === 'item') {
           const sel = this.app.selected;
           const isSel = sel && sel.kind === 'item' && sel.idx === ud.idx;
@@ -1211,8 +1420,8 @@
       onMouseDown(e) {
         const hit = this.pick(e);
         if (this.app.view === 'house') {
-          // click a room (or its furniture silhouette) to enter it
-          if (hit) this.enterRoom(hit.object.userData.idx);
+          // click anywhere in a room (floor, walls, furniture) to enter it
+          if (hit && hit.object.userData && hit.object.userData.kind === 'room') this.enterRoom(hit.object.userData.idx);
           return;
         }
 
@@ -1242,8 +1451,13 @@
             T.worldGroup.worldToLocal(p);
             const it = this.room.items[T.dragItem.userData.idx];
             const room = this.room;
-            it.x = Math.max(it.w / 2, Math.min(room.w - it.w / 2, p.x + T.dragOffset.dx));
-            it.y = Math.max(it.l / 2, Math.min(room.l - it.l / 2, p.z + T.dragOffset.dy));
+            // rotated footprint: use the rotated bounding extents so the item
+            // stays inside the walls at any rotation angle
+            const rad = (it.rot || 0) * Math.PI / 180;
+            const ex = (Math.abs(it.w * Math.cos(rad)) + Math.abs(it.l * Math.sin(rad))) / 2;
+            const ez = (Math.abs(it.w * Math.sin(rad)) + Math.abs(it.l * Math.cos(rad))) / 2;
+            it.x = Math.max(ex, Math.min(room.w - ex, p.x + T.dragOffset.dx));
+            it.y = Math.max(ez, Math.min(room.l - ez, p.z + T.dragOffset.dy));
             T.dragItem.position.set(it.x, it.h / 2, it.y);
           }
         }
