@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BitcoinCraft - Bitcoin Block & Transaction Crafter</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#d65fa8">
+  <meta name="description" content="BitcoinCraft lets you craft and sign Bitcoin transactions, then mine your own blocks in a step-by-step simulation. Learn coinbase, merkle roots and proof-of-work — try it today!">
+  <meta name="keywords" content="bitcoin crafter, block crafter, transaction crafter, mining simulator, proof of work, merkle root, coinbase, blockchain learning, bitcoin sandbox">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BitcoinCraft">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/bitcoincraft">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/components.min.js"></script>
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BitcoinCraft - Bitcoin Block & Transaction Crafter">
+  <meta property="og:title" content="BitcoinCraft - Bitcoin Block & Transaction Crafter">
+  <meta property="og:description" content="Craft and sign Bitcoin transactions, then mine your own blocks in a step-by-step proof-of-work simulation.">
+  <meta property="og:url" content="https://play.evi.as/app/bitcoincraft">
+  <meta property="og:image" content="https://play.evi.as/assets/images/bitcoincraft-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BitcoinCraft - Bitcoin Block & Transaction Crafter">
+  <meta name="twitter:description" content="Craft and sign Bitcoin transactions, then mine your own blocks in a step-by-step proof-of-work simulation.">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/bitcoincraft-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "BitcoinCraft - Bitcoin Block & Transaction Crafter",
+    "url": "https://play.evi.as/app/bitcoincraft",
+    "description": "Craft and sign Bitcoin transactions, then mine your own blocks in a step-by-step proof-of-work simulation.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#f7931a55;border-radius:4px}
+    .btc-glow { box-shadow: 0 0 24px rgba(247, 147, 26, .25); }
+    @keyframes btcpulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+    .animate-btc { animation: btcpulse 2.4s ease-in-out infinite; }
+    /* creative block-chain ribbon */
+    .chain-track { background: repeating-linear-gradient(90deg, rgba(247,147,26,.35) 0 6px, transparent 6px 14px); }
+    section[id], section[aria-labelledby] { scroll-margin-top: 5rem; }
+  </style>
+</head>
+<body
+  x-data="bitcoinCraft()"
+  x-cloak
+  class="bg-space-950 text-slate-200 font-sans antialiased starfield"
+>
+  <div class="flex min-h-screen flex-col">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-accent-400 to-accent-600 text-lg btc-glow">⛏️</div>
+          <div>
+            <h1 class="font-display text-lg font-bold tracking-tight text-white">Bitcoin<span class="text-accent-400">Craft</span></h1>
+            <p class="text-xs text-primary-300">Craft transactions · Mine blocks</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden text-sm text-slate-500 sm:block">
+            <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+          </div>
+          <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+            <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+            <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800! hover:bg-ink-800/60! hover:cursor-pointer border border-sand-400/15! text-sand-300! transition">Reset</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <!-- ══════════════════ INTRO / HERO ══════════════════ -->
+      <section aria-labelledby="craft-heading" class="rounded-2xl border border-accent-500/20! bg-space-900/70 p-6 shadow-card sm:p-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="mb-4 flex justify-center gap-3 text-4xl">
+            <span class="animate-float" style="animation-delay:0s">⛏️</span>
+            <span class="animate-float" style="animation-delay:.5s">₿</span>
+            <span class="animate-float" style="animation-delay:1s">🧾</span>
+            <span class="animate-float" style="animation-delay:1.5s">🔗</span>
+          </div>
+          <h2 id="craft-heading" class="font-display text-2xl font-bold text-white">Craft transactions. Mine blocks. Learn Bitcoin.</h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate-400">
+            Every Bitcoin block starts as a <span class="text-accent-300">mempool</span> full of signed transactions.
+            Sign your own, then compete for the next block: build the <b>coinbase</b>, hash the
+            <b>merkle root</b>, and grind <b>nonces</b> until your header hash hits the target. ⛏️
+          </p>
+        </div>
+
+        <!-- ══════════════════ WALLET (address + private key) ══════════════════ -->
+        <div class="mx-auto mt-8 max-w-3xl rounded-xl border border-accent-500/25 bg-space-800/60 p-4 sm:p-5">
+          <h3 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent-300">
+            <span aria-hidden="true">👛</span> Your wallet
+          </h3>
+          <p class="mt-1 text-[11px] text-slate-500">The miner address receives the block reward; the signer address signs transactions.</p>
+
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <label for="bc-address" class="text-xs font-semibold text-slate-300">Bitcoin address</label>
+                <span class="rounded-full border border-accent-500/30 bg-space-900 px-2 py-0.5 text-[9px] uppercase tracking-wider text-accent-300">saved locally</span>
+              </div>
+              <input
+                id="bc-address"
+                type="text"
+                x-model.trim="app.address"
+                @change="saveApp()"
+                placeholder="bc1q… or 1A1zP1eP…"
+                autocomplete="off" spellcheck="false"
+                aria-describedby="bc-address-hint"
+                class="w-full rounded-lg border border-accent-500/30 bg-space-900/80 px-3 py-2 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none transition focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40"
+              />
+              <p id="bc-address-hint" class="mt-1.5 text-[11px]" :class="app.address && !validAddress() ? 'text-red-400' : 'text-slate-500'">
+                <span x-show="!app.address || validAddress()">Miner & signer address — the only identity this app knows.</span>
+                <span x-show="app.address && !validAddress()" x-cloak>⚠️ This does not look like a Bitcoin address.</span>
+              </p>
+            </div>
+
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <label for="bc-privkey" class="text-xs font-semibold text-slate-300">Private key <span class="text-red-400" aria-hidden="true">🔑</span></label>
+                <span class="rounded-full border border-red-500/30 bg-red-950/40 px-2 py-0.5 text-[9px] uppercase tracking-wider text-red-300">never stored</span>
+              </div>
+              <input
+                id="bc-privkey"
+                x-ref="privkey"
+                type="password"
+                x-model.trim="privkey"
+                placeholder="WIF (K…/L…/5…) or 64 hex chars"
+                autocomplete="off" spellcheck="false"
+                aria-describedby="bc-privkey-hint"
+                class="w-full rounded-lg border border-red-500/30 bg-space-900/80 px-3 py-2 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none transition focus:border-red-400/70 focus:ring-1 focus:ring-red-400/40"
+              />
+              <p id="bc-privkey-hint" class="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>Kept in memory only — never saved to localStorage, wiped on reload.</span>
+                <button type="button" @click="privkey=''; $refs.privkey.focus()"
+                  class="shrink-0 rounded border border-space-700 px-1.5 py-0.5 text-[10px] text-slate-400 transition hover:border-red-400/60 hover:text-red-300 focus:outline-none focus:ring-2 focus:ring-red-400/40">Clear</button>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════ CRAFTER (tabs) ══════════════════ -->
+      <section aria-labelledby="crafter-heading" class="mt-8">
+        <h2 id="crafter-heading" class="sr-only">Transaction and block crafter</h2>
+
+        <!-- tabs -->
+        <div class="flex flex-col gap-2 sm:flex-row" role="group" aria-label="Choose what to craft">
+          <button
+            type="button"
+            @click="switchView('tx')"
+            :aria-pressed="view === 'tx'"
+            :class="view === 'tx' ? 'border-accent-400! bg-accent-500/15! text-accent-200!' : 'border-space-700 bg-space-800/50 text-slate-400 hover:border-accent-500/40'"
+            class="flex-1 rounded-xl border px-4 py-3 text-left text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-accent-400/60"
+          >
+            <span class="mr-2 text-lg" aria-hidden="true">🧾</span>Craft transaction
+            <span class="mt-0.5 block text-[10px] font-normal opacity-70">Sign &amp; push to your mempool</span>
+          </button>
+          <button
+            type="button"
+            @click="switchView('block')"
+            :aria-pressed="view === 'block'"
+            :class="view === 'block' ? 'border-accent-400! bg-accent-500/15! text-accent-200!' : 'border-space-700 bg-space-800/50 text-slate-400 hover:border-accent-500/40'"
+            class="flex-1 rounded-xl border px-4 py-3 text-left text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-accent-400/60"
+          >
+            <span class="mr-2 text-lg" aria-hidden="true">⛏️</span>Craft &amp; mine block
+            <span class="mt-0.5 block text-[10px] font-normal opacity-70">Coinbase → merkle → proof-of-work</span>
+          </button>
+        </div>
+
+        <!-- ══════════════════ TRANSACTION CRAFTER ══════════════════ -->
+        <div x-show="view === 'tx'" x-transition class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <!-- sign form -->
+          <div class="rounded-2xl border border-space-700 bg-space-900/70 p-5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">New transaction</h3>
+            <form @submit.prevent="craftTx()" class="mt-4 space-y-4">
+              <div>
+                <label for="bc-tx-to" class="text-xs font-semibold text-slate-400">Recipient address</label>
+                <input id="bc-tx-to" type="text" x-model.trim="txForm.to" placeholder="bc1q… or 1A1zP1eP…"
+                  autocomplete="off" spellcheck="false"
+                  class="mt-1 w-full rounded-lg border border-space-700 bg-space-800/70 px-3 py-2 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none transition focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="bc-tx-amount" class="text-xs font-semibold text-slate-400">Amount (BTC)</label>
+                  <input id="bc-tx-amount" type="number" min="0" step="0.00000001" x-model="txForm.amount" placeholder="0.00010000"
+                    class="mt-1 w-full rounded-lg border border-space-700 bg-space-800/70 px-3 py-2 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none transition focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40">
+                </div>
+                <div>
+                  <label for="bc-tx-fee" class="text-xs font-semibold text-slate-400">Fee (sats)</label>
+                  <input id="bc-tx-fee" type="number" min="0" step="1" x-model="txForm.fee" placeholder="500"
+                    class="mt-1 w-full rounded-lg border border-space-700 bg-space-800/70 px-3 py-2 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none transition focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40">
+                </div>
+              </div>
+              <button type="submit"
+                class="w-full rounded-lg bg-gradient-to-r from-accent-400 to-accent-600 px-5 py-2.5 font-bold text-space-950 transition hover:from-accent-500 hover:to-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+                ✍️ Sign &amp; add to mempool
+              </button>
+              <p class="text-[11px] leading-relaxed text-slate-500">
+                Signing produces the tx <b>txid</b> (double SHA-256) and an <b>opening scriptSig</b>
+                derived from your private key — the same job ECDSA does on real Bitcoin, simulated here.
+              </p>
+            </form>
+          </div>
+
+          <!-- mempool -->
+          <div class="rounded-2xl border border-space-700 bg-space-900/70 p-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Your mempool</h3>
+              <span class="rounded-full border border-accent-500/30 bg-space-800 px-2 py-0.5 font-mono text-[10px] text-accent-300" role="status" aria-live="polite"
+                x-text="mempool.length + ' tx · ' + fmtSats(mempoolFees()) + ' sats fees'"></span>
+            </div>
+            <p x-show="mempool.length === 0" class="mt-4 text-xs text-slate-500">
+              Empty mempool. Sign a transaction on the left — miners pick the highest-fee ones first!
+            </p>
+            <ul class="mt-3 space-y-2" role="list" aria-label="Transactions waiting in mempool">
+              <template x-for="(t, i) in mempool" :key="'mempool-' + t.txid">
+                <li class="rounded-lg border border-space-700 bg-space-800/50 p-3">
+                  <div class="flex items-center gap-2">
+                    <input type="checkbox" :id="'sel-' + i" x-model="t.sel" @change="saveApp()"
+                      class="h-4 w-4 shrink-0 accent-amber-500"
+                      :aria-label="'Include transaction ' + t.txid.slice(0, 10) + ' in next block'">
+                    <label :for="'sel-' + i" class="min-w-0 flex-1 cursor-pointer">
+                      <span class="block truncate font-mono text-[11px] text-slate-300" x-text="t.txid"></span>
+                      <span class="block text-[10px] text-slate-500">
+                        <span x-text="fmtSats(t.amount) + ' BTC → ' + t.to.slice(0, 10) + '…'"></span> ·
+                        fee <span class="text-emerald-300" x-text="fmtSats(t.fee)"></span> sats
+                      </span>
+                    </label>
+                    <button type="button" @click="removeTx(i)" aria-label="Remove transaction from mempool"
+                      class="px-1 text-sm text-slate-500 transition hover:text-red-400 focus:outline-none focus:ring-2 focus:ring-red-400/50">×</button>
+                  </div>
+                  <p class="mt-1.5 truncate border-t border-space-700 pt-1.5 font-mono text-[9px] text-slate-600" x-text="'scriptSig ' + t.sig.slice(0, 28) + '…'"></p>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ══════════════════ BLOCK CRAFTER / MINING SIM ══════════════════ -->
+        <div x-show="view === 'block'" x-transition class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.2fr]">
+          <!-- controls -->
+          <div class="rounded-2xl border border-space-700 bg-space-900/70 p-5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Block assembly</h3>
+
+            <div class="mt-4 rounded-lg border border-accent-500/25 bg-space-800/60 p-3">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500">Coinbase reward → miner</p>
+              <p class="mt-0.5 font-mono text-xs text-accent-300" x-text="(app.address || 'set your address above')"></p>
+              <p class="mt-1 text-[11px] text-slate-400">
+                50 BTC subsidy <span x-show="mempoolFees() > 0" class="text-emerald-300" x-text="'+ ' + fmtSats(mempoolFees()) + ' sats tx fees'"></span>
+              </p>
+            </div>
+
+            <div class="mt-4">
+              <div class="flex items-center justify-between">
+                <label for="bc-difficulty" class="text-xs font-semibold text-slate-400">Target difficulty</label>
+                <span class="font-mono text-xs text-accent-300" x-text="app.difficulty + ' leading zero' + (app.difficulty > 1 ? 's' : '')"></span>
+              </div>
+              <input id="bc-difficulty" type="range" min="1" max="5" step="1" x-model.number="app.difficulty" @change="saveApp()"
+                :disabled="mining"
+                aria-describedby="bc-difficulty-hint"
+                class="mt-2 w-full accent-amber-500 disabled:opacity-50">
+              <p id="bc-difficulty-hint" class="text-[11px] text-slate-500">
+                Expected hashes per block: <span class="font-mono text-slate-400" x-text="'~' + expectedAttempts().toLocaleString('en-US')"></span> — each extra zero is 16× harder. That's why real miners need ASICs!
+              </p>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button type="button" @click="craftBlock(false)" :disabled="mining"
+                class="rounded-lg bg-gradient-to-r from-accent-400 to-accent-600 px-4 py-2.5 text-sm font-bold text-space-950 transition hover:from-accent-500 hover:to-accent-600 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+                ⛏️ Mine with <span x-text="selectedCount()"></span>&nbsp;tx
+              </button>
+              <button type="button" @click="craftBlock(true)" :disabled="mining"
+                class="rounded-lg border border-accent-500/40 bg-space-800 px-4 py-2.5 text-sm font-bold text-accent-300 transition hover:border-accent-400 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+                ⛏️ Mine empty block
+              </button>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-500">An empty block holds only the coinbase — it happens on the real network too!</p>
+            <button type="button" x-show="mining" x-cloak @click="stopMining()"
+              class="mt-3 w-full rounded-lg border border-red-500/40 bg-red-950/40 px-4 py-2 text-sm font-bold text-red-300 transition hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-400/60">
+              ■ Stop mining
+            </button>
+          </div>
+
+          <!-- mining steps -->
+          <div class="rounded-2xl border border-space-700 bg-space-900/70 p-5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Mining steps</h3>
+            <ol class="mt-4 space-y-2" aria-label="Proof-of-work steps">
+              <template x-for="(s, i) in STEPS" :key="'step-' + i">
+                <li class="flex items-start gap-3 rounded-lg border p-3 transition"
+                  :class="phase === i ? 'border-accent-400/70 bg-accent-500/10' : (phase > i ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-space-700 bg-space-800/40')">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold"
+                    :class="phase > i ? 'bg-emerald-500 text-space-950' : (phase === i ? 'bg-accent-500 text-space-950 animate-btc' : 'bg-space-700 text-slate-400')"
+                    x-text="phase > i ? '✓' : (i + 1)" aria-hidden="true"></span>
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold" :class="phase >= i ? 'text-slate-200' : 'text-slate-500'" x-text="s.title"></span>
+                    <span class="mt-0.5 block text-[11px] leading-snug text-slate-500" x-text="s.desc"></span>
+                  </span>
+                </li>
+              </template>
+            </ol>
+
+            <!-- live proof-of-work console -->
+            <div x-show="phase >= 3" x-transition class="mt-4 rounded-lg border border-accent-500/25 bg-space-950/80 p-3 font-mono text-[11px]">
+              <div class="flex justify-between gap-2 text-slate-400">
+                <span>nonce</span><span class="text-accent-300" x-text="run.nonce.toLocaleString('en-US')"></span>
+              </div>
+              <div class="flex justify-between gap-2 text-slate-400">
+                <span>hashes tried</span><span class="text-accent-300" x-text="run.attempts.toLocaleString('en-US')"></span>
+              </div>
+              <div class="flex justify-between gap-2 text-slate-400">
+                <span>hashrate</span><span class="text-accent-300" x-text="(run.hashrate || 0) + ' H/s'"></span>
+              </div>
+              <p class="mt-2 truncate border-t border-space-700 pt-2 text-slate-500" aria-live="off">
+                <span class="text-slate-600">sha256(sha256(header|nonce)) =</span>
+                <span :class="phase === 5 ? 'text-emerald-300' : 'text-slate-300'" x-text="run.hash || '…'"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════ MY BLOCKCHAIN ══════════════════ -->
+      <section aria-labelledby="chain-heading" class="mt-8">
+        <div class="flex items-center justify-between">
+          <h2 id="chain-heading" class="font-display text-xl font-bold text-white">🔗 Your blockchain</h2>
+          <span class="text-[11px] text-slate-500" role="status" aria-live="polite" x-text="chain.length + ' block' + (chain.length === 1 ? '' : 's') + ' mined'"></span>
+        </div>
+        <p x-show="chain.length === 0" class="mt-3 text-xs text-slate-500">
+          No blocks yet. Head to the block crafter and win your first race against the target!
+        </p>
+        <div class="mt-4 overflow-x-auto pb-2">
+          <div class="flex min-w-max items-stretch gap-2" role="list" aria-label="Mined blocks">
+            <template x-for="(b, i) in chain" :key="'blk-' + b.hash">
+              <div role="listitem"
+                class="w-44 shrink-0 rounded-xl border border-accent-500/25 bg-gradient-to-b from-space-800/80 to-space-900/80 p-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-display text-sm font-bold text-accent-300" x-text="(b.height === 0 ? 'Genesis' : '#' + b.height)"></span>
+                  <span class="text-base" aria-hidden="true">⛏️</span>
+                </div>
+                <p class="mt-1 text-[10px] text-slate-500">
+                  <span x-text="b.txCount + ' tx'"></span> · nonce <span x-text="b.nonce.toLocaleString('en-US')"></span>
+                </p>
+                <p class="mt-0.5 text-[10px] text-emerald-300" x-text="'reward ' + fmtSats(b.reward + b.fees) + ' sats'"></p>
+                <p class="mt-1 truncate font-mono text-[9px] text-slate-600" x-text="b.hash"></p>
+              </div>
+            </template>
+          </div>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-600">Each block's <span class="font-mono">prevHash</span> points at the block before it — change one bit anywhere and every hash after it breaks. That's immutability.</p>
+      </section>
+
+      <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
+      <div x-data="mountComponent('donations', 'evias-donations', $el)">
+        <noscript>
+          <h2>Support us, please.</h2>
+          <p>Please, consider making a small donation.</p>
+          <a href="https://www.buymeacoffee.com/evias" target="_blank" class="w-full">
+            <img class="mx-auto" src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" />
+          </a>
+        </noscript>
+      </div>
+
+      <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
+        <p class="mb-2">
+          I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
+          If it's become part of your day, a coffee's worth of support keeps it alive. ☕
+        </p>
+        <p>
+          Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+        </p>
+        <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+      </footer>
+    </main>
+
+    <!-- global toast -->
+    <div x-show="message" x-transition.opacity
+      class="fixed inset-x-3 bottom-4 z-50 mx-auto max-w-2xl rounded-md px-4 py-3 text-center text-xs shadow-lg sm:inset-x-6"
+      :class="messageType === 'error' ? 'bg-red-900/90 text-red-200 ring-1 ring-red-500/40' : 'bg-slate-900/90 text-accent-300 ring-1 ring-accent-500/40'"
+      role="alert" aria-live="assertive" x-text="message"></div>
+  </div>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js BitcoinCraft Component for eVias Playhouse
+   *
+   * - x-data="bitcoinCraft()"
+   * - Bitcoin Block & Transaction Crafter (educational simulation).
+   *
+   * ⚠️ The private key NEVER touches localStorage — it lives in this
+   *    component's runtime state only and dies with the page.
+   **/
+  const BITCOINCRAFT_KEY = 'evias/playhouse/bitcoincraft/v1';
+
+  const BLOCK_SUBSIDY_SATS = 5000000000; // 50 BTC — satoshi-era subsidy
+  const TX_FORM_EMPTY = { to: '', amount: '', fee: '' };
+
+  // sha256 helpers (Web Crypto API)
+  async function sha256hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function dsha256(str) {
+    return sha256hex(await sha256hex(str)); // Bitcoin double-SHA256
+  }
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('bitcoinCraft', () => ({
+      // ── constants ─────────────────────────────────────────
+      STEPS: [
+        { title: 'Gather transactions & coinbase', desc: 'Selected mempool txs are packaged with a coinbase paying the block subsidy + fees to your address.' },
+        { title: 'Compute the merkle root', desc: 'Tx ids are pairwise double-hashed into a single 32-byte merkle root — one hash commits the whole block body.' },
+        { title: 'Assemble the block header', desc: 'version | prevHash | merkleRoot | timestamp | target. The header is all a miner hashes.' },
+        { title: 'Grind nonces (proof-of-work)', desc: 'Hash the header with an ever-growing nonce until the digest starts with enough zeros. Pure luck × brute force.' },
+        { title: 'Block found — broadcast!', desc: 'Your valid block extends the chain and earns the reward. Miners start on top of it.' },
+      ],
+
+      // ── persisted state ───────────────────────────────────
+      EMPTY: {
+        address: '',
+        mempool: [],   // [{txid, from, to, amount(sats), fee(sats), sig, sel}]
+        chain: [],     // [{height, hash, prevHash, merkleRoot, nonce, txCount, reward, fees, miner, ts, txids}]
+        difficulty: 3,
+        lastAt: null,
+      },
+      app: {},
+
+      // ── runtime state (NEVER persisted) ───────────────────
+      privkey: '',
+      txForm: Object.assign({}, TX_FORM_EMPTY),
+      view: 'tx',
+      message: '',
+      messageType: 'ok',
+      run: {
+        mining: false, phase: 0, header: '', merkle: '', prevHash: '',
+        nonce: 0, attempts: 0, hashrate: 0, hash: '',
+        txs: [], fees: 0, reward: BLOCK_SUBSIDY_SATS, height: 0,
+      },
+
+      // ── getters ───────────────────────────────────────────
+      get mempool() { return this.app.mempool || []; },
+      get chain() { return this.app.chain || []; },
+      get mining() { return this.run.mining; },
+      get phase() { return this.run.phase; },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+      },
+
+      // ── persistence (mirrors ShippingBox) ─────────────────
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(BITCOINCRAFT_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(BITCOINCRAFT_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // stop any mining run
+        this.run.mining = false;
+        this.run.phase = 0;
+
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.notify('App state cleared.', 'ok');
+      },
+
+      notify(msg, type, delay) {
+        this.message = msg;
+        this.messageType = type || 'ok';
+        setTimeout(() => this.message = '', delay || 6000);
+      },
+
+      // ── navigation ────────────────────────────────────────
+      switchView(v) {
+        this.view = v;
+        this.$nextTick(() => {
+          const el = document.getElementById('crafter-heading');
+          if (el) {
+            el.setAttribute('tabindex', '-1');
+            el.focus({ preventScroll: true });
+          }
+        });
+      },
+
+      // ── validation ────────────────────────────────────────
+      validAddress(addr) {
+        const a = (addr != null ? addr : this.app.address || '').trim();
+        return /^(bc1|tb1)[a-z0-9]{20,60}$/i.test(a)
+          || /^[13mn2][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a);
+      },
+
+      validPrivkey() {
+        const k = (this.privkey || '').trim();
+        // 64-char hex · uncompressed WIF (5H/5J/5K) · compressed WIF (K/L)
+        return /^[0-9a-fA-F]{64}$/.test(k)
+          || /^5[HJK][1-9A-HJ-NP-Za-km-z]{49}$/.test(k)
+          || /^[KL][1-9A-HJ-NP-Za-km-z]{51}$/.test(k);
+      },
+
+      // ── transaction crafting ──────────────────────────────
+      async craftTx() {
+        if (!this.validAddress()) {
+          this.notify('Enter a valid Bitcoin address in your wallet first — it signs the transaction.', 'error');
+          document.getElementById('bc-address')?.focus();
+          return;
+        }
+        if (!this.validPrivkey()) {
+          this.notify('Enter a valid private key (WIF or 64 hex chars) to sign. It is never stored.', 'error');
+          this.$refs.privkey.focus();
+          return;
+        }
+        if (!this.validAddress(this.txForm.to)) {
+          this.notify('Enter a valid recipient address.', 'error');
+          document.getElementById('bc-tx-to')?.focus();
+          return;
+        }        const amountSats = Math.round((parseFloat(this.txForm.amount) || 0) * 1e8);
+        if (!(amountSats > 0)) {
+          this.notify('Enter an amount greater than zero.', 'error');
+          document.getElementById('bc-tx-amount')?.focus();
+          return;
+        }
+
+        const base = {
+          from: this.app.address,
+          to: this.txForm.to,
+          amount: amountSats,
+          fee: Math.max(0, parseInt(this.txForm.fee, 10) || 0),
+          ts: Date.now(),
+        };
+
+        // txid = double-SHA256 of the tx body (simplified serialization)
+        const txid = await dsha256(JSON.stringify(base));
+        // opening scriptSig: derived from the secret key (simulated ECDSA)
+        const sig = await sha256hex(txid + '|' + this.privkey);
+
+        this.app.mempool.unshift(Object.assign({}, base, { txid, sig, sel: true }));
+        this.txForm = Object.assign({}, TX_FORM_EMPTY);
+        this.saveApp();
+
+        this.notify('🧾 Signed & added to mempool — txid ' + txid.slice(0, 12) + '…', 'ok');
+      },
+
+      removeTx(i) {
+        this.app.mempool.splice(i, 1);
+        this.saveApp();
+      },
+
+      mempoolFees() {
+        return this.mempool.reduce((a, t) => a + (t.fee || 0), 0);
+      },
+
+      selectedCount() {
+        return this.mempool.filter(t => t.sel).length;
+      },
+
+      // ── block crafting & mining simulation ────────────────
+      async merkleRoot(txids) {
+        if (!txids.length) return '0'.repeat(64);
+        let layer = txids.slice();
+        while (layer.length > 1) {
+          const next = [];
+          for (let i = 0; i < layer.length; i += 2) {
+            const a = layer[i];
+            const b = (i + 1 < layer.length) ? layer[i + 1] : layer[i]; // duplicate last (Bitcoin rule)
+            next.push(await dsha256(a + b));
+          }
+          layer = next;
+        }
+        return layer[0];
+      },
+
+      async craftBlock(onlyCoinbase) {
+        if (this.run.mining) return;
+        if (!this.validAddress()) {
+          this.notify('Enter a valid miner address in your wallet first — the coinbase pays it.', 'error');
+          document.getElementById('bc-address')?.focus();
+          return;
+        }
+
+        const txs = onlyCoinbase ? [] : this.mempool.filter(t => t.sel);
+        if (!onlyCoinbase && txs.length === 0) {
+          this.notify('No transactions selected — tick some in your mempool, or mine an empty block.', 'error');
+          this.switchView('tx');
+          return;
+        }
+
+        this.run.txs = txs;
+        this.run.fees = txs.reduce((a, t) => a + (t.fee || 0), 0);
+        this.run.reward = BLOCK_SUBSIDY_SATS;
+        this.run.height = this.chain.length;
+        this.run.prevHash = this.chain.length ? this.chain[0].hash : '0'.repeat(64);
+
+        // step 1 — gather transactions & coinbase
+        this.run.phase = 1;
+        await sleep(700);
+
+        // step 2 — merkle root
+        this.run.phase = 2;
+        this.run.merkle = await this.merkleRoot(txs.map(t => t.txid));
+        await sleep(700);
+
+        // step 3 — block header
+        this.run.phase = 3;
+        this.run.header = [
+          1,                          // version
+          this.run.prevHash,
+          this.run.merkle,
+          Math.floor(Date.now() / 1000),
+          this.app.difficulty,        // target = N leading zero hexes… simplified as zeros count
+        ].join('|');
+        this.run.nonce = 0;
+        this.run.attempts = 0;
+        this.run.hash = '';
+        await sleep(700);
+
+        // step 4 — proof-of-work
+        this.run.phase = 4;
+        this.run.mining = true;
+        this.mineLoop();
+      },
+
+      async mineLoop() {
+        const target = '0'.repeat(this.app.difficulty);
+        const batch = 250;
+
+        while (this.run.mining) {
+          const t0 = performance.now();
+          for (let i = 0; i < batch && this.run.mining; i++) {
+            this.run.nonce++;
+            const h = await dsha256(this.run.header + '|' + this.run.nonce);
+            this.run.hash = h;
+
+            if (h.startsWith(target)) {
+              this.finishBlock(h);
+              return;
+            }
+          }
+
+          this.run.attempts += batch;
+          const dt = (performance.now() - t0) / 1000;
+          this.run.hashrate = Math.max(1, Math.round(batch / dt));
+
+          // yield to the browser — keep the UI alive while grinding
+          await sleep(0);
+        }
+      },
+
+      stopMining() {
+        this.run.mining = false;
+        this.run.phase = 0;
+        this.notify('Mining stopped — the nonce race is over… for now.', 'ok');
+      },
+
+      finishBlock(hash) {
+        this.run.mining = false;
+        this.run.phase = 5;
+        this.run.hash = hash;
+
+        const block = {
+          height: this.run.height,
+          hash,
+          prevHash: this.run.prevHash,
+          merkleRoot: this.run.merkle,
+          nonce: this.run.nonce,
+          txCount: this.run.txs.length + 1, // + coinbase
+          reward: this.run.reward,
+          fees: this.run.fees,
+          miner: this.app.address,
+          ts: Date.now(),
+          txids: this.run.txs.map(t => t.txid),
+        };
+
+        this.app.chain.unshift(block);
+
+        // mined txs leave the mempool
+        const mined = new Set(block.txids);
+        this.app.mempool = this.mempool.filter(t => !mined.has(t.txid));
+
+        this.saveApp();
+        this.notify('⛏️ Block ' + (block.height === 0 ? '(Genesis)' : '#' + block.height)
+          + ' mined after ' + this.run.attempts.toLocaleString('en-US') + ' hashes — reward collected!', 'ok', 9000);
+      },
+
+      // ── helpers ───────────────────────────────────────────
+      expectedAttempts() {
+        return Math.pow(16, this.app.difficulty || 1);
+      },
+
+      fmtSats(sats) {
+        return ((sats || 0) / 1e8).toFixed(8).replace(/\.?0+$/, '') || '0';
+      },
+
+      async mountComponent(component, id, container) {
+        if (!component || !component.length || !/^[a-zA-Z0-9]*$/.test(component)) {
+          return ;
+        }
+
+        try {
+          const res = await fetch(`/api/v1/components/${component}`);
+          const tplHTML = await res.text();
+          const doc = new DOMParser().parseFromString(tplHTML, 'text/html');
+          const tpl = doc.getElementById(id);
+
+          const node = tpl.content.firstElementChild.cloneNode(true);
+          // Re-scope: the node must live inside the component.
+          container.appendChild(node);
+          Alpine.initTree(node);
+        }
+        catch {}
+      }
+    }));
+  });
+  </script>
+</body>
+</html>
