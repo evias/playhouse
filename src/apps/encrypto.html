@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encrypto - Free Encryption &amp; Decryption Toolbox</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#d65fa8">
+  <meta name="description" content="Encrypto is a free encryption & decryption toolbox featuring RSA, AES-GCM and ML-KEM (post-quantum). Encrypt any text live in your browser — keys never leave your device.">
+  <meta name="keywords" content="encryption, decryption, rsa, aes, aes-gcm, ml-kem, post-quantum, kyber, cryptography, online encryption toolbox">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Encrypto">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/encrypto">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/components.min.js"></script>
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Encrypto - Free Encryption &amp; Decryption Toolbox">
+  <meta property="og:title" content="Encrypto - Free Encryption &amp; Decryption Toolbox">
+  <meta property="og:description" content="Encrypto is a free encryption & decryption toolbox featuring RSA, AES-GCM and ML-KEM (post-quantum). Encrypt any text live in your browser — keys never leave your device.">
+  <meta property="og:url" content="https://play.evi.as/app/encrypto">
+  <meta property="og:image" content="https://play.evi.as/assets/images/encrypto-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Encrypto - Free Encryption &amp; Decryption Toolbox">
+  <meta name="twitter:description" content="Encrypto is a free encryption & decryption toolbox featuring RSA, AES-GCM and ML-KEM (post-quantum). Encrypt any text live in your browser — keys never leave your device.">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/encrypto-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Encrypto - Free Encryption & Decryption Toolbox",
+    "url": "https://play.evi.as/app/encrypto",
+    "description": "Encrypto is a free encryption & decryption toolbox featuring RSA, AES-GCM and ML-KEM (post-quantum). Encrypt any text live in your browser — keys never leave your device.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#d65fa855;border-radius:4px}
+  </style>
+</head>
+<body
+  x-data="encrypto()"
+  x-cloak
+  class="min-h-screen bg-space-950 font-sans text-slate-200 antialiased starfield"
+>
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-secondary-500 text-lg shadow-glow-pink">🔐</div>
+        <div>
+          <h1 class="font-display text-lg font-bold tracking-tight text-white">Encryp<span class="text-primary-300">to</span></h1>
+          <p class="text-xs text-primary-300">RSA · AES · ML-KEM — quantum-ready</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-slate-500">
+          <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5" title="Your assigned player ID">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+          <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+          <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800 hover:bg-ink-800/60 border border-sand-400/15! text-sand-300! transition">Reset</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8">
+    <!-- ══════════════════ INTRO / HERO ══════════════════ -->
+    <section class="rounded-2xl border border-primary-500/20! bg-space-900/70 p-8 shadow-card">
+      <div class="mx-auto max-w-2xl text-center">
+        <div class="mb-6 flex justify-center gap-4 text-4xl">
+          <span class="animate-float" style="animation-delay:0s">🔐</span>
+          <span class="animate-float" style="animation-delay:0.5s">🗝️</span>
+          <span class="animate-float" style="animation-delay:1s">🧬</span>
+          <span class="animate-float" style="animation-delay:1.5s">⚛️</span>
+        </div>
+        <h2 class="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Free Encryption &amp; Decryption Toolbox</h2>
+        <p class="mt-2 text-sm leading-relaxed text-slate-400">
+          From classical <span class="text-primary-300">RSA</span> to symmetric <span class="text-primary-300">AES-GCM</span>
+          and the post-quantum <span class="text-primary-300">ML-KEM</span> (FIPS 203, Kyber) — pick a cipher,
+          type your secret and watch it turn into base64 ciphertext, live. Everything runs
+          <b class="text-slate-300">in your browser</b>: keys and plaintext never leave this device.
+        </p>
+      </div>
+
+      <!-- ══════════════════ ALGORITHM + PARAMETERS ══════════════════ -->
+      <div class="mx-auto mt-6 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+          <label for="encrypto-algo" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">Algorithm</label>
+          <select
+            id="encrypto-algo"
+            x-model="app.algo"
+            @change="onAlgoChange()"
+            aria-describedby="encrypto-algo-hint"
+            class="w-full rounded-lg border border-primary-500/30 bg-space-800/70 px-3 py-2 text-sm text-slate-200 outline-none transition focus:border-primary-400/60 focus:ring-1 focus:ring-primary-400/40"
+          >
+            <option value="aes">AES-GCM 256 (symmetric)</option>
+            <option value="rsa">RSA-OAEP (asymmetric)</option>
+            <option value="mlkem">ML-KEM — post-quantum (FIPS 203)</option>
+          </select>
+          <p id="encrypto-algo-hint" class="mt-2 text-[11px] leading-snug text-slate-500" x-text="algoHint()"></p>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="encrypto-key" class="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span x-text="keyLabel()"></span>
+            <button
+              type="button"
+              @click="generateKey()"
+              class="rounded-md border border-primary-500/30 bg-space-800 px-2 py-1 text-[10px] font-bold normal-case tracking-normal text-primary-300 transition hover:border-primary-400/60 hover:text-white"
+            >✨ Generate</button>
+          </label>
+          <textarea
+            id="encrypto-key"
+            x-model="app.key"
+            rows="3"
+            spellcheck="false"
+            :placeholder="keyPlaceholder()"
+            class="w-full rounded-lg border border-primary-500/30 bg-space-800/70 px-3 py-2 font-mono text-xs text-slate-200 placeholder-slate-600 outline-none transition focus:border-primary-400/60 focus:ring-1 focus:ring-primary-400/40"
+          ></textarea>
+          <!-- ML-KEM only: decapsulation key (secret), auto-synced -->
+          <div x-show="app.algo === 'mlkem'" x-cloak class="mt-2">
+            <label for="encrypto-dk" class="mb-1 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <span>Decapsulation key (secret)
+                <span class="ml-1 rounded-full border border-secondary-500/30 bg-space-800 px-2 py-0.5 text-[9px] font-bold normal-case tracking-normal text-secondary-300">never stored</span>
+              </span>
+              <button
+                type="button"
+                @click="copyDk()"
+                :disabled="!dkField"
+                class="rounded-md border border-secondary-500/30 bg-space-800 px-2 py-1 text-[10px] font-bold normal-case tracking-normal text-secondary-300 transition hover:border-secondary-400/60 hover:text-white disabled:opacity-40"
+              >📋 Copy</button>
+            </label>
+            <textarea
+              id="encrypto-dk"
+              x-model="dkField"
+              rows="3"
+              spellcheck="false"
+              @input.debounce.300ms="dkInput()"
+              aria-label="ML-KEM decapsulation key (secret) — paste yours here or read the generated one"
+              aria-live="polite"
+              placeholder="— hit ✨ Generate and the secret key of the pair appears here, or paste your own —"
+              class="w-full rounded-lg border border-secondary-500/30 bg-space-900/80 px-3 py-2 font-mono text-xs text-secondary-200 placeholder-slate-600 outline-none transition focus:border-secondary-400/60 focus:ring-1 focus:ring-secondary-400/40"
+            ></textarea>
+            <p class="mt-1 flex items-center justify-between gap-2 text-[11px] leading-snug text-slate-500">
+              <span x-text="dkHint()"></span>
+              <span class="shrink-0 font-mono text-[10px]" :class="dkBytes() === 2400 ? 'text-emerald-400' : 'text-slate-500'" x-text="dkBytes() === null ? '' : dkBytes() + ' bytes' + (dkBytes() === 2400 ? ' ✓' : ' (need 2400)')"></span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════ MODE: encrypt / decrypt ══════════════════ -->
+      <div class="mx-auto mt-4 flex max-w-5xl justify-center" role="radiogroup" aria-label="Operation mode">
+        <div class="inline-flex rounded-full border border-primary-500/30 bg-space-800 p-1">
+          <button type="button" role="radio" :aria-checked="(mode === 'encrypt').toString()" tabindex="0"
+            @click="mode = 'encrypt'; encrypt()"
+            class="rounded-full px-4 py-1.5 text-xs font-semibold transition"
+            :class="mode === 'encrypt' ? 'bg-primary-500 text-white shadow-glow-pink' : 'text-slate-400 hover:text-white'">🔒 Encrypt</button>
+          <button type="button" role="radio" :aria-checked="(mode === 'decrypt').toString()" tabindex="0"
+            @click="mode = 'decrypt'; encrypt()"
+            class="rounded-full px-4 py-1.5 text-xs font-semibold transition"
+            :class="mode === 'decrypt' ? 'bg-secondary-500 text-white' : 'text-slate-400 hover:text-white'">🔓 Decrypt</button>
+        </div>
+      </div>
+
+      <!-- ══════════════════ INPUT / OUTPUT (side by side) ══════════════════ -->
+      <div class="mx-auto mt-6 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-2">
+        <!-- plaintext (left half) — main focus -->
+        <div>
+          <label for="encrypto-input" class="mb-2 flex items-center justify-between text-sm font-semibold text-slate-300">
+            <span x-text="mode === 'decrypt' ? 'Payload (base64)' : 'Plaintext'"> <span class="ml-1 text-[10px] font-normal uppercase tracking-wider text-primary-300">main focus</span></span>
+            <span class="font-mono text-xs text-slate-500" x-text="app.input.length + ' chars'"></span>
+          </label>
+          <textarea
+            id="encrypto-input"
+            x-ref="inputArea"
+            x-model="app.input"
+            rows="10"
+            :placeholder="mode === 'decrypt' ? 'Paste the base64 payload to decrypt…' : 'Type or paste your secret here — encryption happens live as you type.'"
+            aria-describedby="encrypto-input-hint"
+            class="h-56 w-full rounded-lg border border-primary-500/30 bg-space-800/70 px-4 py-3 font-mono text-sm text-slate-200 placeholder-slate-500 outline-none transition focus:border-primary-400/60 focus:ring-1 focus:ring-primary-400/40"
+          ></textarea>
+          <p id="encrypto-input-hint" class="mt-2 text-xs text-slate-500">Nothing is trimmed. Everything stays on this device.</p>
+        </div>
+
+        <!-- ciphertext (right half) -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <label for="encrypto-output" class="text-sm font-semibold text-slate-300">
+              <span x-text="mode === 'decrypt' ? 'Plaintext' : 'Ciphertext'">Ciphertext</span>
+              <span class="ml-2 rounded-full border border-primary-500/30 bg-space-800 px-2 py-0.5 font-mono text-[10px] text-primary-300" x-text="algoLabel()"></span>
+            </label>
+            <button
+              type="button"
+              @click="copyOutput()"
+              :disabled="!output"
+              class="rounded-md border border-primary-500/30 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-primary-400/60 hover:text-white disabled:opacity-40"
+            >
+              <span x-show="!copied">Copy</span>
+              <span x-show="copied" x-cloak class="text-emerald-400">Copied ✓</span>
+            </button>
+          </div>
+          <textarea
+            id="encrypto-output"
+            x-ref="outputArea"
+            rows="10"
+            readonly
+            tabindex="0"
+            aria-label="Encrypted output in base64"
+            aria-live="polite"
+            :placeholder="mode === 'decrypt' ? '— decrypted plaintext appears here —' : '— base64 ciphertext appears here —'"
+            class="h-56 w-full cursor-default rounded-lg border border-secondary-500/30 bg-space-900/80 px-4 py-3 break-all font-mono text-xs text-secondary-200 placeholder-slate-600 outline-none transition focus:border-secondary-400/60 focus:ring-1 focus:ring-secondary-400/40"
+            x-text="output"
+          ></textarea>
+          <p class="mt-2 text-xs text-slate-500">
+            <span class="font-mono" x-text="outputBytes"></span> bytes · base64 payload ready to share.
+          </p>
+        </div>
+      </div>
+
+      <!-- status / error -->
+      <div class="mx-auto mt-4 max-w-5xl">
+        <p role="status" aria-live="polite" x-show="message || error" x-cloak class="rounded-md px-3 py-2 text-xs"
+          :class="(error || messageType === 'error') ? 'bg-red-900/30 text-red-300' : 'bg-primary-900/30 text-primary-300'"
+          x-text="error || message"></p>
+      </div>
+
+      <!-- ══════════════════ FACTS ══════════════════ -->
+      <div class="mx-auto mt-8 max-w-5xl rounded-xl border border-space-700 bg-space-800/40 p-4">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Did you know?</h3>
+        <p class="text-sm leading-relaxed text-slate-400" x-text="fact"></p>
+        <button
+          type="button"
+          @click="nextFact()"
+          class="mt-3 rounded-md border border-primary-500/30 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-primary-400/60 hover:text-white"
+        >Another one →</button>
+      </div>
+
+      <p class="mt-3 text-center text-xs text-slate-500" x-text="'Encrypting as ' + $store.guest.userId + ' — your settings are saved on this device.'"></p>
+    </section>
+
+    <div x-data="mountComponent('donations', 'evias-donations', $el)">
+      <noscript>
+        <h2>Support us, please.</h2>
+        <p>Please, consider making a small donation.</p>
+
+        <!-- donate with buymeacoffee -->
+        <a
+          @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+          href="https://www.buymeacoffee.com/evias"
+          target="_blank"
+          class="w-full"
+        >
+          <img
+            class="mx-auto"
+            src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+          />
+        </a>
+      </noscript>
+    </div>
+
+    <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
+      <p class="mb-2">
+        I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
+        If it's become part of your day, a coffee's worth of support keeps it alive. ☕
+      </p>
+      <p>
+        Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+      </p>
+      <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+    </footer>
+  </main>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js Encrypto Component for eVias Playhouse
+   *
+   * - x-data="encrypto"
+   *
+   * Algorithms:
+   *  - AES-GCM 256: passphrase → PBKDF2-SHA256 (210k iters) → AES-GCM.
+   *    Payload format (base64): salt(16) || iv(12) || ciphertext.
+   *  - RSA-OAEP 2048/4096: public key (SPKI, base64) encrypts; the
+   *    private key of a generated pair is kept in-memory only.
+   *  - ML-KEM-768 (FIPS 203 / Kyber): real post-quantum KEM via
+   *    @noble/post-quantum (audited pure-JS ESM, loaded lazily from CDN
+   *    since WebCrypto does not expose ML-KEM yet). The encapsulation
+   *    key (public) seals payloads; the decapsulation key is kept
+   *    in-memory only.
+   *    Payload format (base64): kemCt(1088) || iv(12) || ciphertext.
+   **/
+  const ENCRYPTO_KEY = 'evias/playhouse/encrypto/v1';
+  document.addEventListener('alpine:init', () => {
+
+    const enc = new TextEncoder();
+    const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+    const unb64 = (str) => Uint8Array.from(atob(str.replace(/\s+/g, '')), c => c.charCodeAt(0));
+    const randomBytes = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return b; };
+
+    const concat = (...arrs) => {
+      const len = arrs.reduce((a, x) => a + x.length, 0);
+      const out = new Uint8Array(len);
+      let off = 0;
+      for (const a of arrs) { out.set(a, off); off += a.length; }
+      return out;
+    };
+
+    // AES-GCM with PBKDF2-derived key from passphrase + salt
+    async function aesSeal(passphrase, salt, plaintext) {
+      const base = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']
+      );
+      const iv = randomBytes(12);
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
+      return concat(salt, iv, ct);
+    }
+
+    // ── Real ML-KEM-768 (FIPS 203) via @noble/post-quantum ─────
+    // Pure-JS ESM library, lazily imported from a CDN on first use.
+    let mlkemMod = null;
+    async function getMlkem() {
+      if (!mlkemMod) {
+        mlkemMod = await import('/assets/ml-kem.mjs');
+      }
+      return mlkemMod;
+    }
+    const MLKEM_CT_LEN = 1088; // ML-KEM-768 ciphertext bytes (FIPS 203)
+    const MLKEM_EK_LEN = 1184; // ML-KEM-768 encapsulation (public) key bytes
+    const MLKEM_DK_LEN = 2400; // ML-KEM-768 decapsulation (secret) key bytes
+
+    // Seal: encapsulate against the public key, AES-GCM with shared secret.
+    async function mlkemSeal(ek, plaintext) {
+      const { ml_kem768 } = await getMlkem();
+      const { cipherText: kemCt, sharedSecret: ss } = ml_kem768.encapsulate(ek);
+      const key = await crypto.subtle.importKey('raw', ss, 'AES-GCM', false, ['encrypt']);
+      const iv = randomBytes(12);
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
+      return { payload: concat(kemCt, iv, ct), ss };
+    }
+
+    // Open: decapsulate with the secret key, then AES-GCM unseal.
+    async function mlkemOpen(dk, payload) {
+      const { ml_kem768 } = await getMlkem();
+      if (payload.length < MLKEM_CT_LEN + 12 + 16) throw new Error('payload too short');
+      const kemCt = payload.subarray(0, MLKEM_CT_LEN);
+      const iv = payload.subarray(MLKEM_CT_LEN, MLKEM_CT_LEN + 12);
+      const ct = payload.subarray(MLKEM_CT_LEN + 12);
+      const ss = ml_kem768.decapsulate(kemCt, dk); // noble API: (cipherText, secretKey)
+      const key = await crypto.subtle.importKey('raw', ss, 'AES-GCM', false, ['decrypt']);
+      return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct));
+    }
+
+    // AES-GCM unseal with PBKDF2-derived key (decrypt mode).
+    async function aesOpen(passphrase, payload) {
+      if (payload.length < 16 + 12 + 16) throw new Error('payload too short');
+      const salt = payload.subarray(0, 16);
+      const iv = payload.subarray(16, 28);
+      const ct = payload.subarray(28);
+      const base = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct));
+    }
+
+    // RSA-OAEP unseal with in-memory private key (decrypt mode).
+    async function rsaOpen(privateKey, payload) {
+      return new Uint8Array(await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, privateKey, payload));
+    }
+
+    const FACTS = [
+      "ML-KEM (FIPS 203), standardized by NIST in August 2024, is based on the CRYSTALS-Kyber lattice scheme — it's the first post-quantum key encapsulation mechanism.",
+      "RSA-2048 offers about 112 bits of security; a large enough quantum computer running Shor's algorithm could break it — ML-KEM is designed to resist quantum attacks.",
+      "AES-GCM is an authenticated mode: besides confidentiality, it detects if the ciphertext was tampered with during transport.",
+      "RSA encryption uses a public key anyone can have; only the private key holder can decrypt. It's the 'mailbox' model of cryptography.",
+      "The 12-byte nonce (IV) in AES-GCM must never be reused with the same key — reusing it can leak the plaintext.",
+      "PBKDF2 with 210,000 iterations slows down brute-force attacks on your passphrase by a factor of… 210,000.",
+      "Harvest-now-decrypt-later: attackers record encrypted traffic today hoping to decrypt it with future quantum computers — that's why post-quantum crypto matters already.",
+      "TLS 1.3 with X25519Kyber768 hybrid key exchange is already deployed by major browsers and CDNs since 2023.",
+    ];
+
+    Alpine.data('encrypto', () => ({
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        algo: 'aes',
+        key: '',
+        input: '',
+        factIndex: 0,
+        lastAt: null,
+      },
+      app: Object.assign({}, this.EMPTY),
+
+      // ── live state (not persisted) ────────────────────────
+      output: '',
+      outputBytes: 0,
+      error: '',
+      message: '',
+      messageType: 'ok',
+      copied: false,
+      mode: 'encrypt', // 'encrypt' | 'decrypt' (live state, not persisted)
+      dkField: '', // ML-KEM decapsulation key display (auto-synced)
+      rsaPrivate: null, // in-memory only, never persisted
+      mlkemPrivate: null, // ML-KEM decapsulation key, in-memory only
+      generatedEk: '', // public key of the pair generated in this session
+      dkTimer: null,
+      debounceTimer: null,
+      busy: false,
+
+      // ── getters ───────────────────────────────────────────
+      get fact() { return FACTS[this.app.factIndex % FACTS.length]; },
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+
+        // focus the plaintext area — encryption is the main event
+        this.$nextTick(() => this.$refs.inputArea.focus());
+
+        // live encryption while typing (debounced)
+        this.$watch('app.input', () => {
+          clearTimeout(this.debounceTimer);
+          this.debounceTimer = setTimeout(() => this.encrypt(), 150);
+        });
+        this.$watch('app.key', () => {
+          clearTimeout(this.debounceTimer);
+          this.debounceTimer = setTimeout(() => this.encrypt(), 150);
+          // ML-KEM: re-verify the encapsulation key against the session
+          // secret and sync the decapsulation key field.
+          clearTimeout(this.dkTimer);
+          this.dkTimer = setTimeout(() => this.syncDk(), 200);
+        });
+      },
+
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+        // use Donations component
+        this.$store.donations.load({ after: -1 });
+
+        // custom app state
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(ENCRYPTO_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          app.algo = 'aes';
+          app.key = '';
+          app.input = '';
+          app.factIndex = 0;
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(ENCRYPTO_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.output = '';
+        this.outputBytes = 0;
+        this.error = '';
+        this.rsaPrivate = null;
+        this.mlkemPrivate = null;
+        this.generatedEk = '';
+        this.dkField = '';
+        this.mode = 'encrypt';
+
+        this.$nextTick(() => this.$refs.inputArea.focus());
+      },
+
+      notify(msg, type, delay) {
+        this.message = msg;
+        this.messageType = type || 'ok';
+        setTimeout(() => this.message = '', delay || 6000);
+      },
+
+      onAlgoChange() {
+        this.saveApp();
+        if (this.app.algo === 'mlkem') this.syncDk();
+        this.encrypt();
+      },
+
+      // ── ML-KEM decapsulation key display ──────────────────
+      // Simple: when a pair was generated in this session, show the
+      // secret. If the user swaps in another public key, clear it —
+      // we don't own that pair's secret.
+      syncDk() {
+        if (this.app.algo !== 'mlkem' || !this.mlkemPrivate || !this.app.key) {
+          if (!this.dkField) return; // keep user-pasted key
+          this.dkField = '';
+          return;
+        }
+        // Only overwrite when the generated pair owns the key field;
+        // never clobber a key the user pasted into this field.
+        if (this.app.key === this.generatedEk) this.dkField = b64(this.mlkemPrivate);
+      },
+
+      // Adopt a pasted decapsulation key as the session secret
+      dkInput() {
+        if (this.app.algo !== 'mlkem') return;
+        const v = (this.dkField || '').trim();
+        if (!v) { this.mlkemPrivate = null; this.generatedEk = ''; return; }
+        try {
+          const dk = unb64(v);
+          if (dk.length !== MLKEM_DK_LEN) {
+            this.notify(`That doesn't look like an ML-KEM-768 decapsulation key (expected ${MLKEM_DK_LEN} bytes, got ${dk.length}).`, 'error');
+            return;
+          }
+          this.mlkemPrivate = dk;
+          this.generatedEk = ''; // pasted secret — not from a generated pair
+          this.notify('🔑 Decapsulation key accepted — you can now decrypt payloads sealed for this pair (switch to 🔓 Decrypt).', 'ok', 8000);
+        }
+        catch (e) {
+          this.notify('Invalid base64 in the decapsulation key field.', 'error');
+        }
+      },
+
+      dkBytes() {
+        const v = (this.dkField || '').replace(/\s+/g, '');
+        if (!v) return null;
+        try { return atob(v).length; } catch (e) { return null; }
+      },
+
+      dkHint() {
+        if (this.dkField) return 'The secret key of the pair above — or your own pasted key. Copy & keep it safe; it is never stored.';
+        return 'Hit ✨ Generate — the secret key appears here. You can also paste a saved decapsulation key.';
+      },
+
+      async copyDk() {
+        if (!this.dkField) return;
+        try {
+          await navigator.clipboard.writeText(this.dkField);
+          this.notify('🔑 Decapsulation key copied to clipboard. Keep it safe — it is never stored.', 'ok', 8000);
+        }
+        catch (e) {
+          this.notify('Could not copy: ' + (e && e.message ? e.message : e), 'error');
+        }
+      },
+
+      algoLabel() {
+        return { aes: 'AES-GCM-256', rsa: 'RSA-OAEP', mlkem: 'ML-KEM-768' }[this.app.algo] || this.app.algo;
+      },
+
+      algoHint() {
+        return {
+          aes: 'Symmetric: your passphrase derives the key via PBKDF2 (210k iterations). Same passphrase decrypts.',
+          rsa: 'Asymmetric: paste a public key (SPKI, base64) to encrypt, or a private key (PKCS#8, base64) to decrypt. Generate a pair if you have none.',
+          mlkem: 'Post-quantum KEM (FIPS 203, Kyber): a real ML-KEM-768 key pair seals the payload with the encapsulated shared secret + AES-GCM. Decrypt with the decapsulation key (secret).',
+        }[this.app.algo] || '';
+      },
+
+      keyLabel() {
+        return { aes: 'Passphrase', rsa: 'Public key (SPKI · base64)', mlkem: 'Encapsulation key (public · base64)' }[this.app.algo] || 'Key';
+      },
+
+      keyPlaceholder() {
+        return {
+          aes: 'Type a passphrase, or hit Generate for a random one…',
+          rsa: 'Paste an RSA public key (base64 SPKI), or hit Generate…',
+          mlkem: 'Paste an encapsulation key (base64, 1184 bytes), or hit Generate…',
+        }[this.app.algo] || '';
+      },
+
+      nextFact() {
+        this.app.factIndex = (this.app.factIndex + 1) % FACTS.length;
+        this.saveApp();
+      },
+
+      // ── key generation ────────────────────────────────────
+      async generateKey() {
+        try {
+          if (this.app.algo === 'aes') {
+            // 32-char random passphrase, URL-safe alphabet
+            const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+            const bytes = randomBytes(32);
+            this.app.key = [...bytes].map(b => alphabet[b % alphabet.length]).join('');
+          }
+          else if (this.app.algo === 'rsa') {
+            this.busy = true;
+            this.notify('Generating RSA key pair…', 'ok', 30000);
+            const pair = await crypto.subtle.generateKey(
+              { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: 'SHA-256' },
+              true, ['encrypt', 'decrypt']
+            );
+            const spki = new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey));
+            this.app.key = b64(spki);
+            this.rsaPrivate = pair.privateKey; // in-memory only
+            this.message = '';
+            // Offer the PKCS#8 private key so the user can decrypt later
+            // (after reload / in another session) by pasting it back.
+            const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey));
+            this.notify(`RSA-2048 key pair generated. Save the private key below — it is NOT stored and cannot be recovered: ${b64(pkcs8)}`, 'ok', 30000);
+          }
+          else if (this.app.algo === 'mlkem') {
+            this.busy = true;
+            this.notify('Generating ML-KEM-768 key pair…', 'ok', 30000);
+            const { ml_kem768 } = await getMlkem();
+            const kp = ml_kem768.keygen();
+            this.app.key = b64(kp.publicKey); // encapsulation key (public)
+            this.mlkemPrivate = kp.secretKey; // decapsulation key, in-memory only
+            this.generatedEk = this.app.key; // the public key we own
+            this.message = '';
+            this.notify('ML-KEM-768 key pair generated (FIPS 203). The secret key is shown below — copy & keep it safe, it is never stored.', 'ok', 12000);
+            this.syncDk();
+          }
+          this.saveApp();
+          this.encrypt();
+        }
+        catch (e) {
+          this.notify('Key generation failed: ' + (e && e.message ? e.message : e), 'error');
+        }
+        finally { this.busy = false; }
+      },
+
+      // ── live encryption ───────────────────────────────────
+      async encrypt() {
+        this.error = '';
+        this.output = '';
+        this.outputBytes = 0;
+
+        if (this.mode === 'decrypt') return this.decrypt();
+
+        const plaintext = enc.encode(this.app.input);
+        if (!plaintext.length) return;
+
+        try {
+          let payload;
+          if (this.app.algo === 'aes') {
+            if (!this.app.key) {
+              this.error = 'Enter a passphrase or hit ✨ Generate first.';
+              return;
+            }
+            payload = await aesSeal(this.app.key, randomBytes(16), plaintext);
+          }
+          else if (this.app.algo === 'rsa') {
+            if (!this.app.key) {
+              this.error = 'Generate an RSA key pair or paste a public key (SPKI, base64) first.';
+              return;
+            }
+            let publicKey = this.rsaPrivate ? null : null;
+            try {
+              publicKey = await crypto.subtle.importKey(
+                'spki', unb64(this.app.key),
+                { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']
+              );
+            }
+            catch (e) {
+              this.error = 'Invalid public key — expected base64 SPKI. Hit ✨ Generate to create a pair.';
+              return;
+            }
+            payload = new Uint8Array(await crypto.subtle.encrypt(
+              { name: 'RSA-OAEP' }, publicKey, plaintext
+            ));
+          }
+          else if (this.app.algo === 'mlkem') {
+            if (!this.app.key) {
+              this.error = 'Generate an ML-KEM key pair or paste an encapsulation key (base64) first.';
+              return;
+            }
+            let ek;
+            try { ek = unb64(this.app.key); }
+            catch (e) { this.error = 'Encapsulation key must be valid base64.'; return; }
+            if (ek.length !== MLKEM_EK_LEN) {
+              this.error = `Encapsulation key must be ${MLKEM_EK_LEN} bytes for ML-KEM-768 (got ${ek.length}). Hit ✨ Generate to create a pair.`;
+              return;
+            }
+            const sealed = await mlkemSeal(ek, plaintext);
+            payload = sealed.payload;
+          }
+          else {
+            this.error = 'Unknown algorithm.';
+            return;
+          }
+
+          this.output = b64(payload);
+          this.outputBytes = payload.length;
+        }
+        catch (e) {
+          this.error = 'Encryption failed: ' + (e && e.message ? e.message : e);
+        }
+      },
+
+      // ── live decryption (base64 payload in) ───────────────
+      async decrypt() {
+        const input = this.app.input.trim();
+        if (!input) return;
+        try {
+          const payload = unb64(input);
+          let plain;
+          if (this.app.algo === 'aes') {
+            if (!this.app.key) { this.error = 'Enter the passphrase used for encryption.'; return; }
+            plain = await aesOpen(this.app.key, payload);
+          }
+          else if (this.app.algo === 'rsa') {
+            // Accept a pasted PKCS#8 private key (base64) in the key field,
+            // so decryption works across sessions/reloads.
+            if (!this.rsaPrivate && this.app.key) {
+              try {
+                this.rsaPrivate = await crypto.subtle.importKey(
+                  'pkcs8', unb64(this.app.key),
+                  { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']
+                );
+              } catch (e) { /* not a private key — fall through to error */ }
+            }
+            if (!this.rsaPrivate) { this.error = 'Decryption needs the private key — paste it (base64 PKCS#8) in the key field, or generate a pair in this session (✨ Generate).'; return; }
+            plain = await rsaOpen(this.rsaPrivate, payload);
+          }
+          else if (this.app.algo === 'mlkem') {
+            // Accept a pasted decapsulation key (base64, 2400 bytes for
+            // ML-KEM-768) in the key field, so decryption works across
+            // sessions/reloads.
+            if (!this.mlkemPrivate && this.app.key) {
+              try {
+                const dk = unb64(this.app.key);
+                if (dk.length === MLKEM_DK_LEN) this.mlkemPrivate = dk;
+              } catch (e) { /* not valid base64 — fall through to error */ }
+            }
+            // A valid dk may live in the key field, the dk field, or the
+            // session secret — scan all, prefer a correctly-sized one.
+            let dk = this.mlkemPrivate && this.mlkemPrivate.length === MLKEM_DK_LEN ? this.mlkemPrivate : null;
+            if (!dk) {
+              for (const c of [this.dkField, this.app.key]) {
+                if (!c) continue;
+                try {
+                  const b = unb64(c);
+                  if (b.length === MLKEM_DK_LEN) { dk = b; break; }
+                } catch (e) {}
+              }
+            }
+            if (!dk) {
+              const probe = this.dkField || this.app.key;
+              let what = null;
+              if (probe) {
+                try {
+                  const b = unb64(probe);
+                  what = b.length === MLKEM_EK_LEN
+                    ? 'an encapsulation key (public) — the public key cannot decrypt, paste the decapsulation key (secret) instead'
+                    : b.length === 1088
+                      ? 'a KEM ciphertext (part of a payload), not a key — paste the decapsulation key (secret, 2400 bytes) instead'
+                      : `something else (${b.length} bytes)`;
+                } catch (e) { what = 'not valid base64'; }
+              }
+              this.error = what
+                ? `The key provided is ${what}. Expected: decapsulation key, base64 of 2400 bytes.`
+                : `Decryption needs the decapsulation key (secret) — paste it (base64, ${MLKEM_DK_LEN} bytes) in either key field, or generate a pair in this session (✨ Generate). Note: the encapsulation key (public) cannot decrypt.`;
+              return;
+            }
+            this.mlkemPrivate = dk;
+            plain = await mlkemOpen(this.mlkemPrivate, payload);
+          }
+          else { this.error = 'Unknown algorithm.'; return; }
+          this.output = new TextDecoder().decode(plain);
+          this.outputBytes = plain.length;
+        }
+        catch (e) {
+          this.error = 'Decryption failed: wrong key or corrupted payload. ' + (e && e.message ? e.message : e);
+        }
+      },
+
+      // ── copy → donations (same as SHAMate) ────────────────
+      async copyOutput() {
+        if (!this.output) return;
+        try {
+          await navigator.clipboard.writeText(this.output);
+          this.copied = true;
+          setTimeout(() => this.$store.donations.openDonations("Encrypto"), 1500);
+        }
+        catch (error) {}
+        finally {
+          setTimeout(() => this.copied = false, 3000);
+        }
+      },
+
+      async mountComponent(component, id, container) {
+        if (!component || !component.length || !/^[a-zA-Z0-9]*$/.test(component)) {
+          return ;
+        }
+
+        try {
+          const res = await fetch(`/api/v1/components/${component}`);
+          const tplHTML = await res.text();
+          const doc = new DOMParser().parseFromString(tplHTML, 'text/html');
+          const tpl = doc.getElementById(id);
+
+          const node = tpl.content.firstElementChild.cloneNode(true);
+          // Re-scope: the node must live inside the component.
+          container.appendChild(node);
+          Alpine.initTree(node);
+        }
+        catch {}
+      }
+    }));
+  });
+  </script>
+</body>
+</html>
+</arg_value></tool_call><tool_call>tool_exec<arg_key>name</arg_key><arg_value>replace_file_content</arg_value><arg_key>arguments</arg_key><arg_value>{
