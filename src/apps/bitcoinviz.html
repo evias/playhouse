@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BitcoinViz - Block, Transaction & Account Visualizer</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#d65fa8">
+  <meta name="description" content="BitcoinViz lets you explore the Bitcoin blockchain: visualize blocks, transactions and UTXOs, follow addresses and watch the network live — straight from your selected Bitcoin node.">
+  <meta name="keywords" content="bitcoin explorer, block visualizer, transaction visualizer, utxo explorer, bitcoin address tracker, mempool viewer, blockchain explorer">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BitcoinViz">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/bitcoinviz">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/components.min.js"></script>
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BitcoinViz - Block, Transaction & Account Visualizer">
+  <meta property="og:title" content="BitcoinViz - Block, Transaction & Account Visualizer">
+  <meta property="og:description" content="Explore the Bitcoin blockchain: visualize blocks, transactions and UTXOs, follow addresses and watch the network live.">
+  <meta property="og:url" content="https://play.evi.as/app/bitcoinviz">
+  <meta property="og:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BitcoinViz - Block, Transaction & Account Visualizer">
+  <meta name="twitter:description" content="Explore the Bitcoin blockchain: visualize blocks, transactions and UTXOs, follow addresses and watch the network live.">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/playhouse-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "BitcoinViz - Block, Transaction & Account Visualizer",
+    "url": "https://play.evi.as/app/bitcoinviz",
+    "description": "BitcoinViz lets you explore the Bitcoin blockchain: visualize blocks, transactions and UTXOs, follow addresses and watch the network live.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#f7931a55;border-radius:4px}
+    .btc-glow { box-shadow: 0 0 24px rgba(247, 147, 26, .25); }
+    /* keep section subtitle visible when scrollIntoView targets a section */
+    section[id], section[aria-labelledby] { scroll-margin-top: 5rem; }
+    @keyframes btcpulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+    .animate-btc { animation: btcpulse 2.4s ease-in-out infinite; }
+    /* creative block-chain ribbon */
+    .chain-track { background: repeating-linear-gradient(90deg, rgba(247,147,26,.35) 0 6px, transparent 6px 14px); }
+  </style>
+</head>
+<body
+  x-data="bitcoinViz()"
+  x-cloak
+  class="bg-space-950 text-slate-200 font-sans antialiased starfield"
+>
+  <div class="flex min-h-screen flex-col">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-accent-400 to-accent-600 text-lg btc-glow">₿</div>
+          <div>
+            <h1 class="font-display text-lg font-bold tracking-tight text-white">Bitcoin<span class="text-accent-400">Viz</span></h1>
+            <p class="text-xs text-primary-300">Blocks · Transactions · Accounts</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden text-sm text-slate-500 sm:block">
+            <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+          </div>
+          <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+            <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+            <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800! hover:bg-ink-800/60! hover:cursor-pointer border border-sand-400/15! text-sand-300! transition">Reset</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <!-- ══════════════════ EXPLORER / SEARCH ══════════════════ -->
+      <section aria-labelledby="viz-heading" class="rounded-2xl border border-accent-500/20! bg-space-900/70 p-6 shadow-card sm:p-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="mb-4 flex justify-center gap-3 text-4xl">
+            <span class="animate-float" style="animation-delay:0s">⛏️</span>
+            <span class="animate-float" style="animation-delay:.6s">₿</span>
+            <span class="animate-float" style="animation-delay:1.2s">🔗</span>
+          </div>
+          <h2 id="viz-heading" class="font-display text-2xl font-bold text-white">Explore the Bitcoin blockchain</h2>
+          <p class="mt-2 text-sm text-slate-400">Paste a <b>block hash</b>, <b>transaction id</b> or <b>address</b> — BitcoinViz detects the type and draws it for you. Or just watch the network live below.</p>
+        </div>
+
+        <!-- search form -->
+        <form class="mx-auto mt-6 flex max-w-2xl flex-col gap-2 sm:flex-row" @submit.prevent="explore()" role="search">
+          <label for="viz-query" class="sr-only">Block hash, transaction id or Bitcoin address</label>
+          <input
+            id="viz-query"
+            type="text"
+            x-model.trim="app.query"
+            placeholder="e.g. 00000000000000000002a7… or bc1q…"
+            aria-describedby="viz-hint"
+            class="w-full rounded-lg border border-accent-500/30 bg-space-800/70 px-3 py-2 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none transition focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40"
+          />
+          <button
+            type="submit"
+            :disabled="busy"
+            class="rounded-lg bg-gradient-to-r from-accent-400 to-accent-600 px-5 py-2 font-bold text-space-950 transition hover:from-accent-500 hover:to-accent-600 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent-400/60"
+          >
+            <span x-show="!busy">🔍 Visualize</span>
+            <span x-show="busy" class="animate-btc">⛏️ Mining…</span>
+          </button>
+        </form>
+        <p id="viz-hint" class="mt-2 text-center text-[11px] text-slate-500">Tip: try Satoshi's address <button type="button" class="font-mono text-accent-300 hover:underline" @click="app.query='1A1zP1eP5QGefi2qPT7Ghr7xNfBgSBPVi'; explore()">1A1zP1eP5QGefi2qPT7Ghr7xNfBgSBPVi</button></p>
+
+        <!-- node configuration box (like Nevera's AI settings) -->
+        <details class="mx-auto mt-6 max-w-2xl rounded-xl border border-space-700 bg-space-800/40 p-4">
+          <summary class="cursor-pointer text-sm font-semibold text-slate-300 focus:outline-none focus:ring-2 focus:ring-accent-400/60">⚙️ Bitcoin node settings</summary>
+          <div class="mt-4 space-y-3">
+            <div>
+              <label for="viz-node" class="text-xs text-slate-400">Bitcoin node (Esplora REST API)</label>
+              <select
+                id="viz-node"
+                x-model="app.node"
+                @change="saveApp(); pingNode()"
+                class="mt-1 w-full rounded-md border border-space-700 bg-space-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40"
+              >
+                <template x-for="n in NODES" :key="n.url">
+                  <option :value="n.url" x-text="n.name" :selected="n.url === app.node"></option>
+                </template>
+              </select>
+              <p class="mt-1 text-[11px] text-slate-500" role="status" aria-live="polite">
+                <span x-show="nodeStatus === 'ok'" class="text-emerald-400">● Node reachable</span>
+                <span x-show="nodeStatus === 'fail'" class="text-red-400">● Node unreachable — pick another one</span>
+                <span x-show="nodeStatus === 'checking'" class="text-slate-500 animate-btc">● Checking node…</span>
+              </p>
+            </div>
+            <p class="text-[11px] text-slate-500">Bitcoin is decentralized: public nodes come and go. If one fails, simply select another — no restart needed.</p>
+          </div>
+        </details>
+
+        <!-- runtime error log (hidden by default) -->
+        <p id="viz-error-log" class="mx-auto mt-4 hidden max-w-2xl rounded-md bg-red-900/40 px-3 py-2 text-center text-xs text-red-300" role="alert"></p>
+      </section>
+
+      <!-- ══════════════════ BLOCK VIEW ══════════════════ -->
+      <section x-show="view === 'block' && block" x-transition aria-labelledby="block-heading" class="mt-8">
+        <template x-if="block">
+          <div>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h3 id="block-heading" class="font-display text-xl font-bold text-white">⛏️ Block <span class="text-accent-400" x-text="'#' + block.height"></span></h3>
+                <p class="mt-1 break-all font-mono text-[11px] text-slate-500" x-text="block.id"></p>
+              </div>
+              <button @click="goHome()" class="self-start rounded-md border border-space-700 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60">← New search</button>
+            </div>
+
+            <!-- block stats -->
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Transactions</p>
+                <p class="font-display text-lg font-bold text-accent-300" x-text="block.tx_count"></p>
+              </div>
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Size</p>
+                <p class="font-display text-lg font-bold text-slate-200"><span x-text="fmt(block.size)"></span> <span class="text-xs text-slate-500">B</span></p>
+              </div>
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Fee span</p>
+                <p class="font-display text-lg font-bold text-emerald-300" x-text="(block.fee_span ? block.fee_span[0] + '–' + block.fee_span[1] : '—')"></p>
+              </div>
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Timestamp</p>
+                <p class="font-display text-lg font-bold text-slate-200" x-text="new Date(block.timestamp * 1000).toLocaleString()"></p>
+              </div>
+            </div>
+
+            <!-- transactions inside the block -->
+            <h4 class="mt-6 text-sm font-bold uppercase tracking-wide text-slate-300">Transactions in this block</h4>
+            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="list">
+              <template x-for="(t, i) in blockTxes" :key="'btx-' + i + '-' + t.txid">
+                <button
+                  role="listitem"
+                  @click="openTx(t.txid)"
+                  class="group flex items-center gap-2 rounded-lg border border-space-700 bg-space-800/50 p-3 text-left transition hover:border-accent-400 hover:bg-space-800 focus:outline-none focus:ring-2 focus:ring-accent-400/60"
+                  :aria-label="'Open transaction ' + t.txid"
+                >
+                  <span class="text-lg" aria-hidden="true">🧾</span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate font-mono text-xs text-slate-300 group-hover:text-accent-300" x-text="t.txid"></span>
+                    <span class="block text-[10px] text-slate-500">
+                      <span x-text="(t.vin || []).length + ' in → ' + (t.vout || []).length + ' out'"></span> ·
+                      <span x-text="fmtSats(sumOut(t)) + ' BTC'"></span>
+                    </span>
+                  </span>
+                  <span class="text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-accent-400" aria-hidden="true">→</span>
+                </button>
+              </template>
+            </div>
+            <p x-show="block.tx_count > blockTxes.length" class="mt-2 text-center text-[11px] text-slate-500" x-text="'Showing first ' + blockTxes.length + ' of ' + block.tx_count + ' transactions.'"></p>
+          </div>
+        </template>
+      </section>
+
+      <!-- ══════════════════ TRANSACTION VIEW (UTXOs) ══════════════════ -->
+      <section x-show="view === 'tx' && tx" x-transition aria-labelledby="tx-heading" class="mt-8">
+        <template x-if="tx">
+          <div>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h3 id="tx-heading" class="font-display text-xl font-bold text-white">🧾 Transaction</h3>
+                <p class="mt-1 break-all font-mono text-[11px] text-slate-500" x-text="tx.txid"></p>
+              </div>
+              <button @click="goHome()" class="self-start rounded-md border border-space-700 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60">← New search</button>
+            </div>
+
+            <p class="mt-2 text-xs text-slate-400">
+              Status: <span :class="tx.status && tx.status.confirmed ? 'text-emerald-300' : 'text-amber-300'" x-text="tx.status && tx.status.confirmed ? 'confirmed in block #' + (tx.status.block_height || '?') : 'unconfirmed (mempool)'"></span>
+              · Fee: <span class="text-accent-300" x-text="tx.fee != null ? fmtSats(tx.fee) + ' sats' : '—'"></span>
+            </p>
+
+            <p x-show="txDetailsUnavailable" class="mt-2 rounded-md bg-amber-900/40 px-3 py-2 text-xs text-amber-300" role="status">
+              ⚠️ Full inputs/outputs for this transaction are not available on the selected node (it may be pruned or unconfirmed). Showing what we have.
+            </p>
+
+            <!-- UTXO flow diagram: inputs → outputs -->
+            <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+              <!-- inputs (spent UTXOs) -->
+              <div aria-label="Transaction inputs">
+                <h4 class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-300">Inputs (spent UTXOs) <span class="text-slate-500" x-text="'(' + tx.vin.length + ')'"></span></h4>
+                <div class="space-y-2">
+                  <template x-for="(vin, i) in tx.vin" :key="'in-' + i">
+                    <div class="rounded-lg border border-sky-500/30 bg-sky-500/5 p-3">
+                      <p x-show="vin.is_coinbase" class="text-xs text-amber-300">⛏️ Coinbase — newly minted block reward</p>
+                      <div x-show="!vin.is_coinbase">
+                        <button type="button" @click="vin.prevout && vin.prevout.scriptpubkey_address && openAddr(vin.prevout.scriptpubkey_address)" class="block w-full truncate text-left font-mono text-[11px] text-sky-300 hover:underline focus:outline-none focus:ring-2 focus:ring-sky-400/60" x-text="(vin.prevout && vin.prevout.scriptpubkey_address) ? vin.prevout.scriptpubkey_address : ((vin.txid || '?') + ':' + (vin.vout != null ? vin.vout : '?'))" :aria-label="'Open address ' + ((vin.prevout && vin.prevout.scriptpubkey_address) || '')"></button>
+                        <p class="mt-0.5 text-[11px] text-slate-400"><span x-text="vin.prevout && vin.prevout.value ? fmtSats(vin.prevout.value) + ' sats' : ''"></span></p>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+
+              <!-- flow arrow -->
+              <div class="flex items-center justify-center text-accent-400 lg:flex-col" aria-hidden="true">
+                <span class="chain-track hidden h-px w-10 lg:block"></span>
+                <span class="text-2xl lg:my-1">⚡</span>
+                <span class="chain-track hidden h-px w-10 lg:block"></span>
+              </div>
+
+              <!-- outputs (new UTXOs) -->
+              <div aria-label="Transaction outputs">
+                <h4 class="mb-2 text-xs font-bold uppercase tracking-wider text-emerald-300">Outputs (new UTXOs) <span class="text-slate-500" x-text="'(' + tx.vout.length + ')'"></span></h4>
+                <div class="space-y-2">
+                  <template x-for="(vout, i) in tx.vout" :key="'out-' + i">
+                    <div class="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
+                      <button type="button" @click="vout.scriptpubkey_address && openAddr(vout.scriptpubkey_address)" class="block w-full truncate text-left font-mono text-[11px] text-emerald-300 hover:underline focus:outline-none focus:ring-2 focus:ring-emerald-400/60" x-text="vout.scriptpubkey_address || '(no address — script output)'" :aria-label="'Open address ' + (vout.scriptpubkey_address || '')"></button>
+                      <p class="mt-0.5 text-[11px] text-slate-400">
+                        <span x-text="fmtSats(vout.value) + ' sats'"></span>
+                        <span x-show="vout.scriptpubkey_type === 'op_return'" class="ml-1 rounded bg-space-700 px-1 text-[9px] uppercase text-slate-400">op_return</span>
+                      </p>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <!-- ══════════════════ ACCOUNT VIEW ══════════════════ -->
+      <section x-show="view === 'address' && address" x-transition aria-labelledby="addr-heading" class="mt-8">
+        <template x-if="address">
+          <div>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h3 id="addr-heading" class="font-display text-xl font-bold text-white">👤 Account</h3>
+                <p class="mt-1 break-all font-mono text-[11px] text-slate-500" x-text="address.address"></p>
+              </div>
+              <button @click="goHome()" class="self-start rounded-md border border-space-700 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60">← New search</button>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Balance</p>
+                <p class="font-display text-lg font-bold text-accent-300" x-text="fmtBtc(address.chain_stats.funded_txo_sum - address.mempool_stats.funded_txo_sum - (address.chain_stats.spent_txo_sum - address.mempool_stats.spent_txo_sum)) + ' BTC'"></p>
+              </div>
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Total received</p>
+                <p class="font-display text-lg font-bold text-emerald-300" x-text="fmtBtc(address.chain_stats.funded_txo_sum) + ' BTC'"></p>
+              </div>
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Total sent</p>
+                <p class="font-display text-lg font-bold text-red-300" x-text="fmtBtc(address.chain_stats.spent_txo_sum) + ' BTC'"></p>
+              </div>
+              <div class="rounded-xl border border-accent-500/20 bg-space-800/60 p-3">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">TX count</p>
+                <p class="font-display text-lg font-bold text-slate-200" x-text="address.chain_stats.tx_count"></p>
+              </div>
+            </div>
+
+            <h4 class="mt-6 text-sm font-bold uppercase tracking-wide text-slate-300">Transactions by account</h4>
+            <div class="mt-3 space-y-2">
+              <template x-for="(t, i) in addrTxes" :key="'atx-' + i + '-' + t.txid">
+                <button
+                  @click="openTx(t.txid)"
+                  class="flex w-full items-center gap-3 rounded-lg border border-space-700 bg-space-800/50 p-3 text-left transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60"
+                  :aria-label="'Open transaction ' + t.txid"
+                >
+                  <span class="text-lg" aria-hidden="true" x-text="txStatusIcon(t)"></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate font-mono text-xs text-slate-300" x-text="t.txid"></span>
+                    <span class="block text-[10px] text-slate-500" x-text="t.status && t.status.block_time ? new Date(t.status.block_time * 1000).toLocaleString() : 'unconfirmed'"></span>
+                  </span>
+                  <span class="font-mono text-xs font-bold" :class="addrDelta(t) >= 0 ? 'text-emerald-300' : 'text-red-300'" x-text="(addrDelta(t) >= 0 ? '+' : '') + fmtBtc(addrDelta(t)) + ' BTC'"></span>
+                </button>
+              </template>
+            </div>
+            <p x-show="address.chain_stats.tx_count > addrTxes.length" class="mt-2 text-center text-[11px] text-slate-500" x-text="'Showing most recent ' + addrTxes.length + ' transactions.'"></p>
+          </div>
+        </template>
+      </section>
+
+      <!-- ══════════════════ LIVE NETWORK VIEW ══════════════════ -->
+      <section aria-labelledby="live-heading" class="mt-8">
+        <div class="flex items-center justify-between">
+          <h3 id="live-heading" class="font-display text-xl font-bold text-white">🌐 Live network</h3>
+          <span class="flex items-center gap-1.5 text-[11px] text-emerald-300" role="status" aria-live="polite">
+            <span class="h-2 w-2 animate-btc rounded-full bg-emerald-400"></span> live · refreshes every 30s
+          </span>
+        </div>
+
+        <!-- latest blocks ribbon -->
+        <div class="mt-4 overflow-x-auto pb-2">
+          <div class="flex min-w-max items-stretch gap-2" role="list" aria-label="Latest mined blocks">
+            <template x-for="(b, i) in liveBlocks" :key="'blk-' + i + '-' + b.id">
+              <button
+                role="listitem"
+                @click="openBlock(b.id)"
+                class="group w-40 shrink-0 rounded-xl border border-accent-500/25 bg-gradient-to-b from-space-800/80 to-space-900/80 p-3 text-left transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60"
+                :aria-label="'Open block ' + b.height"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-display text-sm font-bold text-accent-300" x-text="'#' + b.height"></span>
+                  <span class="text-base" aria-hidden="true">⛏️</span>
+                </div>
+                <p class="mt-1 text-[10px] text-slate-500" x-text="b.tx_count + ' tx · ' + fmt(b.size) + ' B'"></p>
+                <p class="truncate font-mono text-[9px] text-slate-600 group-hover:text-slate-400" x-text="b.id"></p>
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <!-- latest transactions -->
+        <h4 class="mt-6 text-sm font-bold uppercase tracking-wide text-slate-300">Latest transactions (mempool)</h4>
+        <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" role="list" aria-label="Latest transactions">
+          <template x-for="(t, i) in liveTxes" :key="'ltx-' + i + '-' + t.txid">
+            <button
+              role="listitem"
+              @click="openTx(t.txid)"
+              class="flex items-center gap-2 rounded-lg border border-space-700 bg-space-800/50 p-2.5 text-left transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60"
+              :aria-label="'Open transaction ' + t.txid"
+            >
+              <span class="text-base" aria-hidden="true">🧾</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-mono text-[11px] text-slate-300" x-text="t.txid"></span>
+                <span class="block text-[10px] text-slate-500"><span x-text="fmtSats(sumOut(t))"></span> sats · fee <span x-text="fmtSats(t.fee)"></span></span>
+              </span>
+            </button>
+          </template>
+        </div>
+      </section>
+
+      <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
+      <div x-data="mountComponent('donations', 'evias-donations', $el)">
+        <noscript>
+          <h2>Support us, please.</h2>
+          <p>Please, consider making a small donation.</p>
+          <a href="https://www.buymeacoffee.com/evias" target="_blank" class="w-full">
+            <img class="mx-auto" src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" />
+          </a>
+        </noscript>
+      </div>
+
+      <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
+        <p class="mb-2">
+          I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
+          If it's become part of your day, a coffee's worth of support keeps it alive. ☕
+        </p>
+        <p>
+          Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+        </p>
+        <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+      </footer>
+    </main>
+
+    <!-- global toast: visible on every view (the old inline message sat inside
+         the home section and was hidden whenever view !== 'home') -->
+    <div x-show="message" x-transition.opacity class="fixed inset-x-3 bottom-4 z-50 mx-auto max-w-2xl rounded-md px-4 py-3 text-center text-xs shadow-lg sm:inset-x-6"
+      :class="messageType === 'error' ? 'bg-red-900/90 text-red-200 ring-1 ring-red-500/40' : 'bg-slate-900/90 text-accent-300 ring-1 ring-accent-500/40'"
+      role="alert" aria-live="assertive" x-text="message"></div>
+  </div>
+
+  <script>
+  /**
+   * Global error trap — surface rendering errors visibly
+   * instead of silently blanking the UI.
+   **/
+  window.addEventListener('error', (ev) => {
+    const el = document.getElementById('viz-error-log');
+    if (el) {
+      el.textContent = '⚠️ ' + (ev.message || 'unexpected error');
+      el.classList.remove('hidden');
+    }
+  });
+  window.addEventListener('unhandledrejection', (ev) => {
+    const el = document.getElementById('viz-error-log');
+    if (el) {
+      el.textContent = '⚠️ ' + (ev.reason && ev.reason.message ? ev.reason.message : 'unexpected async error');
+      el.classList.remove('hidden');
+    }
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js BitcoinViz Component for eVias Playhouse
+   *
+   * - x-data="bitcoinViz()"
+   * - Block / Transaction / Account visualizer over public
+   *   Bitcoin node REST APIs (Esplora-compatible).
+   **/
+  const BITCOINVIZ_KEY = 'evias/playhouse/bitcoinviz/v1';
+
+  // Public Esplora-compatible nodes. The list changes over time:
+  // users can simply pick another node when one is unreachable.
+  const NODES = [
+    { name: 'mempool.space', url: 'https://mempool.space/api' },
+    { name: 'blockstream.info', url: 'https://blockstream.info/api' },
+    { name: 'mempool.dev (mirror)', url: 'https://mempool.dev/api' },
+  ];
+
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('bitcoinViz', () => ({
+      // ── constants ─────────────────────────────────────────
+      NODES,
+
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        node: NODES[0].url,
+        query: '',
+        lastAt: null,
+      },
+      app: {},
+
+      // runtime (not persisted) state
+      view: 'home',           // home | block | tx | address
+      busy: false,
+      message: '',
+      messageType: 'ok',
+      nodeStatus: 'checking', // checking | ok | fail
+
+      block: null,
+      blockTxes: [],
+      tx: null,
+      address: null,
+      addrTxes: [],
+
+      liveBlocks: [],
+      liveTxes: [],
+      liveTimer: null,
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+
+        const now = new Date().valueOf();
+        if (now > this.app.lastAt) {
+          this.app.lastAt = now;
+          this.saveApp();
+        }
+
+        this.pingNode();
+        this.refreshLive();
+        this.liveTimer = setInterval(() => this.refreshLive(), 30000);
+      },
+
+      destroy() {
+        if (this.liveTimer) clearInterval(this.liveTimer);
+      },
+
+      // ── persistence (mirrors ShippingBox) ─────────────────
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(BITCOINVIZ_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(BITCOINVIZ_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+
+        // reset views
+        this.view = 'home';
+        this.block = null; this.blockTxes = [];
+        this.tx = null;
+        this.address = null; this.addrTxes = [];
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.pingNode();
+        this.refreshLive();
+        this.notify('App state cleared.', 'ok');
+      },
+
+      notify(msg, type, delay) {
+        this.message = msg;
+        this.messageType = type || 'ok';
+        setTimeout(() => this.message = '', delay || 6000);
+      },
+
+      // ── node helpers ──────────────────────────────────────
+      api(path) {
+        return (this.app.node || NODES[0].url).replace(/\/$/, '') + path;
+      },
+
+      async pingNode() {
+        this.nodeStatus = 'checking';
+        try {
+          const res = await fetch(this.api('/blocks/tip/height'));
+          this.nodeStatus = res.ok ? 'ok' : 'fail';
+        } catch(e) {
+          this.nodeStatus = 'fail';
+        }
+      },
+
+      // ── exploration ───────────────────────────────────────
+      async explore() {
+        const q = (this.app.query || '').trim();
+        if (!q.length) {
+          this.notify('Enter a block hash, transaction id or address.', 'error');
+          return;
+        }
+
+        this.busy = true;
+        try {
+          // Esplora: try address → tx → block hash, in that order.
+          if (this.looksLikeAddress(q)) {
+            await this.openAddr(q);
+          }
+          else if (q.length === 64) {
+            // could be block hash OR txid — try tx first, fallback to block.
+            try {
+              await this.openTx(q);
+            } catch(e) {
+              await this.openBlock(q);
+            }
+          }
+          else if (/^\d+$/.test(q)) {
+            // block height
+            const hash = await (await fetch(this.api('/block-height/' + q))).text();
+            await this.openBlock(hash.trim());
+          }
+          else {
+            throw new Error('That does not look like a block hash, txid or address.');
+          }
+        }
+        catch(e) {
+          this.notify('Not found on ' + this.nodeName() + ': ' + e.message, 'error', 10000);
+        }
+        finally { this.busy = false; }
+      },
+
+      looksLikeAddress(q) {
+        // legacy (1…/3…), bech32 (bc1…), testnet (tb1…/m…/n…/2…)
+        return /^(bc1|[13][a-km-zA-HJ-NP-Z1-9]{25,62}|tb1|[mn2][a-km-zA-HJ-NP-Z1-9]{25,62})/.test(q);
+      },
+
+      nodeName() {
+        const n = this.NODES.find(n => n.url === this.app.node);
+        return n ? n.name : 'node';
+      },
+
+      async openBlock(hash) {
+        try {
+          const res = await fetch(this.api('/block/' + hash));
+          if (!res.ok) throw new Error('block not found (HTTP ' + res.status + ')');
+          this.block = await res.json();
+
+          // fetch first transactions inside the block
+          const txRes = await fetch(this.api('/block/' + hash + '/txs/0'));
+          this.blockTxes = txRes.ok ? await txRes.json() : [];
+
+          this.view = 'block';
+          this.saveApp();
+          this.focusHeading('block-heading');
+        }
+        catch (e) {
+          this.notify('Could not load block: ' + (e.message || e), 'error', 10000);
+        }
+      },
+
+      async openTx(txid) {
+        try {
+          const res = await fetch(this.api('/tx/' + txid));
+          if (!res.ok) {
+            // Nodes prune old transactions and do not index foreign
+            // mempool entries — /tx/:id then answers 404. If we already
+            // hold a simplified copy (live feed), render that instead.
+            const cached = this.liveTxes.find(t => t.txid === txid)
+              || (this.blockTxes.find(t => t.txid === txid))
+              || (this.tx && this.tx.txid === txid ? this.tx : null);
+            if (cached) {
+              this.tx = { ...cached, vin: cached.vin || [], vout: cached.vout || [], status: cached.status || { confirmed: false } };
+              this.txDetailsUnavailable = true;
+            } else {
+              this.tx = { txid, vin: [], vout: [], status: { confirmed: false } };
+              this.txDetailsUnavailable = true;
+              this.notify('Full details for this transaction are not available on ' + this.nodeName() + ' (it may be pruned or unconfirmed).', 'error', 10000);
+            }
+          } else {
+            this.tx = await res.json();
+            this.txDetailsUnavailable = false;
+          }
+          // normalize: some endpoints return missing vin/vout/status
+          this.tx.vin = this.tx.vin || [];
+          this.tx.vout = this.tx.vout || [];
+          this.tx.status = this.tx.status || { confirmed: false };
+
+          this.view = 'tx';
+          this.saveApp();
+          this.focusHeading('tx-heading');
+        }
+        catch (e) {
+          // Never leave a click silently doing nothing.
+          this.notify('Could not load transaction: ' + (e.message || e), 'error', 10000);
+        }
+      },
+
+      txDetailsUnavailable: false,
+
+      async openAddr(addr) {
+        if (!addr) { this.notify('No address to open.', 'error'); return; }
+        try {
+        const res = await fetch(this.api('/address/' + addr));
+        if (!res.ok) throw new Error('address not found (HTTP ' + res.status + ')');
+        this.address = await res.json();
+
+        const txRes = await fetch(this.api('/address/' + addr + '/txs'));
+        const raw = txRes.ok ? await txRes.json() : [];
+        // /address/:addr/txs may list the same txid twice (once as
+        // received, once as spent) — deduplicate to keep x-for keys valid.
+        this.addrTxes = raw.filter((t, i) => raw.findIndex(x => x.txid === t.txid) === i);
+
+        this.view = 'address';
+        this.saveApp();
+        this.focusHeading('addr-heading');
+        }
+        catch (e) {
+          this.notify('Could not load address: ' + (e.message || e), 'error', 10000);
+        }
+      },
+
+      goHome() {
+        this.view = 'home';
+        this.block = null; this.blockTxes = [];
+        this.tx = null; this.txDetailsUnavailable = false;
+        this.address = null; this.addrTxes = [];
+        this.$nextTick(() => document.getElementById('viz-query') && document.getElementById('viz-query').focus());
+      },
+
+      focusHeading(id) {
+        // wait for the x-if template to render and layout to settle
+        // (nextTick alone fires before the template content exists),
+        // then scroll the whole section (not the heading) so the
+        // subtitle stays visible, with scroll-margin for the sticky header.
+        // wait for the x-if template AND the x-show transition of the
+        // previously visible section (e.g. block) to finish, otherwise the
+        // layout still includes the old section and the computed scroll
+        // position lands on the wrong section (e.g. Live network).
+        this.$nextTick(() => setTimeout(() => {
+          const el = document.getElementById(id);
+          const target = el ? (el.closest('section') || el) : null;
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (el) {
+              el.setAttribute('tabindex', '-1');
+              el.focus({ preventScroll: true });
+            }
+          }
+        }, 180));
+      },
+
+      // ── live network ──────────────────────────────────────
+      async refreshLive() {
+        try {
+          const [blocksRes, txsRes] = await Promise.all([
+            fetch(this.api('/v1/blocks')),
+            fetch(this.api('/mempool/recent')),
+          ]);
+
+          if (blocksRes.ok) {
+            this.liveBlocks = (await blocksRes.json()).slice(0, 10);
+          }
+          if (txsRes.ok) {
+            this.liveTxes = (await txsRes.json()).slice(0, 12);
+          }
+        }
+        catch(e) { /* keep last known state */ }
+      },
+
+      // ── formatting helpers ────────────────────────────────
+      fmt(n) {
+        return (n || 0).toLocaleString('en-US');
+      },
+
+      fmtSats(sats) {
+        return ((sats || 0) / 100000000).toFixed(8).replace(/\.?0+$/, '') || '0';
+      },
+
+      fmtBtc(sats) {
+        return ((sats || 0) / 100000000).toFixed(8);
+      },
+
+      sumOut(tx) {
+        return (tx.vout || []).reduce((a, v) => a + (v ? v.value : 0), 0);
+      },
+
+      txStatusIcon(tx) {
+        // (kept for address view)
+        return tx.status && tx.status.confirmed ? '✅' : '⏳';
+      },
+
+      // net BTC delta for the currently viewed address in a tx
+      addrDelta(tx) {
+        const addr = this.address && this.address.address;
+        if (!addr) return 0;
+        tx.vin = tx.vin || []; tx.vout = tx.vout || [];
+
+        const received = (tx.vout || []).filter(v => v.scriptpubkey_address === addr)
+          .reduce((a, v) => a + v.value, 0);
+        const spent = (tx.vin || []).filter(v => v.prevout && v.prevout.scriptpubkey_address === addr)
+          .reduce((a, v) => a + v.prevout.value, 0);
+
+        return received - spent;
+      },
+
+      async mountComponent(component, id, container) {
+        if (!component || !component.length || !/^[a-zA-Z0-9]*$/.test(component)) {
+          return ;
+        }
+
+        try {
+          const res = await fetch(`/api/v1/components/${component}`);
+          const tplHTML = await res.text();
+          const doc = new DOMParser().parseFromString(tplHTML, 'text/html');
+          const tpl = doc.getElementById(id);
+
+          const node = tpl.content.firstElementChild.cloneNode(true);
+          // Re-scope: the node must live inside the component.
+          container.appendChild(node);
+          Alpine.initTree(node);
+        }
+        catch {}
+      }
+    }));
+  });
+  </script>
+</body>
+</html>
