@@ -161,10 +161,30 @@
               />
               <p id="bc-privkey-hint" class="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-500">
                 <span>Kept in memory only — never saved to localStorage, wiped on reload.</span>
-                <button type="button" @click="privkey=''; $refs.privkey.focus()"
-                  class="shrink-0 rounded border border-space-700 px-1.5 py-0.5 text-[10px] text-slate-400 transition hover:border-red-400/60 hover:text-red-300 focus:outline-none focus:ring-2 focus:ring-red-400/40">Clear</button>
+                <span class="flex shrink-0 items-center gap-1">
+                  <button type="button" x-show="privkey" x-cloak @click="exportCopy()"
+                    aria-label="Copy private key to clipboard"
+                    class="rounded border border-space-700 px-1.5 py-0.5 text-[10px] text-slate-400 transition hover:border-accent-400/60 hover:text-accent-300 focus:outline-none focus:ring-2 focus:ring-accent-400/40">📋 Copy</button>
+                  <button type="button" x-show="privkey" x-cloak @click="exportDownload()"
+                    aria-label="Download private key as text file"
+                    class="rounded border border-space-700 px-1.5 py-0.5 text-[10px] text-slate-400 transition hover:border-accent-400/60 hover:text-accent-300 focus:outline-none focus:ring-2 focus:ring-accent-400/40">💾 Save</button>
+                  <button type="button" @click="privkey=''; $refs.privkey.focus()"
+                    class="rounded border border-space-700 px-1.5 py-0.5 text-[10px] text-slate-400 transition hover:border-red-400/60 hover:text-red-300 focus:outline-none focus:ring-2 focus:ring-red-400/40">Clear</button>
+                </span>
               </p>
             </div>
+          </div>
+
+          <!-- generate key-pair -->
+          <div class="mt-4 flex flex-col items-stretch gap-2 border-t border-space-700 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-[11px] text-slate-500">
+              <span x-show="!generated" class="block">No key-pair yet? Roll a fresh one — the address is derived from the paired public key.</span>
+              <span x-show="generated" x-cloak class="block text-emerald-300">🎲 Key-pair generated — secp256k1 → RIPEMD160(SHA256(pubkey)) → Base58Check.</span>
+            </p>
+            <button type="button" @click="generateKeypair()"
+              class="shrink-0 rounded-lg border border-accent-500/40 bg-space-800 px-4 py-2 text-sm font-bold text-accent-300 transition hover:border-accent-400 hover:bg-accent-500/10 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+              🎲 Generate key-pair
+            </button>
           </div>
         </div>
       </section>
@@ -379,6 +399,21 @@
         <p class="mt-2 text-[11px] text-slate-600">Each block's <span class="font-mono">prevHash</span> points at the block before it — change one bit anywhere and every hash after it breaks. That's immutability.</p>
       </section>
 
+      <!-- ══════════════════ DID YOU KNOW ══════════════════ -->
+      <section aria-labelledby="facts-heading" class="mt-8 rounded-2xl border border-accent-500/25 bg-gradient-to-br from-space-900/90 to-space-800/60 p-5 sm:p-6">
+        <h2 id="facts-heading" class="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent-300">
+          <span aria-hidden="true">💡</span> Did you know?
+        </h2>
+        <div class="mt-3 flex items-start gap-3">
+          <span class="text-3xl leading-none" x-text="fact.icon" aria-hidden="true"></span>
+          <p class="text-sm leading-relaxed text-slate-300" aria-live="polite" x-text="fact.text"></p>
+        </div>
+        <button type="button" @click="nextFact()"
+          class="mt-4 rounded-lg border border-accent-500/40 bg-space-800 px-4 py-2 text-xs font-bold text-accent-300 transition hover:border-accent-400 hover:bg-accent-500/10 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+          Next fact →
+        </button>
+      </section>
+
       <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
       <div x-data="mountComponent('donations', 'evias-donations', $el)">
         <noscript>
@@ -386,6 +421,26 @@
           <p>Please, consider making a small donation.</p>
           <a href="https://www.buymeacoffee.com/evias" target="_blank" class="w-full">
             <img class="mx-auto" src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" />
+          </a>
+        </noscript>
+      </div>
+
+      <div x-data="mountComponent('donations', 'evias-donations', $el)">
+        <noscript>
+          <h2>Support us, please.</h2>
+          <p>Please, consider making a small donation.</p>
+
+          <!-- donate with buymeacoffee -->
+          <a
+            @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+            href="https://www.buymeacoffee.com/evias"
+            target="_blank"
+            class="w-full"
+          >
+            <img
+              class="mx-auto"
+              src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+            />
           </a>
         </noscript>
       </div>
@@ -479,6 +534,163 @@
   }
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+  // ── key derivation: secp256k1 · RIPEMD-160 · Base58Check · bech32 ──
+  async function sha256Bytes(bytes) {
+    const buf = await crypto.subtle.digest('SHA-256', bytes);
+    return new Uint8Array(buf);
+  }
+
+  function bytesToHex(bytes) {
+    return [...bytes].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  function hexToBytes(h) {
+    const b = new Uint8Array(h.length / 2);
+    for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(2 * i, 2), 16);
+    return b;
+  }
+
+  // pure-JS RIPEMD-160 (Web Crypto does not implement it)
+  function ripemd160Bytes(bytes) {
+    const ZL = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8,3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12,1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2,4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13];
+    const ZR = [5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12,6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2,15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13,8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14,12,15,10,4,1,5,8,7,6,2,13,14,0,9,11,3];
+    const SL = [11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8,7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12,11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5,11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12,9,15,5,11,6,7,8,10,10,12,6,6,9,15,3,15];
+    const SR = [8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6,9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11,9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5,15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8,8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+    const HL = [0x00000000, 0x5A827999, 0x6ED9EBA1, 0x8F1BBCDC, 0xA953FD4E];
+    const HR = [0x50A28BE6, 0x5C4DD124, 0x6D703EF3, 0x7A6D76E9, 0x00000000];
+    const F = [
+      (x, y, z) => x ^ y ^ z,
+      (x, y, z) => (x & y) | (~x & z),
+      (x, y, z) => (x | ~y) ^ z,
+      (x, y, z) => (x & z) | (y & ~z),
+      (x, y, z) => x ^ (y | ~z),
+    ];
+    const rol = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
+
+    const len = bytes.length;
+    const padded = new Uint8Array((((len + 8) >> 6) << 6) + 64);
+    padded.set(bytes);
+    padded[len] = 0x80;
+    const bits = len * 8;
+    for (let i = 0; i < 8; i++) padded[padded.length - 8 + i] = (bits >>> (8 * i)) & 0xff;
+
+    let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+    const w = new Array(16);
+    for (let off = 0; off < padded.length; off += 64) {
+      for (let i = 0; i < 16; i++)
+        w[i] = (padded[off + 4*i] | (padded[off + 4*i + 1] << 8) | (padded[off + 4*i + 2] << 16) | (padded[off + 4*i + 3] << 24)) >>> 0;
+      let al = h0, bl = h1, cl = h2, dl = h3, el = h4;
+      let ar = h0, br = h1, cr = h2, dr = h3, er = h4;
+      for (let j = 0; j < 80; j++) {
+        const rnd = (j / 16) | 0;
+        let t = (al + F[rnd](bl, cl, dl) + w[ZL[j]] + HL[rnd]) >>> 0;
+        t = (rol(t, SL[j]) + el) >>> 0;
+        al = el; el = dl; dl = rol(cl, 10); cl = bl; bl = t;
+        t = (ar + F[4 - rnd](br, cr, dr) + w[ZR[j]] + HR[rnd]) >>> 0;
+        t = (rol(t, SR[j]) + er) >>> 0;
+        ar = er; er = dr; dr = rol(cr, 10); cr = br; br = t;
+      }
+      const tmp = (h1 + cl + dr) >>> 0;
+      h1 = (h2 + dl + er) >>> 0;
+      h2 = (h3 + el + ar) >>> 0;
+      h3 = (h4 + al + br) >>> 0;
+      h4 = (h0 + bl + cr) >>> 0;
+      h0 = tmp;
+    }
+    const out = new Uint8Array(20);
+    [h0, h1, h2, h3, h4].forEach((h, i) => {
+      out[4*i] = h & 0xff; out[4*i + 1] = (h >>> 8) & 0xff;
+      out[4*i + 2] = (h >>> 16) & 0xff; out[4*i + 3] = (h >>> 24) & 0xff;
+    });
+    return out;
+  }
+
+  // secp256k1 point arithmetic (BigInt)
+  const SECP_P = 2n ** 256n - 2n ** 32n - 977n;
+  const SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
+  const SECP_GX = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n;
+  const SECP_GY = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n;
+
+  function modInv(a, m = SECP_P) {
+    let lm = 1n, hm = 0n, low = ((a % m) + m) % m, high = m;
+    while (low > 1n) {
+      const r = high / low, nm = lm - r * hm, nw = low - r * high;
+      lm = hm; hm = nm; low = high; high = nw;
+    }
+    return ((hm % m) + m) % m;
+  }
+
+  function ecAdd(p1, p2) {
+    if (!p1) return p2;
+    if (!p2) return p1;
+    const [x1, y1] = p1, [x2, y2] = p2;
+    if (x1 === x2 && (y1 + y2) % SECP_P === 0n) return null;
+    let l;
+    if (x1 === x2 && y1 === y2) l = (3n * x1 * x1) * modInv(2n * y1) % SECP_P;
+    else l = (y2 - y1) * modInv(((x2 - x1) % SECP_P + SECP_P) % SECP_P) % SECP_P;
+    const x3 = (l * l - x1 - x2) % SECP_P;
+    return [((x3 % SECP_P) + SECP_P) % SECP_P, (((l * (x1 - x3) - y1) % SECP_P) + SECP_P) % SECP_P];
+  }
+
+  function ecMul(k, p = [SECP_GX, SECP_GY]) {
+    let r = null, q = p;
+    k = ((k % SECP_N) + SECP_N) % SECP_N;
+    while (k > 0n) {
+      if (k & 1n) r = ecAdd(r, q);
+      q = ecAdd(q, q);
+      k >>= 1n;
+    }
+    return r;
+  }
+
+  function b58encode(data) {
+    const ALPH = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    let n = 0n;
+    for (const b of data) n = n * 256n + BigInt(b);
+    let s = '';
+    while (n > 0n) { const r = n % 58n; n /= 58n; s = ALPH[Number(r)] + s; }
+    for (const b of data) { if (b === 0) s = '1' + s; else break; }
+    return s;
+  }
+
+  async function base58check(version, payload) {
+    const body = new Uint8Array([...version, ...payload]);
+    const h = await sha256Bytes(await sha256Bytes(body));
+    return b58encode(new Uint8Array([...body, ...h.slice(0, 4)]));
+  }
+
+  function bech32Polymod(values) {
+    const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+    let chk = 1;
+    for (const v of values) {
+      const b = chk >> 25;
+      chk = ((chk & 0x1ffffff) << 5) ^ v;
+      for (let i = 0; i < 5; i++) if ((b >> i) & 1) chk ^= GEN[i];
+    }
+    return chk;
+  }
+
+  function bech32Encode(hrp, data) {
+    const CS = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+    const expand = (h) => [...[...h].map(c => c.charCodeAt(0) >> 5), 0, ...[...h].map(c => c.charCodeAt(0) & 31)];
+    const values = expand(hrp).concat(data).concat([0, 0, 0, 0, 0, 0]);
+    const mod = bech32Polymod(values) ^ 1;
+    const checksum = [...Array(6)].map((_, i) => (mod >> 5 * (5 - i)) & 31);
+    return hrp + '1' + data.concat(checksum).map(d => CS[d]).join('');
+  }
+
+  function convertbits(data, frombits, tobits) {
+    let acc = 0, bits = 0;
+    const ret = [], maxv = (1 << tobits) - 1;
+    for (const v of data) {
+      acc = ((acc << frombits) | v) & 0xffffffff;
+      bits += frombits;
+      while (bits >= tobits) { bits -= tobits; ret.push((acc >> bits) & maxv); }
+    }
+    if (bits) ret.push((acc << (tobits - bits)) & maxv);
+    return ret;
+  }
+
   document.addEventListener('alpine:init', () => {
     Alpine.data('bitcoinCraft', () => ({
       // ── constants ─────────────────────────────────────────
@@ -490,18 +702,31 @@
         { title: 'Block found — broadcast!', desc: 'Your valid block extends the chain and earns the reward. Miners start on top of it.' },
       ],
 
+      FACTS: [
+        { icon: '🧊', text: 'The genesis block contains the headline "Chancellor on brink of second bailout for banks" — a timestamp and a statement of intent, carved into Bitcoin\'s first block forever.' },
+        { icon: '🪙', text: 'There will only ever be 21 million bitcoins. The block subsidy halves every 210,000 blocks — 50, 25, 12.5… — until around the year 2140.' },
+        { icon: '⛏️', text: 'Mining is a lottery: miners grind through nonces looking for a hash below the target. Difficulty retargets every 2016 blocks to keep blocks ~10 minutes apart.' },
+        { icon: '🌳', text: 'A block\'s merkle root commits every transaction: change one byte of any tx and the root — and therefore the block header hash — changes completely.' },
+        { icon: '📜', text: 'Bitcoin has smart contracts too: its Script language powers multisig, timelocks and HTLCs — the building blocks of the Lightning Network.' },
+        { icon: '🔑', text: 'A private key is just a number below ~1.16×10⁷⁷. The public key is a point on the secp256k1 curve, and the address is a hash of it — one-way all the way down.' },
+        { icon: '🍕', text: 'The first real Bitcoin purchase was 10,000 BTC for two pizzas (May 22, 2010) — celebrated every year as Bitcoin Pizza Day.' },
+        { icon: '🔗', text: 'Blocks are chained by hash: each header stores the previous block\'s hash. Rewrite history and you must re-mine every block that comes after it.' },
+      ],
+
       // ── persisted state ───────────────────────────────────
       EMPTY: {
         address: '',
         mempool: [],   // [{txid, from, to, amount(sats), fee(sats), sig, sel}]
         chain: [],     // [{height, hash, prevHash, merkleRoot, nonce, txCount, reward, fees, miner, ts, txids}]
         difficulty: 3,
+        factIndex: 0,
         lastAt: null,
       },
       app: {},
 
       // ── runtime state (NEVER persisted) ───────────────────
       privkey: '',
+      generated: false,
       txForm: Object.assign({}, TX_FORM_EMPTY),
       view: 'tx',
       message: '',
@@ -517,6 +742,9 @@
       get chain() { return this.app.chain || []; },
       get mining() { return this.run.mining; },
       get phase() { return this.run.phase; },
+      get fact() {
+        return this.FACTS[(this.app.factIndex || 0) % this.FACTS.length];
+      },
 
       // ── init ──────────────────────────────────────────────
       init() {
@@ -533,6 +761,8 @@
       loadApp() {
         // use Guest component
         this.$store.guest.loadUser();
+        // use Donations component
+        this.$store.donations.load({ after: -1 });
 
         let app = Object.assign({}, this.EMPTY);
         try {
@@ -600,6 +830,83 @@
           || /^[KL][1-9A-HJ-NP-Za-km-z]{51}$/.test(k);
       },
 
+      async generateKeypair() {
+        // 1. private key = 32 random bytes (CSPRNG) — memory only, never persisted
+        const priv = new Uint8Array(32);
+        crypto.getRandomValues(priv);
+        if (priv.every(b => b === 0)) priv[31] = 1;
+
+        // 2. public key = priv · G on secp256k1, compressed serialization
+        const k = BigInt('0x' + bytesToHex(priv));
+        const [x, y] = ecMul(k);
+        const pub = new Uint8Array(33);
+        pub[0] = 2 + Number(y & 1n);
+        pub.set(hexToBytes(x.toString(16).padStart(64, '0')), 1);
+
+        // 3. address = Base58Check(RIPEMD160(SHA256(pubkey)))
+        const h = ripemd160Bytes(await sha256Bytes(pub));
+        this.app.address = await base58check([0x00], h);
+
+        // 4. private key shown as WIF (compressed): 0x80 | key(32) | flag(0x01)
+        const wifPayload = new Uint8Array(33);
+        wifPayload.set(priv);
+        wifPayload[32] = 0x01;
+        this.privkey = await base58check([0x80], wifPayload);
+
+        this.generated = true;
+        this.saveApp();
+        this.notify('🎲 Key-pair generated — the address is derived from the paired public key. The private key stays in memory only.', 'ok', 8000);
+      },
+
+      nextFact() {
+        this.app.factIndex = ((this.app.factIndex || 0) + 1) % this.FACTS.length;
+        this.saveApp();
+      },
+
+      // ── private key export (memory-only key → user-controlled export) ──
+      async exportCopy() {
+        if (!this.privkey) return;
+        try {
+          await navigator.clipboard.writeText(this.privkey);
+          this.notify('📋 Private key copied to clipboard — paste it somewhere safe.', 'ok');
+        } catch (e) {
+          // clipboard API unavailable (e.g. insecure context) → select the field instead
+          this.$refs.privkey.type = 'text';
+          this.$refs.privkey.select();
+          document.execCommand('copy');
+          this.$refs.privkey.type = 'password';
+          this.notify('📋 Private key copied (fallback).', 'ok');
+        }
+
+        setTimeout(() => this.$store.donations.openDonations("BitcoinCraft", { close: 7000 }), 300);
+      },
+
+      exportDownload() {
+        if (!this.privkey) return;
+        const lines = [
+          'BitcoinCraft key-pair backup',
+          'generated ' + new Date().toISOString(),
+          '',
+          'address     : ' + (this.app.address || '(none)'),
+          'private key : ' + this.privkey,
+          '',
+          'WARNING: this key controls the address above. Anyone who reads',
+          'this file can spend from it. Store it offline and never share it.',
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'bitcoincraft-key-backup.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        this.notify('💾 Key backup downloaded — keep it offline.', 'ok');
+
+        setTimeout(() => this.$store.donations.openDonations("BitcoinCraft", { close: 7000 }), 300);
+      },
+
       // ── transaction crafting ──────────────────────────────
       async craftTx() {
         if (!this.validAddress()) {
@@ -641,6 +948,10 @@
         this.saveApp();
 
         this.notify('🧾 Signed & added to mempool — txid ' + txid.slice(0, 12) + '…', 'ok');
+
+        if (this.app.mempool.length % 2 == 0) {
+          setTimeout(() => this.$store.donations.openDonations("BitcoinCraft", { close: 7000 }), 300);
+        }
       },
 
       removeTx(i) {
