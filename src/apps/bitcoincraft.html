@@ -396,7 +396,7 @@
               <div role="listitem" class="w-44 shrink-0">
                 <button type="button" @click="openBlock(i)"
                   :aria-label="'Show details for block ' + (b.height === 0 ? 'Genesis' : b.height)"
-                  class="h-full w-full rounded-xl border border-accent-500/25 bg-gradient-to-b from-space-800/80 to-space-900/80 p-3 text-left transition hover:border-accent-400/60 hover:bg-space-800 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+                  class="h-full w-full rounded-xl border border-accent-500/25 bg-gradient-to-b from-space-800/80 to-space-900/80 p-3 text-left transition duration-150 hover:cursor-pointer hover:border-accent-400/60 hover:bg-space-800 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
                   <div class="flex items-center justify-between">
                     <span class="font-display text-sm font-bold text-accent-300" x-text="(b.height === 0 ? 'Genesis' : '#' + b.height)"></span>
                     <span class="text-base" aria-hidden="true">⛏️</span>
@@ -488,13 +488,27 @@
           <div>
             <dl class="mt-4 space-y-2 text-xs">
               <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">hash</dt><dd class="min-w-0 break-all font-mono text-[10px] text-slate-300" x-text="selBlock.hash"></dd></div>
-              <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">prevHash</dt><dd class="min-w-0 break-all font-mono text-[10px] text-slate-300" x-text="selBlock.prevHash"></dd></div>
+              <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">prevHash</dt><dd class="min-w-0">
+                <button type="button" x-show="selBlock.prevHash && selBlock.prevHash !== '0'.repeat(64)" x-cloak @click="openBlockByHash(selBlock.prevHash)"
+                  class="break-all font-mono text-[10px] text-sky-300 underline decoration-dotted underline-offset-2 transition hover:text-sky-200 focus:outline-none focus:ring-2 focus:ring-sky-400/60"
+                  :aria-label="'Jump to previous block ' + selBlock.prevHash.slice(0, 10) + '…'"
+                  x-text="selBlock.prevHash"></button>
+                <span x-show="!selBlock.prevHash || selBlock.prevHash === '0'.repeat(64)" class="break-all font-mono text-[10px] text-slate-300" x-text="selBlock.prevHash"></span>
+              </dd></div>
               <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">merkleRoot</dt><dd class="min-w-0 break-all font-mono text-[10px] text-slate-300" x-text="selBlock.merkleRoot"></dd></div>
               <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">miner</dt><dd class="min-w-0 break-all font-mono text-[10px] text-accent-300" x-text="selBlock.miner"></dd></div>
               <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">nonce</dt><dd class="font-mono text-[10px] text-slate-300" x-text="selBlock.nonce.toLocaleString('en-US')"></dd></div>
               <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">mined at</dt><dd class="text-[10px] text-slate-300" x-text="new Date(selBlock.ts).toLocaleString()"></dd></div>
               <div class="flex gap-2"><dt class="w-24 shrink-0 text-slate-500">reward</dt><dd class="text-[10px] text-emerald-300" x-text="fmtSats(selBlock.reward + selBlock.fees) + ' sats (' + fmtSats(selBlock.reward) + ' subsidy + ' + fmtSats(selBlock.fees) + ' fees)'"></dd></div>
             </dl>
+            <p class="mt-3 rounded-lg border border-space-700 bg-space-950/60 p-2.5 text-[10px] leading-relaxed text-slate-500">
+              <b class="text-slate-400">About scriptSig:</b> the unlocking script proves you own the coins being spent.
+              In real Bitcoin it's <span class="font-mono">&lt;signature&gt; &lt;pubkey&gt;</span> — the signature is an ECDSA
+              signing of the transaction's <span class="font-mono">txid</span> with your private key, and the pubkey lets
+              anyone verify it against the locked output's scriptPubKey. In this simulation it's derived the same way:
+              <span class="font-mono text-slate-400">scriptSig = SHA256( txid ‖ privkey )</span> — the private key itself is
+              never revealed, only this one-way hash of it.
+            </p>
             <h4 class="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400" x-text="'Transactions (' + selBlock.txCount + ')'"></h4>
             <ul class="mt-2 space-y-2">
               <template x-for="(t, ti) in (selBlock.txs || (selBlock.txids || []).map(id => ({ txid: id })))" :key="'bdtx-' + ti">
@@ -503,14 +517,18 @@
                     x-text="t.role === 'coinbase' ? '🪙 Coinbase' : '🧾 Tx ' + ti"></p>
                   <p x-show="t.txid" class="mt-1 truncate font-mono text-[10px] text-slate-400" x-text="'txid ' + t.txid"></p>
                   <p class="mt-1 text-[10px] text-slate-500">
-                    <span x-show="t.from" x-text="'from ' + t.from"></span>
-                    <span x-show="t.to" x-text="(t.from ? ' → ' : 'to ') + t.to"></span>
+                    <span x-show="t.from" class="text-orange-400" x-text="'from ' + t.from"></span>
+                    <span x-show="t.to" class="text-emerald-300" x-text="(t.from ? ' → ' : 'to ') + t.to"></span>
                   </p>
                   <p class="mt-0.5 text-[10px] text-slate-500">
-                    <span x-show="t.amount != null" x-text="'amount ' + fmtSats(t.amount) + ' BTC'"></span>
+                    <span x-show="t.amount != null" :class="t.role === 'coinbase' ? 'text-emerald-300' : 'text-orange-400'" x-text="'amount ' + fmtSats(t.amount) + ' BTC'"></span>
                     <span x-show="t.fee" class="text-emerald-300" x-text="' · fee ' + fmtSats(t.fee) + ' sats'"></span>
                   </p>
                   <p x-show="t.sig" class="mt-1 truncate border-t border-space-700 pt-1 font-mono text-[9px] text-slate-600" x-text="'scriptSig ' + t.sig"></p>
+                  <p x-show="t.sig" class="mt-1 space-y-0.5 text-[9px] leading-relaxed text-slate-600">
+                    <span class="block font-mono text-slate-500">in BitcoinCraft: scriptSig = SHA256( txid ‖ privkey )</span>
+                    <span class="block font-mono text-slate-500">in Bitcoin: scriptSig = SHA256( ECDSA(privkey, txid) || pubkey )</span>
+                  </p>
                 </li>
               </template>
             </ul>
@@ -1035,6 +1053,12 @@
       openBlock(i) {
         this.selectedBlock = i;
         this.$nextTick(() => this.$refs.blkClose && this.$refs.blkClose.focus());
+      },
+
+      openBlockByHash(hash) {
+        const i = this.chain.findIndex(b => b.hash === hash);
+        if (i >= 0) this.openBlock(i);
+        else this.notify('Previous block not found in your chain.', 'error');
       },
 
       // ── transaction crafting ──────────────────────────────
