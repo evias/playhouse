@@ -1016,8 +1016,9 @@
         } else if (/^[KL][1-9A-HJ-NP-Za-km-z]{51}$/.test(k) || /^5[HJK][1-9A-HJ-NP-Za-km-z]{49}$/.test(k)) {
           const raw = await b58decodeCheck(k);
           if (raw && raw[0] === 0x80) {
-            if (raw.length === 33 && raw[32] === 0x01) { priv = raw.slice(1, 33); compressed = true; }
-            else if (raw.length === 32) { priv = raw; compressed = false; }
+            // raw = version(1) + key(32) [+ flag(1) when compressed]
+            if (raw.length === 34 && raw[33] === 0x01) { priv = raw.slice(1, 33); compressed = true; }
+            else if (raw.length === 33) { priv = raw.slice(1, 33); compressed = false; }
           }
         }
 
