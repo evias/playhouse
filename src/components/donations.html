@@ -51,9 +51,10 @@
           <div class="mt-6 space-y-4 sm:mt-2 text-center">
             <!-- donate with crypto -->
             <div
+              x-show="!$store.donations.showDonationQR"
               @click.outside="$store.donations.openDropdown = false"
               @keydown.escape.window="$store.donations.openDropdown = false"
-              class="relative inline-block mb-1 hover:cursor-pointer"
+              class="relative inline-block mb-2 hover:cursor-pointer"
             >
               <!-- donation button with dropdown icon -->
               <div
@@ -64,7 +65,7 @@
                 "
               >
                 <button
-                  @click.prevent="$store.donations.clickDonation('crypto')"
+                  @click.prevent="$store.donations.donateCrypto()"
                   class="px-4 py-2 hover:cursor-pointer"
                   :aria-expanded="$store.donations.openDropdown"
                   aria-haspopup="listbox"
@@ -140,16 +141,30 @@
               </div>
             </div>
 
-            <!-- address display -->
-            <div class="group inline-flex gap-2 items-center">
-              <em
-                class="text-xs text-black/50"
-                x-text="'Address: ' + $store.donations.recipientAddressFormat"
-                :title="$store.donations.recipientAddress"></em>
+            <!-- qrcode display -->
+            <div
+              x-show="$store.donations.showDonationQR"
+              class="mb-0"
+            >
+              <img
+                :src="$store.donations.donationQrBase64"
+                title="Scan this QR code to support us!"
+                class="mx-auto"
+              />
+            </div>
+
+            <!-- pay-by-link display -->
+            <div
+              x-show="$store.donations.showDonationLink"
+              class="mb-1 group inline-flex gap-2 items-center">
+              <a
+                :href="$store.donations.donationLink"
+                class="text-xs font-mono text-black/50"
+                x-text="$store.donations.shortenedDonationLink"></a>
 
               <button
                 type="button"
-                @click="$store.donations.copyRecipientAddress()"
+                @click="$store.donations.copyDonationLink()"
                 class="text-black/50 hover:text-black/80 hover:cursor-pointer"
               >
                 <!-- clipboard-document-list -->
@@ -167,9 +182,31 @@
                 class="text-xs text-black/50">Copied <span class="text-green-400">✓</span></em>
             </div>
 
+            <!-- close qrcode display -->
+            <div
+              x-show="$store.donations.showDonationQR"
+              class="mb-2"
+            >
+              <button
+                type="button"
+                @click="$store.donations.useOtherCrypto()"
+                class="inline-flex gap-2 items-center font-mono text-xs text-black/50 hover:cursor-pointer hover:text-black/80"
+              >
+                <!-- arrow-left-end-on-rectangle -->
+                <svg
+                  xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                  stroke-width="1.5" stroke="currentColor"
+                  class="h-4 w-4"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                </svg>
+                <span>Use other crypto</span>
+              </button>
+            </div>
+
             <!-- donate with buymeacoffee -->
             <a
-              @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+              @click.prevent="$store.donations.donateCookie()"
               href="https://www.buymeacoffee.com/evias"
               target="_blank"
               class="w-full"
@@ -240,5 +277,8 @@
         </div>
       </div>
     </div>
+
+    <!-- QR Code library for crypto donations -->
+    <script defer src="/assets/qrcode.min.js"></script>
   </div>
 </template>

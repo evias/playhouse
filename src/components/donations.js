@@ -47,35 +47,40 @@ document.addEventListener('alpine:init', () => {
       `Close, regret later`,
     ],
 
-    // ── state ──────────────────────────────────────────
+    // ── state ───────────────────────────────────────────────
     clicked: false,
     lastAt: null,
 
-    // ── ui state ──────────────────────────────────────────
+    // ── ui state ────────────────────────────────────────────
     showDonations: false,
     showThankYou: false,
     donationsType: null,
+    showCloseMsg: false,
+    randCloseMsg: null,
+    showPopupMsg: false,
+    showDonationQR: false,
+    showDonationLink: false,
 
+    // ── ui effects ──────────────────────────────────────────
     showThinkingMsg: false,
     showDonateMsg: false,
     showThoughtsMsg: false,
     showThoughtToClose: false,
-    showCloseMsg: false,
-    randCloseMsg: null,
-    showPopupMsg: false,
     showClipboardMsg: false,
 
+    // ── ui data ─────────────────────────────────────────────
     openDropdown: false,
     selectedToken: 'SOL',
     selectedTokenName: 'Solana',
     selectedTokenTicker: 'SOL',
+    donationQrDataUrl: '',
     availableTokens: [
       { id: 'SOL',  label: 'Solana', ticker: 'SOL'   },
       { id: 'ETH',  label: 'Ethereum', ticker: 'ETH' },
       { id: 'BTC',  label: 'Bitcoin', ticker: 'BTC'  },
-      { id: 'eth.USDC', label: 'USDC', ticker: 'USDC'      }, // USDC on Ethereum
-      { id: 'sol.USDC', label: 'USDC', ticker: 'USDC'      }, // USDC on Solana
-      { id: 'sol.EURC', label: 'EURC', ticker: 'EURC'      }, // EURC on Solana
+      //{ id: 'eth.USDC', label: 'USDC', ticker: 'USDC'      }, // USDC on Ethereum
+      //{ id: 'sol.USDC', label: 'USDC', ticker: 'USDC'      }, // USDC on Solana
+      //{ id: 'sol.EURC', label: 'EURC', ticker: 'EURC'      }, // EURC on Solana
     ],
 
     get recipientAddress() {
@@ -86,6 +91,20 @@ document.addEventListener('alpine:init', () => {
     get recipientAddressFormat() {
       const addr = this.recipientAddress;
       return addr.substr(0, 6) + '...' + addr.substr(-8);
+    },
+
+    get donationQrBase64() {
+      return this.donationQrDataUrl;
+    },
+
+    get donationLink() {
+      return this.donationsByToken[this.selectedToken].url;
+    },
+
+    get shortenedDonationLink() {
+      const [ _, scheme, addr ] = this.donationLink.match(/^([a-zA-Z0-9]+)\:(\w+)(.*)$/);
+      const short = addr.substr(0, 6) + '...' + addr.substr(-4);
+      return `${scheme}:${short}`;
     },
 
     reset: function() {
@@ -100,6 +119,9 @@ document.addEventListener('alpine:init', () => {
       this.showThinkingClose = false;
       this.showThoughtToClose = false;
       this.showCloseMsg = false;
+
+      this.showDonationQR = false;
+      this.showDonationLink = false;
     },
 
     load: function(opts) {
@@ -143,6 +165,7 @@ document.addEventListener('alpine:init', () => {
         close = parseInt(opts['close']);
       }
 
+      // "thoughts" effect
       setTimeout(() => this.showThinkingMsg = true, 3000);
       setTimeout(() => {
         this.showThinkingMsg = false;
@@ -166,16 +189,8 @@ document.addEventListener('alpine:init', () => {
       this.reset();
     },
 
-    clickDonation: function(type) {
-      if (type === "crypto") {
-        const paymentUrl = this.donationsByToken[this.selectedToken].url;
-        console.log("url: ", paymentUrl);
-        if (! window.open(paymentUrl, '_blank')) {
-          // Popup blocked, show message.
-          this.showPopupMsg = true;
-          return false;
-        }
-      } else if (! window.open('https://www.buymeacoffee.com/evias', '_blank')) {
+    donateCookie: async function() {
+      if (! window.open('https://www.buymeacoffee.com/evias', '_blank')) {
         // Popup blocked, show message.
         this.showPopupMsg = true;
         return false;
@@ -194,10 +209,48 @@ document.addEventListener('alpine:init', () => {
       return false;
     },
 
-    copyRecipientAddress: async function() {
-      const addr = this.recipientAddress;
+    useOtherCrypto: function() {
+      this.showDonationQR = false;
+      this.showDonationLink = false;
+    },
+
+    donateCrypto: async function() {
+      this.donationQrDataUrl = await this.generateQR(
+        this.donationsByToken[this.selectedToken].url
+      );
+      console.log("data url: ", this.donationQrDataUrl);
+
+      this.showDonationQR = true;
+      this.showDonationLink = true;
+
+      return false;
+    },
+
+    saveDonation: function() {
+      const clicked = true;
+      const lastAt = new Date().valueOf();
+      this.save({
+        clicked,
+        lastAt,
+      });
+
+      this.showDonations = false;
+      this.showThankYou = true;
+      this.reset();
+    },
+
+    generateQR: async function(url) {
+      return await QRCode.toDataURL(url, {
+        errorCorrectionLevel: 'M',
+        margin: 2,
+        width: 256,
+      });
+    },
+
+    copyDonationLink: async function() {
+      const url = this.donationsByToken[this.selectedToken].url;
       try {
-        await navigator.clipboard.writeText(addr);
+        await navigator.clipboard.writeText(url);
         this.showClipboardMsg = true;
       }
       catch {}
