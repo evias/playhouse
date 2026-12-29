@@ -6,6 +6,22 @@
       class="print:hidden! fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
     >
       <div class="relative w-full max-w-md rounded-lg bg-white shadow-2xl">
+        <!-- back to donations menu -->
+        <button type="button" 
+          aria-label="Back"
+          x-show="$store.donations.showDonationQR"
+          @click="$store.donations.useOtherCrypto()"
+          class="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
+          <!-- arrow-left-end-on-rectangle -->
+          <svg
+            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+            stroke-width="1.5" stroke="currentColor"
+            class="h-5 w-5"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+          </svg>
+        </button>
+        <!-- close donations popup -->
         <button type="button" 
           aria-label="Close"
           x-show="$store.donations.showThoughtToClose"
@@ -19,26 +35,48 @@
         <div class="px-6 py-8 sm:px-8">
           <div class="mx-auto mb-4">
             <img
+              x-show="!$store.donations.showDonationQR"
               class="mx-auto h-[92px] w-[92px] rounded-full"
               src="/assets/images/evias-donations.png"
             />
+            <img
+              x-show="$store.donations.showDonationQR"
+              class="mx-auto h-[92px] w-[92px] rounded-full"
+              src="/assets/images/evias-thankyou.png"
+            />
           </div>
-          <h2 class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          <h2
+            class="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
+            x-show="!$store.donations.showDonationQR"
+          >
             Support us, please!
           </h2>
           <p
-            x-show="$store.donations.donationsType && $store.donations.donationsType.length > 0"
-            class="min-h-[80px] mt-2 text-center text-sm leading-relaxed text-slate-500"
+            x-show="$store.donations.showDonationQR || ($store.donations.donationsType && $store.donations.donationsType.length > 0)"
+            class="mt-2 text-center text-sm leading-relaxed text-slate-500"
+            :class="{
+              'min-h-[80px]': !$store.donations.showDonationQR
+            }"
           >
-            Loving this tool?
-            <span x-ref="donationThinkingMsg" x-show="$store.donations.showThinkingMsg" class="font-mono bg-gray-200 text-black-500! animate-pulse">Thinking...</span>
-            <span x-ref="donationThoughtsMsg" x-show="$store.donations.showThoughtsMsg" class="font-mono text-black-500!">Thought for 4s ✓</span><br />
-            <span x-show="$store.donations.showDonateMsg">
+            <span x-show="!$store.donations.showDonationQR">Loving this tool?</span>
+            <span x-ref="donationThinkingMsg" x-show="$store.donations.showThinkingMsg && !$store.donations.showDonationQR" class="font-mono bg-gray-200 text-black-500! animate-pulse">Thinking...</span>
+            <span x-ref="donationThoughtsMsg" x-show="$store.donations.showThoughtsMsg && !$store.donations.showDonationQR" class="font-mono text-black-500!">Thought for 4s ✓</span>
+            <span x-show="$store.donations.showDonateMsg && !$store.donations.showDonationQR" class="block">
               A small donation helps our team cover the real costs of keeping it running — and keeps it <span class="font-bold">free</span>.
+            </span>
+            <span x-show="$store.donations.showDonationQR">
+              Scan the QR Code below to send
+              <span class="font-bold"
+                x-text="$store.donations.selectedTokenName"
+              ></span>
+              <span x-show="$store.donations.selectedTokenTicker !== $store.donations.selectedTokenName">
+                <span>(</span><span x-text="$store.donations.selectedTokenTicker"></span><span>)</span>
+              </span><br />
+              A small donation helps our team cover the real costs of keeping this app running — and keeps it <span class="font-bold">free</span>.
             </span>
           </p>
           <p
-            x-show="!$store.donations.donationsType || !$store.donations.donationsType.length"
+            x-show="!$store.donations.showDonationQR && (!$store.donations.donationsType || !$store.donations.donationsType.length)"
             class="min-h-[80px] mt-2 text-center text-sm leading-relaxed text-slate-500"
           >
             No sponsors, no investors, no ad networks.<br />
@@ -48,7 +86,7 @@
             <span x-show="$store.donations.showDonateMsg">Please, consider making a small donation.<br /></span>
             <span x-show="$store.donations.showPopupMsg" class="font-bold text-red-400">Your ad-blocker prevented us from opening the donations page, please disable it, then try again!</span>
           </p>
-          <div class="mt-6 space-y-4 sm:mt-2 text-center">
+          <div class="mt-6 space-y-1 sm:mt-2 text-center">
             <!-- donate with crypto -->
             <div
               x-show="!$store.donations.showDonationQR"
@@ -144,19 +182,18 @@
             <!-- qrcode display -->
             <div
               x-show="$store.donations.showDonationQR"
-              class="mb-0"
             >
               <img
                 :src="$store.donations.donationQrBase64"
                 title="Scan this QR code to support us!"
-                class="mx-auto"
+                class="mx-auto w-[192px] h-[192px]"
               />
             </div>
 
             <!-- pay-by-link display -->
             <div
               x-show="$store.donations.showDonationLink"
-              class="mb-1 group inline-flex gap-2 items-center">
+              class="group inline-flex gap-2 items-center">
               <a
                 :href="$store.donations.donationLink"
                 class="text-xs font-mono text-black/50"
@@ -182,30 +219,9 @@
                 class="text-xs text-black/50">Copied <span class="text-green-400">✓</span></em>
             </div>
 
-            <!-- close qrcode display -->
-            <div
-              x-show="$store.donations.showDonationQR"
-              class="mb-2"
-            >
-              <button
-                type="button"
-                @click="$store.donations.useOtherCrypto()"
-                class="inline-flex gap-2 items-center font-mono text-xs text-black/50 hover:cursor-pointer hover:text-black/80"
-              >
-                <!-- arrow-left-end-on-rectangle -->
-                <svg
-                  xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                  stroke-width="1.5" stroke="currentColor"
-                  class="h-4 w-4"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
-                </svg>
-                <span>Use other crypto</span>
-              </button>
-            </div>
-
             <!-- donate with buymeacoffee -->
             <a
+              x-show="!$store.donations.showDonationQR"
               @click.prevent="$store.donations.donateCookie()"
               href="https://www.buymeacoffee.com/evias"
               target="_blank"
@@ -216,28 +232,23 @@
                 src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
               />
             </a>
-            <em class="min-h-[34px] text-xs text-black/50">
+            <em
+              class="min-h-[34px] text-xs text-black/50">
               <span
-                x-show="
-                  !$store.donations.showThinkingClose &&
-                  !$store.donations.showThoughtToClose &&
-                  !$store.donations.showCloseMsg
-                "
-              >&nbsp;<br /></span>
-              <span
-                x-show="$store.donations.showThinkingClose"
+                x-show="!$store.donations.showDonationQR && $store.donations.showThinkingClose"
                 x-ref="donationThinkingClose"
                 class="font-mono animate-pulse">Thinking...</span>
               <span
-                x-show="$store.donations.showThoughtToClose"
+                x-show="!$store.donations.showDonationQR && $store.donations.showThoughtToClose"
                 class="hover:cursor-not-allowed!"
               >Thought for 5s ✓</span>
               <span
-                x-show="$store.donations.showCloseMsg"
+                x-show="!$store.donations.showDonationQR && $store.donations.showCloseMsg"
                 x-text="$store.donations.randCloseMsg + ' ✗'"
                 @click="$store.donations.denyDonation()"
                 class="block hover:text-red-400 hover:cursor-not-allowed!"
               ></span>
+              <span>&nbsp;</span>
             </em>
           </div>
         </div>

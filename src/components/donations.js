@@ -218,7 +218,6 @@ document.addEventListener('alpine:init', () => {
       this.donationQrDataUrl = await this.generateQR(
         this.donationsByToken[this.selectedToken].url
       );
-      console.log("data url: ", this.donationQrDataUrl);
 
       this.showDonationQR = true;
       this.showDonationLink = true;
