@@ -645,7 +645,7 @@
         // use Guest component
         this.$store.guest.loadUser();
         // use Donations component
-        this.$store.donations.load({ after: -1 });
+        this.$store.donations.load({ after: -1, actions: true });
 
         let app = Object.assign({}, this.EMPTY);
         try {
@@ -753,7 +753,7 @@
         this.rebuildScene();
         this.notify('Saved.', 'ok');
 
-        this.showDonations();
+        this.$store.donations.maybeOpenDonations("Roomies", { close: 7000 });
       },
 
       removeSelected() {
@@ -763,7 +763,7 @@
         else if (sel.kind === 'item') this.removeItem(sel.idx);
         else this.notify('The house itself cannot be deleted.', 'error');
 
-        this.showDonations();
+        this.$store.donations.maybeOpenDonations("Roomies", { close: 7000 });
       },
 
       // ── rooms ─────────────────────────────────────────────
@@ -786,7 +786,7 @@
         this.rebuildScene();
         this.notify('Room "' + f.name + '" added.', 'ok');
 
-        this.showDonations();
+        this.$store.donations.maybeOpenDonations("Roomies", { close: 7000 });
       },
 
       removeRoom(i) {
@@ -852,14 +852,6 @@
         this.rebuildScene();
       },
 
-      showDonations() {
-        // show donations after 2 or 3 actions, randomly.
-        const s = Math.floor(Math.random() * (3 - 2 + 1)) + 2;
-        if (++this.cntActions % s === 0) {
-          setTimeout(() => this.$store.donations.openDonations("Roomies", { close: 7000 }), 300);
-        }
-      },
-
       // ── items ─────────────────────────────────────────────
       addItem() {
         const f = this.itemForm;
@@ -880,7 +872,7 @@
         this.rebuildScene();
         this.notify('"' + f.name + '" added — drag it to place it.', 'ok');
 
-        this.showDonations();
+        this.$store.donations.maybeOpenDonations("Roomies", { close: 7000 });
       },
 
       removeItem(i) {

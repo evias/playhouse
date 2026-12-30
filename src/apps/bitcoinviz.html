@@ -391,13 +391,26 @@
         </div>
       </section>
 
-      <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
+      <!-- ══════════════════ FACTS ══════════════════ -->
+      <div x-data="mountComponent('didyouknow', 'evias-didyouknow', $el)"></div>
+
+      <!-- ══════════════════ DONATIONS ══════════════════ -->
       <div x-data="mountComponent('donations', 'evias-donations', $el)">
         <noscript>
           <h2>Support us, please.</h2>
           <p>Please, consider making a small donation.</p>
-          <a href="https://www.buymeacoffee.com/evias" target="_blank" class="w-full">
-            <img class="mx-auto" src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" />
+
+          <!-- donate with buymeacoffee -->
+          <a
+            @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+            href="https://www.buymeacoffee.com/evias"
+            target="_blank"
+            class="w-full"
+          >
+            <img
+              class="mx-auto"
+              src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+            />
           </a>
         </noscript>
       </div>
@@ -558,6 +571,21 @@
       loadApp() {
         // use Guest component
         this.$store.guest.loadUser();
+        // use Donations component
+        this.$store.donations.load({ after: -1, actions: true });
+        // use DidYouKnow component
+        this.$store.didyouknow.load([
+          { text: 'Bitcoin launched on January 3, 2009 — Satoshi Nakamoto mined the genesis block (block 0), embedding the headline "Chancellor on brink of second bailout for banks" from The Times, both a timestamp and a statement of purpose.' },
+          { text: 'The supply is capped at 21 million coins — This limit is enforced by consensus rules, not promises. Roughly 19.8+ million BTC already exist, and the last satoshi is projected to be mined around the year 2140.' },
+          { text: 'Issuance halves every 210,000 blocks (~4 years) — The block subsidy started at 50 BTC and dropped to 6.25 BTC in 2020, then 3.125 BTC in April 2024. This geometric decay is why inflation trends toward zero.' },
+          { text: 'The smallest unit is the satoshi — 1 BTC = 100,000,000 sats. Like most things in Bitcoin\'s codebase, amounts are integer satoshis internally; the "decimal point" is purely a display convention.' },
+          { text: 'Proof of Work is SHA-256d mining — Miners hash the block header twice with SHA-256, searching for a result below the difficulty target. Adjusting difficulty every 2,016 blocks keeps the average block interval near 10 minutes regardless of hashrate changes.' },
+          { text: 'There are no accounts — there are UTXOs — Bitcoin tracks unspent transaction outputs, not balances. Your "balance" is the sum of UTXOs your keys can unlock, which is why transactions consume inputs and return change.' },
+          { text: 'Bitcoin Script is deliberately not Turing-complete — It\'s a simple stack-based language without loops, which makes transaction validity decidable and the system predictable. Programmability comes from script types (P2PKH, P2SH, SegWit v0, Taproot v1) rather than arbitrary smart contracts.' },
+          { text: 'The block size limit was raised by SegWit, not a fork of the base limit — Segregated Witness (2017) moved signatures into a separate commit, effectively raising capacity to ~4M weight units and fixing malleability, enabling Lightning Network payment channels.' },
+          { text: 'Private keys are 256-bit numbers, addresses are hashes of public keys — A Bitcoin address (e.g. P2WPKH) is derived by hashing the public key, so the public key is only revealed when you spend. Taproot goes further: with key aggregation, even a multisig spend can reveal just one public key.' },
+          { text: 'Consensus is enforced by full nodes, not miners alone — Every node independently validates every block and transaction against the same rules; miners propose, but nodes decide what\'s valid. This separation is why invalid blocks — even from majority hashrate — get rejected by the network.' },
+        ]);
 
         let app = Object.assign({}, this.EMPTY);
         try {
@@ -652,6 +680,8 @@
           this.notify('Not found on ' + this.nodeName() + ': ' + e.message, 'error', 10000);
         }
         finally { this.busy = false; }
+
+        this.$store.donations.maybeOpenDonations("BitcoinViz", { close: 7000 });
       },
 
       looksLikeAddress(q) {
@@ -677,6 +707,8 @@
           this.view = 'block';
           this.saveApp();
           this.focusHeading('block-heading');
+
+          this.$store.donations.maybeOpenDonations("BitcoinViz", { close: 7000 });
         }
         catch (e) {
           this.notify('Could not load block: ' + (e.message || e), 'error', 10000);
@@ -750,6 +782,8 @@
         this.tx = null; this.txDetailsUnavailable = false;
         this.address = null; this.addrTxes = [];
         this.$nextTick(() => document.getElementById('viz-query') && document.getElementById('viz-query').focus());
+
+        this.$store.donations.maybeOpenDonations("BitcoinViz", { close: 7000 });
       },
 
       focusHeading(id) {

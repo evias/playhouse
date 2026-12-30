@@ -241,9 +241,10 @@
         <p class="mt-2 text-center text-[11px] text-slate-500">🔒 Private keys are hidden by default — click 👁️ to reveal, 📋 to copy. Treat every WIF like cash.</p>
       </section>
 
+      <!-- ══════════════════ FACTS ══════════════════ -->
       <div x-data="mountComponent('didyouknow', 'evias-didyouknow', $el)"></div>
 
-      <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
+      <!-- ══════════════════ DONATIONS ══════════════════ -->
       <div x-data="mountComponent('donations', 'evias-donations', $el)">
         <noscript>
           <h2>Support us, please.</h2>
@@ -401,14 +402,12 @@
       message: '',
       messageType: 'ok',
       mnemonicValid: null, // null = unknown, true/false
-      cntActions: 0,
 
       // ── init ──────────────────────────────────────────────
       init() {
         this.app = this.loadApp();
         this.$watch('app.mnemonic', () => this.checkMnemonic());
         this.checkMnemonic();
-        this.cntActions = 0;
       },
 
       // ── persistence (mirrors ShippingBox) ─────────────────
@@ -416,7 +415,7 @@
         // use Guest component
         this.$store.guest.loadUser();
         // use Donations component
-        this.$store.donations.load({ after: -1 });
+        this.$store.donations.load({ after: -1, actions: true });
         // use DidYouKnow component
         this.$store.didyouknow.load([
           { text: 'HD derivation lets one master seed generate an entire tree of keypairs via child key derivation (CKD), using only 256 bits of entropy plus a chain code. No need to back up every key.' },
@@ -463,21 +462,12 @@
         this.$store.guest.loadUser();
 
         this.notify('App state cleared.', 'ok');
-        this.cntActions = 0;
       },
 
       notify(msg, type, delay) {
         this.message = msg;
         this.messageType = type || 'ok';
         setTimeout(() => this.message = '', delay || 6000);
-      },
-
-      showDonations() {
-        // show donations after 2 or 3 actions, randomly.
-        const s = Math.floor(Math.random() * (3 - 2 + 1)) + 2;
-        if (++this.cntActions % s === 0) {
-          setTimeout(() => this.$store.donations.openDonations("BitcoinKeys", { close: 7000 }), 300);
-        }
       },
 
       // ── mnemonic ──────────────────────────────────────────
@@ -505,7 +495,7 @@
         this.checkMnemonic();
         this.notify('Fresh ' + this.app.words + '-word mnemonic generated. 🔐', 'ok');
 
-        this.showDonations();
+        this.$store.donations.maybeOpenDonations("BitcoinKeys", { close: 7000 });
       },
 
       // ── derivation ────────────────────────────────────────
@@ -571,7 +561,7 @@
             }
           });
 
-          this.showDonations();
+          this.$store.donations.maybeOpenDonations("BitcoinKeys", { close: 7000 });
         }
         catch (e) {
           this.notify('Derivation failed: ' + (e.message || e), 'error', 10000);
@@ -593,7 +583,7 @@
           this.notify('Could not copy — your browser blocked clipboard access.', 'error');
         }
 
-        this.showDonations();
+        this.$store.donations.maybeOpenDonations("BitcoinKeys", { close: 7000 });
       },
 
       async mountComponent(component, id, container) {

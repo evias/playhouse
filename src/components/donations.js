@@ -52,6 +52,8 @@ document.addEventListener('alpine:init', () => {
     // ── state ───────────────────────────────────────────────
     clicked: false,
     lastAt: null,
+    cntActions: 0,
+    enableActions: false,
 
     // ── ui state ────────────────────────────────────────────
     showTipJar: true,
@@ -167,6 +169,12 @@ document.addEventListener('alpine:init', () => {
         after = parseInt(opts['after']);
       }
 
+      // count actions and display randomly after 2 or 3.
+      let actions = false;
+      if (opts && opts['actions'] === true) {
+        actions = (Alpine.store('donations').enableActions = true);
+      }
+
       if (after > 0) {
         setTimeout(() => this.openDonations(), after);
       }
@@ -174,6 +182,18 @@ document.addEventListener('alpine:init', () => {
 
     save: function(data) {
       localStorage.setItem(DONATIONS_KEY, JSON.stringify(data || '{}'));
+    },
+
+    maybeOpenDonations: function(app, opts) {
+      if (!this.enableActions) {
+        return this.openDonations(app, opts);
+      }
+
+      // show donations after 2 or 3 actions, randomly.
+      const s = Math.floor(Math.random() * (3 - 2 + 1)) + 2;
+      if (++this.cntActions % s === 0) {
+        setTimeout(() => this.openDonations(app, opts), 300);
+      }
     },
 
     openDonations: function(app, opts) {

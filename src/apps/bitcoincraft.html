@@ -846,7 +846,6 @@
         mempool: [],   // [{txid, from, to, amount(sats), fee(sats), sig, sel}]
         chain: [],     // [{height, hash, prevHash, merkleRoot, nonce, txCount, reward, fees, miner, ts, txids}]
         difficulty: 3,
-        factIndex: 0,
         lastAt: null,
       },
       app: {},
@@ -871,9 +870,6 @@
       get chain() { return this.app.chain || []; },
       get mining() { return this.run.mining; },
       get phase() { return this.run.phase; },
-      get fact() {
-        return this.FACTS[(this.app.factIndex || 0) % this.FACTS.length];
-      },
       get selBlock() {
         return this.selectedBlock != null ? this.chain[this.selectedBlock] : null;
       },
@@ -894,7 +890,7 @@
         // use Guest component
         this.$store.guest.loadUser();
         // use Donations component
-        this.$store.donations.load({ after: -1 });
+        this.$store.donations.load({ after: -1, actions: true });
         // use DidYouKnow component
         this.$store.didyouknow.load([
           { text: 'The genesis block contains the headline "Chancellor on brink of second bailout for banks" — a timestamp and a statement of intent, carved into Bitcoin\'s first block forever.' },
@@ -992,6 +988,8 @@
         this.keyDerived = false;
         this.saveApp();
         this.notify('🎲 Key-pair generated — the address is derived from the paired public key. The private key stays in memory only.', 'ok', 8000);
+
+        this.$store.donations.maybeOpenDonations("BitcoinCraft", { close: 7000 });
       },
 
       // ── private key export (memory-only key → user-controlled export) ──
@@ -1133,9 +1131,7 @@
 
         this.notify('🧾 Signed & added to mempool — txid ' + txid.slice(0, 12) + '…', 'ok');
 
-        if (this.app.mempool.length % 2 == 0) {
-          setTimeout(() => this.$store.donations.openDonations("BitcoinCraft", { close: 7000 }), 300);
-        }
+        this.$store.donations.maybeOpenDonations("BitcoinCraft", { close: 7000 });
       },
 
       removeTx(i) {

@@ -235,19 +235,12 @@
       </div>
 
       <!-- ══════════════════ FACTS ══════════════════ -->
-      <div class="mx-auto mt-8 max-w-3xl rounded-xl border border-space-700 bg-space-800/40 p-4">
-        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Did you know?</h3>
-        <p class="text-sm leading-relaxed text-slate-400" x-text="fact"></p>
-        <button
-          type="button"
-          @click="nextFact()"
-          class="mt-3 rounded-md border border-primary-500/30 bg-space-800 px-3 py-1.5 text-xs text-slate-300 transition hover:border-primary-400/60 hover:text-white"
-        >Another one →</button>
-      </div>
+      <div x-data="mountComponent('didyouknow', 'evias-didyouknow', $el)"></div>
 
       <p class="mt-3 text-center text-xs text-slate-500" x-text="'Hashing as ' + $store.guest.userId + ' — your preferences are saved on this device.'"></p>
     </section>
 
+    <!-- ══════════════════ DONATIONS ══════════════════ -->
     <div x-data="mountComponent('donations', 'evias-donations', $el)">
       <noscript>
         <h2>Support us, please.</h2>
@@ -1098,27 +1091,11 @@
       'whirlpool':  { label: 'Whirlpool',  bits: 512, rounds: 10, fn: whirlpool },
     };
 
-    const FACTS = [
-      "SHA3 was selected by NIST in 2012 through a public competition that ran for five years — Keccak beat 63 other submissions.",
-      "Bitcoin addresses are RIPEMD-160(SHA-256(public key)) — two hash functions stacked for extra safety.",
-      "MD5 produces 128-bit digests and is considered broken since 2004 — never use it for security, only for legacy checksums.",
-      "SHAKE is an 'extendable-output function': you decide how long the digest should be, like a hash with an adjustable spout.",
-      "A single-bit change in the input changes roughly half of all output bits — that's the avalanche effect.",
-      "CRC is not a cryptographic hash: it detects accidental corruption in network packets, but it's trivial to forge.",
-      "Whirlpool was designed by Vincent Rijmen (of AES fame) and Paulo Barreto, and produces 512-bit digests.",
-      "BLAKE3 is extremely fast because it's parallelizable — it can use all CPU cores and even SIMD instructions.",
-      "Hash functions are one-way: from the digest alone, you cannot reconstruct the input (except by brute force).",
-      "Git uses SHA-1 to name every commit — a 40-character hexadecimal fingerprint of your code's history.",
-      "Password databases never store passwords — they store salted hashes, so even admins can't read your secret.",
-      "The 'avalanche' test: hash 'hello' and 'hellp' — the two digests will look completely unrelated.",
-    ];
-
     Alpine.data('shaMate', () => ({
       // ── state ─────────────────────────────────────────────
       EMPTY: {
         input: '',
         algo: 'sha3-256',
-        factIndex: 0,
         lastAt: null,
       },
       app: Object.assign({}, this.EMPTY),
@@ -1137,7 +1114,6 @@
       set input(v) { this.app.input = v; },
       get algo() { return this.app.algo; },
       set algo(v) { this.app.algo = v; },
-      get fact() { return FACTS[this.app.factIndex % FACTS.length]; },
       get rounds() {
         const a = ALGOS[this.app.algo];
         return a ? a.rounds : 0;
@@ -1171,6 +1147,21 @@
         this.$store.guest.loadUser();
         // use Donations component
         this.$store.donations.load({ after: -1 });
+        // use DidYouKnow component
+        this.$store.didyouknow.load([
+          { text: 'SHA3 was selected by NIST in 2012 through a public competition that ran for five years — Keccak beat 63 other submissions.' },
+          { text: 'Bitcoin addresses are RIPEMD-160(SHA-256(public key)) — two hash functions stacked for extra safety.' },
+          { text: 'MD5 produces 128-bit digests and is considered broken since 2004 — never use it for security, only for legacy checksums.' },
+          { text: 'SHAKE is an "extendable-output function": you decide how long the digest should be, like a hash with an adjustable spout.' },
+          { text: 'A single-bit change in the input changes roughly half of all output bits — that\'s the avalanche effect.' },
+          { text: 'CRC is not a cryptographic hash: it detects accidental corruption in network packets, but it\'s trivial to forge.' },
+          { text: 'Whirlpool was designed by Vincent Rijmen (of AES fame) and Paulo Barreto, and produces 512-bit digests.' },
+          { text: 'BLAKE3 is extremely fast because it\'s parallelizable — it can use all CPU cores and even SIMD instructions.' },
+          { text: 'Hash functions are one-way: from the digest alone, you cannot reconstruct the input (except by brute force).' },
+          { text: 'Git uses SHA-1 to name every commit — a 40-character hexadecimal fingerprint of your code\'s history.' },
+          { text: 'Password databases never store passwords — they store salted hashes, so even admins can\'t read your secret.' },
+          { text: 'The "avalanche" test: hash "hello" and "hellp" — the two digests will look completely unrelated.' },
+        ]);
 
         // custom app state
         let app = Object.assign({}, this.EMPTY);
@@ -1182,7 +1173,6 @@
           app.lastAt = new Date().valueOf();
           app.input = '';
           app.algo = 'sha3-256';
-          app.factIndex = 0;
           this.saveApp(app);
         }
 
@@ -1219,11 +1209,6 @@
       algoLabel() {
         const a = ALGOS[this.app.algo];
         return a ? a.label : this.app.algo;
-      },
-
-      nextFact() {
-        this.app.factIndex = (this.app.factIndex + 1) % FACTS.length;
-        this.saveApp();
       },
 
       updateDigest() {
