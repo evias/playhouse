@@ -416,19 +416,7 @@
       </section>
 
       <!-- ══════════════════ DID YOU KNOW ══════════════════ -->
-      <section aria-labelledby="facts-heading" class="mt-8 rounded-2xl border border-accent-500/25 bg-gradient-to-br from-space-900/90 to-space-800/60 p-5 sm:p-6">
-        <h2 id="facts-heading" class="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-accent-300">
-          <span aria-hidden="true">💡</span> Did you know?
-        </h2>
-        <div class="mt-3 flex items-start gap-3">
-          <span class="text-3xl leading-none" x-text="fact.icon" aria-hidden="true"></span>
-          <p class="text-sm leading-relaxed text-slate-300" aria-live="polite" x-text="fact.text"></p>
-        </div>
-        <button type="button" @click="nextFact()"
-          class="mt-4 rounded-lg border border-accent-500/40 bg-space-800 px-4 py-2 text-xs font-bold text-accent-300 transition hover:border-accent-400 hover:bg-accent-500/10 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
-          Next fact →
-        </button>
-      </section>
+      <div x-data="mountComponent('didyouknow', 'evias-didyouknow', $el)"></div>
 
       <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
       <div x-data="mountComponent('donations', 'evias-donations', $el)">
@@ -852,17 +840,6 @@
         { title: 'Block found — broadcast!', desc: 'Your valid block extends the chain and earns the reward. Miners start on top of it.' },
       ],
 
-      FACTS: [
-        { icon: '🧊', text: 'The genesis block contains the headline "Chancellor on brink of second bailout for banks" — a timestamp and a statement of intent, carved into Bitcoin\'s first block forever.' },
-        { icon: '🪙', text: 'There will only ever be 21 million bitcoins. The block subsidy halves every 210,000 blocks — 50, 25, 12.5… — until around the year 2140.' },
-        { icon: '⛏️', text: 'Mining is a lottery: miners grind through nonces looking for a hash below the target. Difficulty retargets every 2016 blocks to keep blocks ~10 minutes apart.' },
-        { icon: '🌳', text: 'A block\'s merkle root commits every transaction: change one byte of any tx and the root — and therefore the block header hash — changes completely.' },
-        { icon: '📜', text: 'Bitcoin has smart contracts too: its Script language powers multisig, timelocks and HTLCs — the building blocks of the Lightning Network.' },
-        { icon: '🔑', text: 'A private key is just a number below ~1.16×10⁷⁷. The public key is a point on the secp256k1 curve, and the address is a hash of it — one-way all the way down.' },
-        { icon: '🍕', text: 'The first real Bitcoin purchase was 10,000 BTC for two pizzas (May 22, 2010) — celebrated every year as Bitcoin Pizza Day.' },
-        { icon: '🔗', text: 'Blocks are chained by hash: each header stores the previous block\'s hash. Rewrite history and you must re-mine every block that comes after it.' },
-      ],
-
       // ── persisted state ───────────────────────────────────
       EMPTY: {
         address: '',
@@ -918,6 +895,17 @@
         this.$store.guest.loadUser();
         // use Donations component
         this.$store.donations.load({ after: -1 });
+        // use DidYouKnow component
+        this.$store.didyouknow.load([
+          { text: 'The genesis block contains the headline "Chancellor on brink of second bailout for banks" — a timestamp and a statement of intent, carved into Bitcoin\'s first block forever.' },
+          { text: 'There will only ever be 21 million bitcoins. The block subsidy halves every 210,000 blocks — 50, 25, 12.5… — until around the year 2140.' },
+          { text: 'Mining is a lottery: miners grind through nonces looking for a hash below the target. Difficulty retargets every 2016 blocks to keep blocks ~10 minutes apart.' },
+          { text: 'A block\'s merkle root commits every transaction: change one byte of any tx and the root — and therefore the block header hash — changes completely.' },
+          { text: 'Bitcoin has smart contracts too: its Script language powers multisig, timelocks and HTLCs — the building blocks of the Lightning Network.' },
+          { text: 'A private key is just a number below ~1.16×10⁷⁷. The public key is a point on the secp256k1 curve, and the address is a hash of it — one-way all the way down.' },
+          { text: 'The first real Bitcoin purchase was 10,000 BTC for two pizzas (May 22, 2010) — celebrated every year as Bitcoin Pizza Day.' },
+          { text: 'Blocks are chained by hash: each header stores the previous block\'s hash. Rewrite history and you must re-mine every block that comes after it.' },
+        ]);
 
         let app = Object.assign({}, this.EMPTY);
         try {
@@ -1004,11 +992,6 @@
         this.keyDerived = false;
         this.saveApp();
         this.notify('🎲 Key-pair generated — the address is derived from the paired public key. The private key stays in memory only.', 'ok', 8000);
-      },
-
-      nextFact() {
-        this.app.factIndex = ((this.app.factIndex || 0) + 1) % this.FACTS.length;
-        this.saveApp();
       },
 
       // ── private key export (memory-only key → user-controlled export) ──

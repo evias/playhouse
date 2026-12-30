@@ -313,7 +313,7 @@
 
     <!-- tip-jar widget -->
     <div
-      x-show="$store.donations.showTipJar"
+      x-show="$store.donations.showTipJar && !$store.donations.showDonations"
       @mouseenter="$store.donations.expandTipJar = true"
       @click.outside="$store.donations.expandTipJar = false"
       class="print:hidden! fixed right-0 bottom-0 z-49 flex items-end justify-end p-4"

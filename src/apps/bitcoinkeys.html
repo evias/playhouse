@@ -241,13 +241,25 @@
         <p class="mt-2 text-center text-[11px] text-slate-500">🔒 Private keys are hidden by default — click 👁️ to reveal, 📋 to copy. Treat every WIF like cash.</p>
       </section>
 
+      <div x-data="mountComponent('didyouknow', 'evias-didyouknow', $el)"></div>
+
       <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
       <div x-data="mountComponent('donations', 'evias-donations', $el)">
         <noscript>
           <h2>Support us, please.</h2>
           <p>Please, consider making a small donation.</p>
-          <a href="https://www.buymeacoffee.com/evias" target="_blank" class="w-full">
-            <img class="mx-auto" src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" />
+
+          <!-- donate with buymeacoffee -->
+          <a
+            @click.prevent="$store.donations.clickDonation('buymeacoffee')"
+            href="https://www.buymeacoffee.com/evias"
+            target="_blank"
+            class="w-full"
+          >
+            <img
+              class="mx-auto"
+              src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff"
+            />
           </a>
         </noscript>
       </div>
@@ -389,18 +401,35 @@
       message: '',
       messageType: 'ok',
       mnemonicValid: null, // null = unknown, true/false
+      cntActions: 0,
 
       // ── init ──────────────────────────────────────────────
       init() {
         this.app = this.loadApp();
         this.$watch('app.mnemonic', () => this.checkMnemonic());
         this.checkMnemonic();
+        this.cntActions = 0;
       },
 
       // ── persistence (mirrors ShippingBox) ─────────────────
       loadApp() {
         // use Guest component
         this.$store.guest.loadUser();
+        // use Donations component
+        this.$store.donations.load({ after: -1 });
+        // use DidYouKnow component
+        this.$store.didyouknow.load([
+          { text: 'HD derivation lets one master seed generate an entire tree of keypairs via child key derivation (CKD), using only 256 bits of entropy plus a chain code. No need to back up every key.' },
+          { text: 'A 128-bit entropy seed becomes a 12-word mnemonic, 256-bit becomes 24 words. The final word (or part of it) embeds a checksum: a wrong word fails validation' },
+          { text: 'An optional passphrase (25th word) feeds PBKDF2-HMAC-SHA512 (2048 rounds) with the mnemonic to stretch into the 512-bit BIP39 seed. Different passphrase = entirely different wallet tree (plausible deniability).' },
+          { text: 'In paths like m/44\'/0\'/0\', the apostrophe means hardened derivation (index ≥ 2³¹), which requires the private parent key — it prevents a leaked xpub from exposing child keys.' },
+          { text: 'BIP44 defined the path convention: m / purpose\' / coin_type\' / account\' / change / address_index, e.g. m/44\'/0\'/0\'/0/5 = legacy P2PKH, Bitcoin (coin_type 0), receiving address #5.' },
+          { text: 'Each BIP43 "purpose" identifies a script type: 44\' = P2PKH, 49\' = P2SH-P2WPKH (wrapped segwit, 3… addresses), 84\' = P2WPKH native segwit (bech32 bc1q…), 86\' = Taproot P2TR (bech32m bc1p…).' },
+          { text: 'Taproot uses Schnorr signatures (BIP340): key aggregation makes multi-party transactions look like single-signature ones on-chain, improving privacy and reducing fee/size.' },
+          { text: 'A WIF private key = 0x80 version byte + 32-byte secret (+ 0x01 if compressed) + 4-byte double-SHA256 checksum, base58-encoded. The "K"/"L" vs "5" prefix tells you whether the pubkey is compressed.' },
+          { text: 'An xprv/xpub (BIP32 serialization, version 0x0488ADE4/0x0488B21E) bundles key + chain code + depth + fingerprint, enabling whole-subtree derivation. Never share an xprv.' },
+          { text: 'From a single 512-bit BIP39 seed, HDKey.fromMasterSeed() derives master + chain code, and every path (m/0, m/44\'/0\'/…, m/86\'/0\'/…) is deterministic: same seed + same path + same passphrase = same keys.' },
+        ]);
 
         let app = Object.assign({}, this.EMPTY);
         try {
@@ -434,12 +463,21 @@
         this.$store.guest.loadUser();
 
         this.notify('App state cleared.', 'ok');
+        this.cntActions = 0;
       },
 
       notify(msg, type, delay) {
         this.message = msg;
         this.messageType = type || 'ok';
         setTimeout(() => this.message = '', delay || 6000);
+      },
+
+      showDonations() {
+        // show donations after 2 or 3 actions, randomly.
+        const s = Math.floor(Math.random() * (3 - 2 + 1)) + 2;
+        if (++this.cntActions % s === 0) {
+          setTimeout(() => this.$store.donations.openDonations("BitcoinKeys", { close: 7000 }), 300);
+        }
       },
 
       // ── mnemonic ──────────────────────────────────────────
@@ -466,6 +504,8 @@
         this.saveApp();
         this.checkMnemonic();
         this.notify('Fresh ' + this.app.words + '-word mnemonic generated. 🔐', 'ok');
+
+        this.showDonations();
       },
 
       // ── derivation ────────────────────────────────────────
@@ -530,6 +570,8 @@
               el.focus({ preventScroll: true });
             }
           });
+
+          this.showDonations();
         }
         catch (e) {
           this.notify('Derivation failed: ' + (e.message || e), 'error', 10000);
@@ -550,6 +592,8 @@
         } catch(e) {
           this.notify('Could not copy — your browser blocked clipboard access.', 'error');
         }
+
+        this.showDonations();
       },
 
       async mountComponent(component, id, container) {

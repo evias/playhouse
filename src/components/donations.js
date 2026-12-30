@@ -9,6 +9,8 @@ document.addEventListener('alpine:init', () => {
    * Alpine.js Donations Component for eVias Playhouse
    *
    * - $store("donations")
+   *
+   * TODO: donation backend + save-discard for supporters.
    **/
   const DONATIONS_KEY = 'evias/playhouse/donations/v1';
   Alpine.store('donations', {
