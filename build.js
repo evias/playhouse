@@ -25,6 +25,7 @@ const APP_COPY_TPL = `/* ${APP_NAME}@${APP_VERSION} */
 
 const SOURCES = [
   "src/components/donations.js",
+  "src/components/didyouknow.js",
 ];
 
 // TODO: should also produce SHA checksums for every built file.
