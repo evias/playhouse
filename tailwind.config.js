@@ -34,7 +34,8 @@ module.exports = {
         'pop': 'pop 0.35s ease-out',
         'flash': 'flash 0.5s ease-out',
         'fade': 'fade .25s ease',
-        'spin': 'spin .8s linear infinite'
+        'spin': 'spin .8s linear infinite',
+        'shake': 'shake .5s'
       },
       keyframes: {
         float: {
@@ -53,7 +54,20 @@ module.exports = {
           '0%': { opacity: '0', transform: 'translateY(6px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' }
         },
-        spin: { to: { transform: 'rotate(360deg)' } }
+        spin: { to: { transform: 'rotate(360deg)' } },
+        shake: {
+          '0%':  { transform: 'translate(0px, 1px)' },
+          '10%': { transform: 'translate(0px, 2px)' },
+          '20%': { transform: 'translate(0px, 3px)' },
+          '30%': { transform: 'translate(0px, 2px)' },
+          '40%': { transform: 'translate(0px, 1px)' },
+          '50%': { transform: 'translate(0px, 2px)' },
+          '60%': { transform: 'translate(0px, 3px)' },
+          '70%': { transform: 'translate(0px, 2px)' },
+          '80%': { transform: 'translate(0px, 1px)' },
+          '90%': { transform: 'translate(0px, 2px)' },
+          '100%': { transform: 'translate(0px, 3px)' }
+        } 
       }
     }
   },

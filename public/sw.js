@@ -32,7 +32,8 @@ const SHELL = [
   "/assets/images/playhouse-logo.png",
   "/assets/images/playhouse-cover.png",
   "/assets/images/evias-donations.png",
-  "/assets/images/evias-thankyou.png"
+  "/assets/images/evias-thankyou.png",
+  "/assets/images/tipjar-donations-logo.png"
 ];
 
 self.addEventListener("install", (event) => {

@@ -52,6 +52,7 @@ document.addEventListener('alpine:init', () => {
     lastAt: null,
 
     // ── ui state ────────────────────────────────────────────
+    showTipJar: true,
     showDonations: false,
     showThankYou: false,
     donationsType: null,
@@ -60,6 +61,7 @@ document.addEventListener('alpine:init', () => {
     showPopupMsg: false,
     showDonationQR: false,
     showDonationLink: false,
+    expandTipJar: false,
 
     // ── ui effects ──────────────────────────────────────────
     showThinkingMsg: false,
@@ -209,6 +211,11 @@ document.addEventListener('alpine:init', () => {
     useOtherCrypto: function() {
       this.showDonationQR = false;
       this.showDonationLink = false;
+    },
+
+    tipCookie: function() {
+      window.open('https://www.buymeacoffee.com/evias', '_blank');
+      return false;
     },
 
     donateCookie: async function() {
