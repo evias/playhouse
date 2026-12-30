@@ -48,6 +48,7 @@ document.addEventListener('alpine:init', () => {
       `Maybe later™`,
       `Close, regret later`,
     ],
+    defaultSelectedToken: 'BTC',
 
     // ── state ───────────────────────────────────────────────
     clicked: false,
@@ -76,9 +77,9 @@ document.addEventListener('alpine:init', () => {
 
     // ── ui data ─────────────────────────────────────────────
     openDropdown: false,
-    selectedToken: 'SOL',
-    selectedTokenName: 'Solana',
-    selectedTokenTicker: 'SOL',
+    selectedToken: 'BTC',
+    selectedTokenName: 'Bitcoin',
+    selectedTokenTicker: 'BTC',
     donationQrDataUrl: '',
     availableTokens: [
       { id: 'SOL',  label: 'Solana', ticker: 'SOL'   },
@@ -147,6 +148,12 @@ document.addEventListener('alpine:init', () => {
       this.showDonationLink = false;
     },
 
+    // load initializes the donations widgets, and accepts options:
+    // - after: number, sets the delay (ms) after which the donations popup
+    //          automatically opens, set to -1 to disable auto-display.
+    // - actions: bool, sets whether actions are counted everytime the method
+    //            maybeOpenDonations is called.
+    // - default: string, sets the default selected token for donations.
     load: function(opts) {
       let data = {};
       try {
@@ -173,6 +180,20 @@ document.addEventListener('alpine:init', () => {
       let actions = false;
       if (opts && opts['actions'] === true) {
         actions = (Alpine.store('donations').enableActions = true);
+      }
+
+      // overwrites default selected token per-app (if desired).
+      if (opts && opts['default'] && opts['default'].length) {
+        if (this.availableTokens.some(v => v.id === opts['default'])) {
+          this.defaultSelectedToken = opts['default'];
+        }
+      }
+      if (t = this.availableTokens.find(
+        v => v.id === this.defaultSelectedToken
+      )) {
+        this.selectedToken = t.id;
+        this.selectedTokenName = t.label;
+        this.selectedTokenTicker = t.ticker;
       }
 
       if (after > 0) {
