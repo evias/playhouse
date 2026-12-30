@@ -488,6 +488,29 @@
           </div>
         </div>
 
+        <!-- ════════ APP: BitcoinKeys ════════ -->
+        <div
+          x-show="matches($el)"
+          @click="if (!['a', 'button'].includes($event.target.tagName.toLowerCase())) $refs.appLinkBitcoinKeys.click()"
+          data-name="bitcoinkeys"
+          data-tags="bitcoin keys bip32 bip39 bip44 bip49 bip84 mnemonic wallet derivation cryptography crypto app"
+          data-type="app"
+          class="relative rounded-xl border border-primary-500/20 bg-space-800/50 p-4 hover:cursor-pointer hover:bg-gradient-to-br hover:from-secondary-300/10 hover:to-primary-300/10"
+        >
+          <span class="absolute right-2 bottom-1.5 text-sm opacity-60" title="App">🧰</span>
+          <div class="flex flex-row gap-2">
+            <span class="text-2xl">🔑</span>
+            <div class="mt-1 font-bold text-white"><a x-ref="appLinkBitcoinKeys" href="/app/bitcoinkeys">BitcoinKeys</a></div>
+            <span class="mt-1.5 ml-auto text-[10px] font-semibold uppercase tracking-wider text-primary-300">App</span>
+          </div>
+          <p class="text-xs text-slate-400">Bitcoin Key Derivation Toolbox — BIP39 mnemonics and BIP32/44/49/84/86 HD wallet keys, right in your browser.</p>
+          <div class="mt-2 flex flex-wrap gap-1">
+            <button @click="tag = 'bitcoin'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">bitcoin</button>
+            <button @click="tag = 'bip39'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">bip39</button>
+            <button @click="tag = 'wallet'" class="rounded border border-space-700 bg-space-800/60 px-1.5 py-0.5 text-[10px] text-slate-500 transition hover:text-slate-300">wallet</button>
+          </div>
+        </div>
+
         <!-- ════════ APP: BitcoinCraft ════════ -->
         <div
           x-show="matches($el)"

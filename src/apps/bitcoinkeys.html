@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BitcoinKeys - BIP32/BIP39/BIP44 Key Derivation Toolbox</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#d65fa8">
+  <meta name="description" content="BitcoinKeys is a Bitcoin key derivation toolbox: generate BIP39 mnemonics (12 or 24 words) and derive BIP32, BIP44, BIP49, BIP84 & BIP86 wallets — paths, WIF private keys and public keys, right in your browser.">
+  <meta name="keywords" content="bitcoin key derivation, bip32, bip39, bip44, bip49, bip84, bip86, mnemonic generator, hd wallet, wif, xprv, hierarchical deterministic wallet">
+  <meta name="author" content="Grégory Saive for re:Software S.L.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BitcoinKeys">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link rel="canonical" href="https://play.evi.as/app/bitcoinkeys">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/images/playhouse-logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="/assets/main.min.css">
+  <link href="/assets/fonts/Inter.css" rel="stylesheet">
+
+  <script defer src="/assets/components.min.js"></script>
+  <script defer src="/assets/alpinejs.min.js"></script>
+  <script src="/assets/logger.js"></script>
+
+  <!-- crypto libraries for BIP39/BIP32 derivation (loaded lazily by the app) -->
+  <script type="module" src="/assets/bitcoinkeys.lib.js"></script>
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BitcoinKeys - BIP32/BIP39/BIP44 Key Derivation Toolbox">
+  <meta property="og:title" content="BitcoinKeys - BIP32/BIP39/BIP44 Key Derivation Toolbox">
+  <meta property="og:description" content="Generate BIP39 mnemonics and derive BIP32/BIP44/BIP49/BIP84 wallets — paths, WIF keys and public keys, right in your browser.">
+  <meta property="og:url" content="https://play.evi.as/app/bitcoinkeys">
+  <meta property="og:image" content="https://play.evi.as/assets/images/bitcoinkeys-cover.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BitcoinKeys - BIP32/BIP39/BIP44 Key Derivation Toolbox">
+  <meta name="twitter:description" content="Generate BIP39 mnemonics and derive BIP32/BIP44/BIP49/BIP84 wallets — paths, WIF keys and public keys, right in your browser.">
+  <meta name="twitter:image" content="https://play.evi.as/assets/images/bitcoinkeys-cover.png">
+
+  <!-- Structured data: WebSite -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "BitcoinKeys - BIP32/BIP39/BIP44 Key Derivation Toolbox",
+    "url": "https://play.evi.as/app/bitcoinkeys",
+    "description": "BitcoinKeys is a Bitcoin key derivation toolbox: generate BIP39 mnemonics and derive BIP32, BIP44, BIP49, BIP84 & BIP86 wallets in your browser.",
+    "publisher": {
+      "@type": "Author",
+      "name": "Grégory Saive",
+      "url": "https://evi.as"
+    }
+  }
+  </script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#f7931a55;border-radius:4px}
+    .btc-glow { box-shadow: 0 0 24px rgba(247, 147, 26, .25); }
+    section[id], section[aria-labelledby] { scroll-margin-top: 5rem; }
+    @keyframes btcpulse { 0%,100%{opacity:.55} 50%{opacity:1} }
+    .animate-btc { animation: btcpulse 2.4s ease-in-out infinite; }
+    /* creative key-derivation chain track */
+    .chain-track { background: repeating-linear-gradient(90deg, rgba(247,147,26,.35) 0 6px, transparent 6px 14px); }
+  </style>
+</head>
+<body
+  x-data="bitcoinKeys()"
+  x-cloak
+  class="bg-space-950 text-slate-200 font-sans antialiased starfield"
+>
+  <div class="flex min-h-screen flex-col">
+    <!-- ══════════════════ HEADER ══════════════════ -->
+    <header class="sticky top-0 z-40 border-b border-primary-500/20! bg-space-900/80 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 animate-float items-center justify-center rounded-lg bg-gradient-to-br from-accent-400 to-accent-600 text-lg btc-glow">🔑</div>
+          <div>
+            <h1 class="font-display text-lg font-bold tracking-tight text-white">Bitcoin<span class="text-accent-400">Keys</span></h1>
+            <p class="text-xs text-primary-300">BIP32 · BIP39 · BIP44 · BIP49 · BIP84</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden text-sm text-slate-500 sm:block">
+            <a href="/" class="px-2 transition hover:-translate-y-1">← Back to PlayHouse</a>
+          </div>
+          <div class="hidden items-center gap-2 rounded-full border border-primary-500/30 bg-space-800 px-3 py-1.5 sm:flex" title="Your assigned player ID">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-slow"></span>
+            <span class="font-mono text-xs text-primary-200!" x-text="'ID: ' + $store.guest.userId"></span>
+            <button @click="resetApp()" class="text-xs px-3 py-1.5 rounded-md bg-ink-800! hover:bg-ink-800/60! hover:cursor-pointer border border-sand-400/15! text-sand-300! transition">Reset</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <!-- ══════════════════ HERO / MNEMONIC ══════════════════ -->
+      <section aria-labelledby="bk-heading" class="rounded-2xl border border-accent-500/20! bg-space-900/70 p-6 shadow-card sm:p-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <div class="mb-4 flex justify-center gap-3 text-4xl">
+            <span class="animate-float" style="animation-delay:0s">🔑</span>
+            <span class="animate-float" style="animation-delay:.6s">🧬</span>
+            <span class="animate-float" style="animation-delay:1.2s">🌱</span>
+          </div>
+          <h2 id="bk-heading" class="font-display text-2xl font-bold text-white">Bitcoin Key Derivation Toolbox</h2>
+          <p class="mt-2 text-sm text-slate-400">Enter or generate a <b>BIP39 mnemonic</b>, pick a derivation standard — <b>BIP32</b>, <b>BIP44</b>, <b>BIP49</b>, <b>BIP84</b> or <b>BIP86</b> — and grow your key tree. Everything happens locally in your browser; keys never leave this page.</p>
+        </div>
+
+        <!-- mnemonic seed card -->
+        <div class="mx-auto mt-6 max-w-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="bk-mnemonic" class="text-xs font-semibold uppercase tracking-wider text-slate-400">🌱 Mnemonic (seed phrase)</label>
+            <div class="flex items-center gap-2" role="group" aria-label="Mnemonic length">
+              <button type="button" @click="app.words = '12'; generateMnemonic()"
+                :class="app.words === '12' ? 'bg-accent-500! text-space-950!' : 'bg-space-800 text-slate-300'"
+                class="rounded-full border border-accent-500/40 px-3 py-1 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-accent-400/60" :aria-pressed="app.words === '12'">12 words</button>
+              <button type="button" @click="app.words = '24'; generateMnemonic()"
+                :class="app.words === '24' ? 'bg-accent-500! text-space-950!' : 'bg-space-800 text-slate-300'"
+                class="rounded-full border border-accent-500/40 px-3 py-1 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-accent-400/60" :aria-pressed="app.words === '24'">24 words</button>
+              <button type="button" @click="generateMnemonic()" title="Generate a fresh random mnemonic"
+                class="rounded-full border border-accent-500/40 bg-space-800 px-3 py-1 text-xs font-bold text-accent-300 transition hover:bg-accent-500/20 focus:outline-none focus:ring-2 focus:ring-accent-400/60">🎲 Random</button>
+              <button type="button" @click="copy(app.mnemonic)" :disabled="!app.mnemonic" title="Copy mnemonic"
+                class="rounded-full border border-space-700 bg-space-800 px-3 py-1 text-xs text-slate-300 transition hover:text-accent-300 disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-accent-400/60">📋 Copy</button>
+            </div>
+          </div>
+          <textarea
+            id="bk-mnemonic"            x-model.trim="app.mnemonic"
+            @input="saveApp()"
+            rows="3"
+            spellcheck="false"
+            autocomplete="off"
+            aria-describedby="bk-mnemonic-hint"
+            placeholder="abandon ability able …  (12 or 24 BIP39 words)"
+            class="mt-2 w-full resize-y rounded-xl border border-accent-500/30 bg-space-800/70 px-4 py-3 font-mono text-sm leading-relaxed text-slate-200 placeholder-slate-600 outline-none transition focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40"
+          ></textarea>
+          <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px]" role="status" aria-live="polite">
+            <p id="bk-mnemonic-hint" class="text-slate-500">Never use a mnemonic you did not generate yourself — and never share a real one.</p>
+            <span x-show="app.mnemonic && mnemonicValid === true" class="font-bold text-emerald-400">✓ valid BIP39 checksum</span>
+            <span x-show="app.mnemonic && mnemonicValid === false" class="font-bold text-amber-400">⚠ invalid checksum or unknown words</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════ DERIVATION SETTINGS ══════════════════ -->
+      <section aria-labelledby="bk-settings-heading" class="mt-8">
+        <h3 id="bk-settings-heading" class="font-display text-xl font-bold text-white">⚙️ Derivation settings</h3>
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-space-700 bg-space-800/60 p-4">
+            <label for="bk-password" class="text-[10px] uppercase tracking-wider text-slate-500">BIP39 passphrase</label>
+            <input id="bk-password" type="password" x-model="app.password" @input="saveApp()" autocomplete="off"
+              placeholder="optional 25th word"
+              class="mt-1 w-full rounded-md border border-space-700 bg-space-900 px-3 py-2 text-sm text-slate-200 placeholder-slate-600 outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40" />
+          </div>
+          <div class="rounded-xl border border-space-700 bg-space-800/60 p-4">
+            <label for="bk-standard" class="text-[10px] uppercase tracking-wider text-slate-500">Derivation standard</label>
+            <select id="bk-standard" x-model="app.standard" @change="onStandardChange(); saveApp()"
+              class="mt-1 w-full rounded-md border border-space-700 bg-space-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40">
+              <option value="bip32">BIP32 — legacy HD (m/0)</option>
+              <option value="bip39">BIP39 — seed keys (m/i)</option>
+              <option value="bip44">BIP44 — P2PKH (m/44'/0'/0'/0/i)</option>
+              <option value="bip49">BIP49 — P2SH-P2WPKH (m/49'/0'/0'/0/i)</option>
+              <option value="bip84">BIP84 — native segwit (m/84'/0'/0'/0/i)</option>
+              <option value="bip86">BIP86 — taproot (m/86'/0'/0'/0/i)</option>
+            </select>
+          </div>
+          <div class="rounded-xl border border-space-700 bg-space-800/60 p-4">
+            <label for="bk-count" class="text-[10px] uppercase tracking-wider text-slate-500">Number of keys</label>
+            <input id="bk-count" type="number" min="1" max="20" x-model.number="app.count" @input="saveApp()"
+              class="mt-1 w-full rounded-md border border-space-700 bg-space-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40" />
+          </div>
+          <div class="rounded-xl border border-space-700 bg-space-800/60 p-4">
+            <label for="bk-path" class="text-[10px] uppercase tracking-wider text-slate-500">Custom path <span class="normal-case text-slate-600">(optional)</span></label>
+            <input id="bk-path" type="text" x-model.trim="app.pathOverride" @input="saveApp()" placeholder="m/0"
+              class="mt-1 w-full rounded-md border border-space-700 bg-space-900 px-3 py-2 font-mono text-sm text-slate-200 placeholder-slate-600 outline-none focus:border-accent-400 focus:ring-1 focus:ring-accent-400/40" />
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-col items-center gap-2">
+          <button type="button" @click="derive()" :disabled="busy || !app.mnemonic"
+            class="w-full max-w-sm rounded-lg bg-gradient-to-r from-accent-400 to-accent-600 px-6 py-3 font-display text-base font-bold text-space-950 transition hover:from-accent-500 hover:to-accent-600 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+            <span x-show="!busy">🔑 Derive keys</span>
+            <span x-show="busy" class="animate-btc">⛓️ Deriving…</span>
+          </button>
+          <p class="text-[11px] text-slate-500" x-show="app.standard !== 'bip32' && app.standard !== 'bip39' && !app.pathOverride">
+            Using standard path <span class="font-mono text-accent-300" x-text="templateFor(app.standard).replace('{i}', '0')"></span> — matches standard BIP44 tooling.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══════════════════ DERIVED KEYS TABLE ══════════════════ -->
+      <section x-show="keys.length" x-transition aria-labelledby="bk-keys-heading" class="mt-8">
+        <div class="flex items-center justify-between">
+          <h3 id="bk-keys-heading" class="font-display text-xl font-bold text-white">🌳 Derived keys</h3>
+          <span class="text-[11px] text-slate-500" x-text="keys.length + ' key' + (keys.length === 1 ? '' : 's')"></span>
+        </div>
+        <div class="mt-3 overflow-x-auto rounded-xl border border-space-700">
+          <table class="w-full min-w-[640px] text-left text-sm">
+            <caption class="sr-only">Derived Bitcoin keys with derivation path, public key and private key in WIF format</caption>
+            <thead>
+              <tr class="border-b border-space-700 bg-space-800/80 text-[10px] uppercase tracking-wider text-slate-500">
+                <th scope="col" class="px-4 py-3">Path</th>
+                <th scope="col" class="px-4 py-3">Public key</th>
+                <th scope="col" class="px-4 py-3">Private key (WIF)</th>
+                <th scope="col" class="px-4 py-3"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(k, i) in keys" :key="k.path + '-' + i">
+                <tr class="border-b border-space-800 transition last:border-0 hover:bg-space-800/40">
+                  <td class="px-4 py-3 font-mono text-xs text-accent-300" x-text="k.path"></td>
+                  <td class="px-4 py-3">
+                    <button type="button" @click="copy(k.pub)" class="max-w-[220px] truncate font-mono text-xs text-slate-300 hover:text-accent-300 hover:underline focus:outline-none focus:ring-2 focus:ring-accent-400/60" :title="k.pub" x-text="k.pub"></button>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span x-show="!revealed[i]" class="font-mono text-xs text-slate-600" aria-label="private key hidden">••••••••••••••••</span>
+                    <span x-show="revealed[i]" class="font-mono text-xs text-emerald-300" x-text="k.wif"></span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex justify-end gap-1">
+                      <button type="button" @click="toggleReveal(i)" :aria-pressed="!!revealed[i]"
+                        :aria-label="(revealed[i] ? 'Hide' : 'Reveal') + ' private key for ' + k.path"
+                        class="rounded-md border border-space-700 bg-space-800 px-2 py-1 text-xs text-slate-300 transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60">
+                        <span x-text="revealed[i] ? '🙈' : '👁️'"></span>
+                      </button>
+                      <button type="button" @click="copy(k.wif)" :aria-label="'Copy private key for ' + k.path"
+                        class="rounded-md border border-space-700 bg-space-800 px-2 py-1 text-xs text-slate-300 transition hover:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-400/60">📋</button>
+                    </div>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-2 text-center text-[11px] text-slate-500">🔒 Private keys are hidden by default — click 👁️ to reveal, 📋 to copy. Treat every WIF like cash.</p>
+      </section>
+
+      <!-- ══════════════════ FOOTER (from index.html) ══════════════════ -->
+      <div x-data="mountComponent('donations', 'evias-donations', $el)">
+        <noscript>
+          <h2>Support us, please.</h2>
+          <p>Please, consider making a small donation.</p>
+          <a href="https://www.buymeacoffee.com/evias" target="_blank" class="w-full">
+            <img class="mx-auto" src="https://img.buymeacoffee.com/button-api/?text=Buy me a cookie&emoji=🍪&slug=evias&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" />
+          </a>
+        </noscript>
+      </div>
+
+      <footer class="mt-6 pb-6 text-center text-xs text-slate-600">
+        <p class="mb-2">
+          I build and run this on my own — late nights, <b>real</b> bills, and a lot of care.<br />
+          If it's become part of your day, a coffee's worth of support keeps it alive. ☕
+        </p>
+        <p>
+          Made with ♥︎ by <a class="text-secondary-300! hover:opacity-80" href="https://evi.as" target="_blank">Grégory Saive</a>, Marley, Máya, Ronni &amp; Neo.
+        </p>
+        <p>No cookies stored. We prefer to <a class="text-primary-300! hover:opacity-80" href="https://buymeacoffee.com/evias" target="_blank">eat them</a>.</p>
+      </footer>
+    </main>
+
+    <!-- global toast -->
+    <div x-show="message" x-transition.opacity class="fixed inset-x-3 bottom-4 z-50 mx-auto max-w-2xl rounded-md px-4 py-3 text-center text-xs shadow-lg sm:inset-x-6"
+      :class="messageType === 'error' ? 'bg-red-900/90 text-red-200 ring-1 ring-red-500/40' : 'bg-slate-900/90 text-accent-300 ring-1 ring-accent-500/40'"
+      role="alert" aria-live="assertive" x-text="message"></div>
+  </div>
+
+  <script>
+  /**
+   * Alpine.js Guest Component for eVias Playhouse
+   *
+   * - $store("guest")
+   **/
+  const GUEST_KEY = 'evias/playhouse/guest/v1';
+  document.addEventListener('alpine:init', () => {
+    Alpine.store('guest', {
+      userId: '',
+
+      reset: function() {
+        Alpine.store('guest').userId = '';
+        this.saveUser({}); // undefined userId
+      },
+
+      loadUser: function() {
+        if (!!this.userId && this.userId.length > 0) {
+          return this.userId;
+        }
+
+        let data = {};
+        try {
+          data = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}');
+        } catch(e) {}
+
+        // random 8-char hex user id via crypto.getRandomValues
+        if (!data.userId) {
+          const b = new Uint8Array(4); crypto.getRandomValues(b); // 4 bytes → 8 hex chars
+          data.userId = [...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+          this.saveUser(data);
+        }
+
+        Alpine.store('guest').userId = data.userId;
+        return this.userId;
+      },
+
+      saveUser: function(data) {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data || '{}'));
+      }
+    });
+  });
+  </script>
+
+  <script>
+  /**
+   * Alpine.js BitcoinKeys Component for eVias Playhouse
+   *
+   * - x-data="bitcoinKeys()"
+   * - BIP39 mnemonic generation + BIP32/BIP44/BIP49/BIP84/BIP86
+   *   hierarchical deterministic key derivation, fully client-side
+   *   using @scure/bip39 + @scure/bip32 (see bitcoinkeys.lib.js).
+   **/
+  const BITCOINKEYS_KEY = 'evias/playhouse/bitcoinkeys/v1';
+
+  // standard derivation path templates ({i} = key index)
+  const PATH_TEMPLATES = {
+    bip32: 'm/0',                      // legacy BIP32 account discovery
+    bip39: 'm/{i}',                    // keys straight from the seed
+    bip44: "m/44'/0'/0'/0/{i}",        // P2PKH (legacy addresses)
+    bip49: "m/49'/0'/0'/0/{i}",        // P2SH-P2WPKH (wrapped segwit)
+    bip84: "m/84'/0'/0'/0/{i}",        // P2WPKH (native segwit, bech32)
+    bip86: "m/86'/0'/0'/0/{i}",        // P2TR (taproot, bech32m)
+  };
+
+  // ── base58check (for WIF encoding) ────────────────────────
+  const B58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  function base58Encode(bytes) {
+    let num = BigInt('0x' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join(''));
+    let out = '';
+    while (num > 0n) {
+      out = B58_ALPHABET[Number(num % 58n)] + out;
+      num /= 58n;
+    }
+    for (const b of bytes) {
+      if (b === 0) out = '1' + out; else break;
+    }
+    return out;
+  }
+  function concatBytes(...arrs) {
+    const out = new Uint8Array(arrs.reduce((a, x) => a + x.length, 0));
+    let o = 0;
+    for (const a of arrs) { out.set(a, o); o += a.length; }
+    return out;
+  }
+  function toWIF(privKey, sha256, compressed = true) {
+    const payload = new Uint8Array(compressed ? 34 : 33);
+    payload[0] = 0x80; // mainnet version
+    payload.set(privKey, 1);
+    if (compressed) payload[33] = 0x01;
+    const hash = sha256(sha256(payload));
+    return base58Encode(concatBytes(payload, hash.slice(0, 4)));
+  }
+
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('bitcoinKeys', () => ({
+      // ── constants ─────────────────────────────────────────
+      PATH_TEMPLATES,
+
+      // ── state ─────────────────────────────────────────────
+      EMPTY: {
+        mnemonic: '',
+        password: '',
+        standard: 'bip44',
+        count: 5,
+        words: '12',
+        pathOverride: '',
+        lastAt: null,
+      },
+      app: {},
+
+      // runtime (not persisted) state
+      keys: [],
+      revealed: {},
+      busy: false,
+      message: '',
+      messageType: 'ok',
+      mnemonicValid: null, // null = unknown, true/false
+
+      // ── init ──────────────────────────────────────────────
+      init() {
+        this.app = this.loadApp();
+        this.$watch('app.mnemonic', () => this.checkMnemonic());
+        this.checkMnemonic();
+      },
+
+      // ── persistence (mirrors ShippingBox) ─────────────────
+      loadApp() {
+        // use Guest component
+        this.$store.guest.loadUser();
+
+        let app = Object.assign({}, this.EMPTY);
+        try {
+          app = Object.assign(app, JSON.parse(localStorage.getItem(BITCOINKEYS_KEY) || '{}'));
+        } catch(e) {}
+
+        if (!app.lastAt) {
+          app.lastAt = new Date().valueOf();
+          this.saveApp(app);
+        }
+
+        return app;
+      },
+
+      saveApp(app) {
+        localStorage.setItem(BITCOINKEYS_KEY, JSON.stringify(app || this.app));
+      },
+
+      resetApp() {
+        // reset app state
+        this.app = Object.assign({}, this.EMPTY);
+        this.saveApp();
+
+        // reset views
+        this.keys = [];
+        this.revealed = {};
+        this.mnemonicValid = null;
+
+        // reset userId and reload.
+        this.$store.guest.reset();
+        this.$store.guest.loadUser();
+
+        this.notify('App state cleared.', 'ok');
+      },
+
+      notify(msg, type, delay) {
+        this.message = msg;
+        this.messageType = type || 'ok';
+        setTimeout(() => this.message = '', delay || 6000);
+      },
+
+      // ── mnemonic ──────────────────────────────────────────
+      lib() { return window.BK || null; },
+
+      checkMnemonic() {
+        const lib = this.lib();
+        const m = (this.app.mnemonic || '').trim();
+        if (!lib || !m) { this.mnemonicValid = null; return; }
+        try {
+          this.mnemonicValid = lib.bip39.validateMnemonic(m, lib.wordlist);
+        } catch(e) {
+          this.mnemonicValid = false;
+        }
+      },
+
+      generateMnemonic() {
+        const lib = this.lib();
+        if (!lib) { this.notify('Crypto library still loading — try again in a second.', 'error'); return; }
+        const strength = this.app.words === '24' ? 256 : 128;
+        // defensive: esm.sh bundle takes (strength, wordlist); upstream takes (wordlist, strength)
+        const gen = lib.bip39.generateMnemonic;
+        this.app.mnemonic = gen.length >= 2 ? gen(strength, lib.wordlist) : gen(lib.wordlist, strength);
+        this.saveApp();
+        this.checkMnemonic();
+        this.notify('Fresh ' + this.app.words + '-word mnemonic generated. 🔐', 'ok');
+      },
+
+      // ── derivation ────────────────────────────────────────
+      templateFor(std) {
+        return this.PATH_TEMPLATES[std] || this.PATH_TEMPLATES.bip44;
+      },
+
+      onStandardChange() {
+        // clear custom path when switching back to a standard so the
+        // default template applies again.
+        this.app.pathOverride = '';
+      },
+
+      pathFor(i) {
+        const o = (this.app.pathOverride || '').trim();
+        if (o.length) {
+          return i === 0 ? o : o + '/' + i;
+        }
+        return this.templateFor(this.app.standard).replace('{i}', String(i));
+      },
+
+      async derive() {
+        const lib = this.lib();
+        if (!lib) { this.notify('Crypto library still loading — try again in a second.', 'error'); return; }
+
+        const m = (this.app.mnemonic || '').trim();
+        if (!m) { this.notify('Enter or generate a mnemonic first.', 'error'); return; }
+        if (this.mnemonicValid === false) { this.notify('Invalid mnemonic — check the words or generate a new one.', 'error'); return; }
+
+        const count = Math.min(Math.max(parseInt(this.app.count, 10) || 1, 1), 20);
+        this.app.count = count;
+
+        this.busy = true;
+        this.keys = [];
+        this.revealed = {};
+
+        // let the UI paint the "Deriving…" state before heavy work
+        await new Promise(r => setTimeout(r, 30));
+
+        try {
+          const seed = await lib.bip39.mnemonicToSeed(m, this.app.password || '');
+          const root = lib.HDKey.fromMasterSeed(seed);
+
+          for (let i = 0; i < count; i++) {
+            const path = this.pathFor(i);
+            const child = root.derive(path);
+            if (!child.privateKey) throw new Error('no private key at ' + path);
+            this.keys.push({
+              path,
+              pub: [...child.publicKey].map(b => b.toString(16).padStart(2, '0')).join(''),
+              wif: toWIF(child.privateKey, lib.sha256, true),
+            });
+          }
+
+          this.saveApp();
+          this.notify('Derived ' + count + ' key' + (count === 1 ? '' : 's') + ' from ' + (this.app.pathOverride ? this.app.pathOverride : this.templateFor(this.app.standard).replace('{i}', '0…')) + ' 🔑', 'ok');
+          this.$nextTick(() => {
+            const el = document.getElementById('bk-keys-heading');
+            if (el) {
+              el.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+              el.setAttribute('tabindex', '-1');
+              el.focus({ preventScroll: true });
+            }
+          });
+        }
+        catch (e) {
+          this.notify('Derivation failed: ' + (e.message || e), 'error', 10000);
+        }
+        finally { this.busy = false; }
+      },
+
+      // ── helpers ───────────────────────────────────────────
+      toggleReveal(i) {
+        this.revealed[i] = !this.revealed[i];
+      },
+
+      async copy(text) {
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          this.notify('Copied to clipboard. 📋', 'ok', 3000);
+        } catch(e) {
+          this.notify('Could not copy — your browser blocked clipboard access.', 'error');
+        }
+      },
+
+      async mountComponent(component, id, container) {
+        if (!component || !component.length || !/^[a-zA-Z0-9]*$/.test(component)) {
+          return ;
+        }
+
+        try {
+          const res = await fetch(`/api/v1/components/${component}`);
+          const tplHTML = await res.text();
+          const doc = new DOMParser().parseFromString(tplHTML, 'text/html');
+          const tpl = doc.getElementById(id);
+
+          const node = tpl.content.firstElementChild.cloneNode(true);
+          // Re-scope: the node must live inside the component.
+          container.appendChild(node);
+          Alpine.initTree(node);
+        }
+        catch {}
+      }
+    }));
+  });
+  </script>
+</body>
+</html>
